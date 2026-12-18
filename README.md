@@ -1,0 +1,46 @@
+# Tournoi interne — Bad’ A Chaz’
+
+Application Angular mobile-first pour organiser les tournois du club. Elle fonctionne sans compte ni serveur de données : le tournoi est sauvegardé dans le `localStorage` du navigateur.
+
+## Démarrer en local
+
+```powershell
+npm install
+npm start
+```
+
+Ouvrir `http://localhost:4200/`. Pour générer la version de production et son service worker :
+
+```powershell
+npm run build
+```
+
+Le résultat est généré dans `dist/tournoi-badminton/browser`. La PWA et le mode hors ligne nécessitent un hébergement HTTPS (ou `localhost`) ; le premier chargement doit être fait en ligne.
+
+## Fonctionnalités
+
+- Création en deux étapes : inscription des joueurs un par un ou par liste, puis configuration de la formule, des terrains et du format des matchs. La liste en cours est sauvegardée localement dès sa modification.
+- Tournois en simple, double ou par équipes, en ronde suisse ou en poules.
+- Paires tirées au sort ou créées manuellement à partir des joueurs disponibles ; équipes automatiques ou manuelles avec noms modifiables jusqu’à la fin du tournoi et types de rencontres configurables.
+- Avant le lancement, ajout et suppression de joueurs, retrait d’un joueur d’une paire ou équipe et affectation aux groupes existants ou nouveaux. Les groupes devenus vides restent visibles et peuvent être supprimés. Une paire doit compter exactement deux joueurs et une équipe au moins un joueur pour démarrer.
+- Les joueurs sans paire ou équipe restent disponibles, y compris si un tirage laisse des joueurs de côté. Le tournoi peut démarrer sans eux : ils restent visibles comme réservistes, sans participer aux rencontres.
+- Nombre de poules calculé automatiquement ; avant le lancement, la liste des participants et la répartition des poules sont accessibles dans deux onglets. La répartition initiale équilibrée est ajustable par glisser-déposer ou avec les boutons de déplacement. Chaque poule doit compter de 4 à 6 participants.
+- Attribution automatique du prochain match à un terrain libre, sans rejouer un participant déjà sur le terrain.
+- Scores en un set, en deux sets gagnants, ou au temps avec point décisif en cas d’égalité.
+- Estimation de la durée totale selon le nombre de rencontres, les terrains et le format : 8 min par match en un set, 20 min en deux sets gagnants, ou une durée personnalisée au temps. En ronde suisse, l’organisateur indique le nombre de rondes prévu pour l’estimation ; cela ne limite pas le tournoi.
+- Classement recalculé immédiatement : victoires, puis différence de sets et de points. En ronde suisse, un exempt compte comme une victoire.
+- Sauvegarde locale automatique et import/export d’une sauvegarde JSON.
+- Retour à l’accueil par le logo sans perte de données ; le tournoi sauvegardé y reste accessible pour reprendre ou consulter son organisation.
+- Cache de l’application via le service worker Angular pour une utilisation hors ligne après le premier chargement.
+
+Les données ne sont pas synchronisées entre appareils et peuvent être effacées par le navigateur. Exportez régulièrement une sauvegarde JSON.
+L’application conserve un seul tournoi à la fois : depuis l’accueil, supprimez le tournoi existant après confirmation pour en créer un nouveau. Exportez-le d’abord si vous souhaitez le conserver.
+Quand l’ajout ou la suppression de participants change le nombre de poules, la répartition des poules est recalculée automatiquement.
+L’estimation suppose que les terrains peuvent être utilisés en parallèle et reste indicative, notamment lorsque les rencontres d’une même équipe ne peuvent pas se jouer simultanément.
+
+## Vérification
+
+```powershell
+npm run build
+npm test -- --watch=false
+```
