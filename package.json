@@ -5,6 +5,8 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "release": "node scripts\\release.cjs",
+    "test:release": "node --test scripts\\release.test.cjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

@@ -53,3 +53,21 @@ npm test -- --watch=false
 - `tournament.rules.ts` contient les calculs métier, `tournament.repository.ts` la validation et la persistance locale, et `tournament.model.ts` les modèles partagés.
 
 Les routes `/tournoi/rencontres`, `/tournoi/participants` et `/tournoi/classement` sont chargées à la demande. Sans tournoi sauvegardé, elles redirigent vers l'accueil. L'hébergement doit servir `index.html` pour ces URL afin de permettre leur rechargement direct.
+
+## Livrer une version
+
+Commitez les modifications avec des messages [Conventional Commits](https://www.conventionalcommits.org/fr/v1.0.0/) : `fix:` pour une correction, `feat:` pour une fonctionnalité et `!` après le type ou `BREAKING CHANGE:` dans le corps pour une modification incompatible. La version sémantique est calculée depuis le dernier tag de livraison accessible : majeure pour une incompatibilité, mineure pour une fonctionnalité, et corrective pour les autres changements.
+
+Avec un répertoire Git propre et une identité Git configurée, lancez :
+
+```powershell
+npm run release
+```
+
+La commande incrémente la version de `package.json` et du verrou de dépendances, construit l'application avec cette version, puis crée un commit et un tag Git locaux `vX.Y.Z`. Sans tag précédent, elle analyse tout l'historique à partir de la version actuelle. Elle refuse une livraison sans nouveau commit. Un build de vérification ordinaire (`npm run build`) ne change pas la version. La publication du commit et du tag ainsi que le déploiement restent manuels.
+
+Pour vérifier le mécanisme de livraison :
+
+```powershell
+npm run test:release
+```
