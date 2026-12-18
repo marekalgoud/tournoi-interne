@@ -1,5 +1,9 @@
 @unocss;
 
+#nl-badge-frame {
+  display: none;
+}
+
 :root {
   color-scheme: light;
   font-family:
