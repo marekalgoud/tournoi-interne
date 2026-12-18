@@ -1,0 +1,236 @@
+<section class="welcome-layout">
+  <div class="welcome-copy">
+    <div class="eyebrow"><span class="eyebrow-mark"></span> BAD’ A CHAZ’ · TOURNOI CLUB</div>
+    <h1>La journée de tournoi,<br /><span>bien organisée.</span></h1>
+    <p>
+      Composez vos poules, lancez les matchs et suivez le classement. Tout reste sur cet appareil,
+      même hors connexion.
+    </p>
+    <div class="welcome-perks">
+      <span>✓ Sans compte</span><span>✓ Fonctionne hors ligne</span><span>✓ Sauvegarde locale</span>
+    </div>
+  </div>
+  <div class="create-card">
+    <div class="create-card-header">
+      <span class="card-icon">＋</span>
+      <div>
+        <h2>
+          {{ vm.creationStep() === 'players' ? '1. Les participants' : '2. Configuration' }}
+        </h2>
+        <p>
+          {{
+            vm.creationStep() === 'players'
+              ? 'Commencez par inscrire les joueurs présents.'
+              : 'Choisissez la formule adaptée à votre journée.'
+          }}
+        </p>
+      </div>
+    </div>
+    <div class="creation-steps" aria-label="Étapes de création">
+      <span [class.active]="vm.creationStep() === 'players'">1 · Participants</span>
+      <span [class.active]="vm.creationStep() === 'configuration'">2 · Configuration</span>
+    </div>
+    @if (vm.creationStep() === 'players') {
+      <label class="field" for="newPlayerName">Ajouter un joueur</label>
+      <div class="add-player-row">
+        <input
+          id="newPlayerName"
+          type="text"
+          [(ngModel)]="vm.newPlayerName"
+          name="newPlayerName"
+          placeholder="Nom du joueur"
+          (keydown.enter)="vm.addDraftPlayer()"
+        />
+        <button class="button button-outline" type="button" (click)="vm.addDraftPlayer()">
+          ＋ Ajouter
+        </button>
+      </div>
+      <label class="field roster-field">
+        Joueurs inscrits (un nom par ligne)
+        <textarea
+          [ngModel]="vm.newRoster"
+          (ngModelChange)="vm.updateDraftRoster($event)"
+          name="roster"
+          rows="8"
+          placeholder="Alice&#10;Camille&#10;Morgan&#10;Sacha"
+        ></textarea>
+        <small>
+          {{ vm.draftPlayerCount }} joueur{{ vm.draftPlayerCount === 1 ? '' : 's' }} inscrit{{
+            vm.draftPlayerCount === 1 ? '' : 's'
+          }}. Vous pouvez aussi ajouter, modifier ou supprimer des noms directement dans la liste.
+          Elle est enregistrée sur cet appareil.
+        </small>
+      </label>
+      <button
+        class="button button-primary create-button"
+        type="button"
+        (click)="vm.goToTournamentConfiguration()"
+      >
+        Configurer le tournoi <span aria-hidden="true">→</span>
+      </button>
+    } @else {
+      <div class="form-grid">
+        <label class="field field-wide"
+          >Nom du tournoi
+          <input
+            type="text"
+            [(ngModel)]="vm.newName"
+            name="tournamentName"
+            placeholder="Ex. Tournoi de rentrée"
+          />
+        </label>
+        <label class="field"
+          >Nombre de terrains
+          <input type="number" min="1" max="30" [(ngModel)]="vm.newCourts" name="courtCount" />
+        </label>
+        <label class="field"
+          >Discipline
+          <select [(ngModel)]="vm.newMode" name="mode">
+            <option value="simple">Simple</option>
+            <option value="double">Double</option>
+            <option value="team">Par équipes</option>
+          </select>
+        </label>
+        <label class="field"
+          >Formule
+          <select [(ngModel)]="vm.newFormat" name="format">
+            <option value="swiss">Ronde suisse</option>
+            <option value="pools">Poules</option>
+          </select>
+        </label>
+        <label class="field">
+          Format des matchs
+          <select [(ngModel)]="vm.newScoring" name="scoring">
+            <option value="one-set">Un set · 8 min</option>
+            <option value="sets">Deux sets gagnants · 20 min</option>
+            <option value="time">Au temps</option>
+          </select>
+        </label>
+        @if (vm.newScoring === 'time') {
+          <label class="field">
+            Durée par rencontre (minutes)
+            <input
+              type="number"
+              min="1"
+              max="180"
+              [(ngModel)]="vm.newTimedMinutes"
+              name="timedMinutes"
+            />
+          </label>
+        }
+        @if (vm.newFormat === 'swiss') {
+          <label class="field">
+            Rondes prévues pour l’estimation
+            <input
+              type="number"
+              min="1"
+              max="30"
+              [ngModel]="vm.draftRoundCount"
+              (ngModelChange)="vm.newPlannedRounds = $event"
+              name="plannedRounds"
+            />
+            <small
+              >Suggestion : {{ vm.suggestedSwissRounds }} ronde(s). Le tournoi reste libre.</small
+            >
+          </label>
+        }
+      </div>
+      @if (vm.newFormat === 'pools') {
+        <div class="pool-formula-note">
+          Le nombre de poules sera calculé automatiquement selon les participants, avec
+          {{ vm.minPoolSize }} à {{ vm.maxPoolSize }} joueurs ou équipes par poule.
+        </div>
+      }
+      @if (vm.newMode !== 'simple') {
+        <div class="draw-choice">
+          <span class="field-label">Constitution</span>
+          <div class="segmented-control">
+            <button
+              type="button"
+              [class.selected]="vm.newDraw === 'random'"
+              (click)="vm.newDraw = 'random'"
+            >
+              Tirage aléatoire
+            </button>
+            <button
+              type="button"
+              [class.selected]="vm.newDraw === 'manual'"
+              (click)="vm.newDraw = 'manual'"
+            >
+              Manuelle
+            </button>
+          </div>
+        </div>
+      }
+      @if (vm.newMode === 'team') {
+        <div class="form-grid team-config">
+          @if (vm.newDraw === 'random') {
+            <label class="field"
+              >Joueurs par équipe
+              <input type="number" min="2" max="12" [(ngModel)]="vm.teamSize" name="teamSize" />
+            </label>
+          }
+          <label class="field" [class.field-wide]="vm.newDraw === 'manual'"
+            >Rencontres par équipe
+            <textarea
+              [(ngModel)]="vm.teamEventsText"
+              name="teamEvents"
+              rows="3"
+              placeholder="Simple 1&#10;Double 1"
+            ></textarea>
+            <small>Un type par ligne. Tous les matchs sont joués.</small>
+          </label>
+        </div>
+      }
+      @if (vm.newMode !== 'simple' && vm.newDraw === 'manual') {
+        <div class="pool-formula-note">
+          Après la préparation, choisissez les joueurs disponibles pour créer vos
+          {{ vm.newMode === 'double' ? 'paires' : 'équipes' }}.
+        </div>
+      }
+      @if (vm.draftEstimatedMatchCount !== null && vm.draftEstimatedDurationMinutes !== null) {
+        <aside class="duration-estimate">
+          <div class="duration-estimate-title">
+            <span aria-hidden="true">◷</span>
+            <span>Durée prévisionnelle</span>
+          </div>
+          <strong>Environ {{ vm.formatDuration(vm.draftEstimatedDurationMinutes) }}</strong>
+          <p>
+            {{ vm.draftEstimatedMatchCount }} rencontres · {{ vm.draftCourtCount }} terrains ·
+            {{ vm.draftMatchDurationMinutes }} min par rencontre
+          </p>
+          <small>
+            Estimation indicative, sans pauses ni temps de rotation, avec les terrains en parallèle.
+            @if (vm.newFormat === 'swiss') {
+              Elle porte sur {{ vm.draftRoundCount }} rondes prévues.
+            }
+          </small>
+        </aside>
+      } @else {
+        <div class="pool-formula-note">
+          Complétez les paires, équipes ou participants pour calculer une estimation fiable.
+        </div>
+      }
+      <div class="creation-actions">
+        <button
+          class="button button-outline"
+          type="button"
+          (click)="vm.creationStep.set('players'); vm.message.set('')"
+        >
+          ← Modifier les participants
+        </button>
+        <button
+          class="button button-primary create-button"
+          type="button"
+          (click)="vm.createTournament()"
+        >
+          Préparer le tournoi <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    }
+    <p class="privacy-note">
+      <span aria-hidden="true">▣</span> Vos données restent dans ce navigateur. Pensez à exporter
+      une sauvegarde.
+    </p>
+  </div>
+</section>

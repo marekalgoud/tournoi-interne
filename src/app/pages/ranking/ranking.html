@@ -1,0 +1,79 @@
+@if (vm.tournament(); as current) {
+  <section class="page-section">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">LES RÉSULTATS</div>
+        <h2>
+          {{ current.format === 'swiss' ? 'Classement général' : 'Classement des poules' }}
+        </h2>
+      </div>
+      <span class="ranking-live"><span class="status-dot"></span> Mis à jour en direct</span>
+    </div>
+    <p class="ranking-explainer">
+      Tri par victoires, puis différence de sets et différence de points.{{
+        current.mode === 'team'
+          ? ' En équipes, chaque rencontre individuelle gagnée compte pour le classement.'
+          : ''
+      }}
+    </p>
+    @for (group of vm.standingsByPool; track group.pool) {
+      @if (current.format === 'pools') {
+        <h3 class="pool-title">Poule {{ group.pool }}</h3>
+      }
+      <div class="table-wrap">
+        <table class="ranking-table">
+          <thead>
+            <tr>
+              <th class="rank-col">#</th>
+              <th>Participant</th>
+              <th>J</th>
+              <th>V</th>
+              <th>Sets</th>
+              <th>Diff.</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of group.rows; track row.entry.id; let index = $index) {
+              <tr [class.top-rank]="index === 0 && row.wins + row.byes > 0">
+                <td>
+                  <span
+                    class="rank-number"
+                    [class.rank-gold]="index === 0 && row.wins + row.byes > 0"
+                    >{{ (index + 1).toString().padStart(2, '0') }}</span
+                  >
+                </td>
+                <td>
+                  <strong>{{ row.entry.name }}</strong>
+                  @if (row.byes) {
+                    <small class="bye-note"> · {{ row.byes }} exempt</small>
+                  }
+                </td>
+                <td>{{ row.played }}</td>
+                <td>
+                  <span class="wins-cell">{{ row.wins + row.byes }}</span>
+                </td>
+                <td>{{ row.sets }}–{{ row.setsAgainst }}</td>
+                <td [class.positive-diff]="row.sets - row.setsAgainst > 0">
+                  {{ row.sets - row.setsAgainst > 0 ? '+' : '' }}{{ row.sets - row.setsAgainst }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (current.status === 'running' && current.format === 'swiss') {
+      <div class="finish-tournament-row">
+        <p>Vous pouvez arrêter le tournoi à la fin de n’importe quelle ronde.</p>
+        <button
+          class="button button-outline"
+          type="button"
+          [disabled]="!vm.currentRoundComplete"
+          (click)="vm.finishTournament()"
+        >
+          Terminer le tournoi
+        </button>
+      </div>
+    }
+  </section>
+}

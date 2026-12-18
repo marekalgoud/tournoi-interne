@@ -1,0 +1,103 @@
+@if (vm.tournament(); as current) {
+  <section class="page-section">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">LE TOURNOI</div>
+        <h2>
+          {{
+            current.format === 'swiss' && current.status === 'running'
+              ? 'Ronde ' + current.round
+              : 'Rencontres'
+          }}
+        </h2>
+      </div>
+      @if (current.status === 'running') {
+        <button
+          class="button button-primary"
+          type="button"
+          [disabled]="!vm.availableMatch"
+          (click)="vm.startNextMatch()"
+        >
+          <span aria-hidden="true">▶</span> Lancer le prochain match
+        </button>
+      }
+    </div>
+
+    @if (current.status === 'setup') {
+      <div class="setup-callout">
+        <div class="setup-icon">✓</div>
+        <div class="setup-copy">
+          <h3>Les participants sont prêts ?</h3>
+          <p>Vérifiez les affectations (4 à 6 par poule), puis lancez le tournoi.</p>
+        </div>
+        <button class="button button-primary" type="button" (click)="vm.startTournament()">
+          Lancer le tournoi <span aria-hidden="true">→</span>
+        </button>
+      </div>
+      <div class="empty-state compact">
+        <span class="empty-icon">🏸</span>
+        <p>Les rencontres apparaîtront ici au lancement.</p>
+        <button type="button" class="text-button" routerLink="/tournoi/participants">
+          Vérifier les participants
+        </button>
+      </div>
+    } @else if (current.status === 'finished') {
+      <div class="setup-callout finished-callout">
+        <div class="setup-icon">✓</div>
+        <div class="setup-copy">
+          <h3>Tournoi terminé</h3>
+          <p>Le classement final est disponible dans l’onglet Classement.</p>
+        </div>
+        <button class="button button-outline" type="button" routerLink="/tournoi/classement">
+          Voir le classement
+        </button>
+      </div>
+    } @else {
+      @if (current.format === 'swiss' && vm.canGenerateNextRound) {
+        <div class="round-callout">
+          <div>
+            <strong>La ronde {{ current.round }} est terminée.</strong
+            ><span> Tous les résultats sont saisis, la suite est prête.</span>
+          </div>
+          <button class="button button-primary" type="button" (click)="vm.generateNextRound()">
+            Générer la ronde {{ current.round + 1 }} <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      }
+
+      @if (current.format === 'pools') {
+        <div class="pool-filter-note">
+          <span class="note-icon">i</span> Les rencontres sont générées par poule. Les joueurs déjà
+          sur le terrain ne sont pas proposés.
+        </div>
+      }
+
+      @if (vm.activeMatches.length) {
+        <div class="match-list">
+          @for (match of vm.activeMatches; track match.id) {
+            <app-match-card [match]="match" [tournament]="current" />
+          }
+        </div>
+      } @else if (current.format === 'swiss' && !vm.canGenerateNextRound) {
+        <div class="empty-state compact">
+          <span class="empty-icon">🏸</span>
+          <p>Aucun match disponible pour cette ronde.</p>
+        </div>
+      } @else if (current.format === 'pools') {
+        <div class="empty-state compact">
+          <span class="empty-icon">🏸</span>
+          <p>Toutes les rencontres des poules sont terminées.</p>
+        </div>
+      }
+
+      @if (current.format === 'pools' && vm.stats.done === vm.stats.total && vm.stats.total > 0) {
+        <div class="finish-tournament-row">
+          <p>Toutes les rencontres sont terminées.</p>
+          <button class="button button-primary" type="button" (click)="vm.finishTournament()">
+            Terminer le tournoi
+          </button>
+        </div>
+      }
+    }
+  </section>
+}

@@ -1,0 +1,196 @@
+@if (vm.tournament(); as current) {
+  @if (current.mode !== 'simple') {
+    <section class="unassigned-players" aria-labelledby="unassigned-heading">
+      <h3 id="unassigned-heading">
+        Joueurs sans {{ current.mode === 'double' ? 'paire' : 'équipe' }} ({{
+          current.unassignedPlayers.length
+        }})
+      </h3>
+      <p>Ces joueurs restent en réserve et ne participent pas aux rencontres.</p>
+      @for (player of current.unassignedPlayers; track player) {
+        <div class="member-row">
+          <span>{{ player }}</span>
+          @if (current.status === 'setup') {
+            <button
+              class="text-button remove-player-button"
+              type="button"
+              [attr.aria-label]="'Supprimer ' + player + ' du tournoi'"
+              (click)="vm.removeUnassignedPlayer(player)"
+            >
+              Supprimer du tournoi
+            </button>
+          }
+        </div>
+      } @empty {
+        <p>Aucun joueur disponible.</p>
+      }
+    </section>
+  }
+  <div class="participants-list">
+    @for (entry of current.entries; track entry.id; let i = $index) {
+      <article class="participant-row">
+        <span class="participant-number">{{ (i + 1).toString().padStart(2, '0') }}</span>
+        <div class="participant-details">
+          @if (current.mode === 'team' && current.status !== 'finished') {
+            <input
+              class="team-name-input"
+              type="text"
+              [ngModel]="vm.entryNameDrafts[entry.id] ?? entry.name"
+              [name]="'teamName-' + entry.id"
+              [attr.aria-label]="'Nom de l’équipe ' + entry.name"
+              (ngModelChange)="vm.updateEntryNameDraft(entry.id, $event)"
+              (blur)="vm.saveTeamName(entry.id)"
+              (keydown.enter)="vm.saveTeamName(entry.id)"
+            />
+          } @else {
+            <strong>{{ entry.name }}</strong>
+          }
+          @if (current.mode !== 'simple' && current.status === 'setup') {
+            @for (member of entry.members; track member) {
+              <div class="member-row">
+                <span>{{ member }}</span>
+                <button
+                  class="text-button remove-player-button"
+                  type="button"
+                  [attr.aria-label]="'Retirer ' + member + ' de ' + entry.name"
+                  (click)="vm.removePlayer(entry.id, member)"
+                >
+                  Retirer
+                </button>
+              </div>
+            } @empty {
+              <span>Aucun joueur affecté</span>
+            }
+            @if (
+              current.unassignedPlayers.length &&
+              (current.mode === 'team' || entry.members.length < 2)
+            ) {
+              <div class="member-row">
+                <label>
+                  <span class="sr-only">Joueur disponible pour {{ entry.name }}</span>
+                  <select [(ngModel)]="vm.assignmentDrafts[entry.id]">
+                    <option value="">Choisir un joueur</option>
+                    @for (player of current.unassignedPlayers; track player) {
+                      <option [ngValue]="player">{{ player }}</option>
+                    }
+                  </select>
+                </label>
+                <button class="text-button" type="button" (click)="vm.assignPlayer(entry.id)">
+                  Ajouter
+                </button>
+              </div>
+            }
+          } @else if (entry.members.length && current.mode !== 'simple') {
+            <span>{{ entry.members.join(' · ') }}</span>
+          }
+        </div>
+        @if (current.format === 'pools') {
+          <span class="pool-badge">Poule {{ entry.pool }}</span>
+        }
+        @if (current.status === 'setup' && current.mode === 'simple') {
+          <button
+            class="text-button remove-player-button"
+            type="button"
+            [attr.aria-label]="'Supprimer ' + entry.name"
+            (click)="vm.removePlayer(entry.id, entry.members[0])"
+          >
+            Supprimer
+          </button>
+        }
+        @if (
+          current.status === 'setup' && current.mode !== 'simple' && entry.members.length === 0
+        ) {
+          <button
+            class="text-button remove-player-button"
+            type="button"
+            [attr.aria-label]="'Supprimer ' + entry.name"
+            (click)="vm.removeEmptyGroup(entry.id)"
+          >
+            Supprimer
+          </button>
+        }
+      </article>
+    }
+  </div>
+  @if (current.status === 'setup') {
+    @if (current.mode !== 'simple') {
+      <div class="group-creation">
+        <h3>Créer {{ current.mode === 'double' ? 'une paire' : 'une équipe' }}</h3>
+        <p>
+          Choisissez parmi les joueurs disponibles.
+          @if (current.mode === 'double') {
+            Chaque paire doit compter deux joueurs au lancement.
+          } @else {
+            Chaque équipe doit compter au moins un joueur au lancement.
+          }
+        </p>
+        @for (selected of vm.groupDraft; track $index; let i = $index) {
+          <div class="group-slot">
+            <label>
+              Joueur {{ i + 1 }}
+              <select [ngModel]="selected" (ngModelChange)="vm.setGroupDraftPlayer(i, $event)">
+                <option value="">Choisir un joueur</option>
+                @for (player of vm.availableForGroupSlot(i); track player) {
+                  <option [ngValue]="player">{{ player }}</option>
+                }
+              </select>
+            </label>
+            @if (current.mode === 'team' && vm.groupDraft.length > 1) {
+              <button
+                class="text-button remove-player-button"
+                type="button"
+                [attr.aria-label]="'Retirer la sélection du joueur ' + (i + 1)"
+                (click)="vm.removeGroupSlot(i)"
+              >
+                Retirer
+              </button>
+            }
+          </div>
+        }
+        @if (current.mode === 'team') {
+          <button class="text-button" type="button" (click)="vm.addGroupSlot()">
+            ＋ Autre joueur
+          </button>
+        }
+        <button class="button button-outline" type="button" (click)="vm.createGroup()">
+          ＋ Créer {{ current.mode === 'double' ? 'la paire' : 'l’équipe' }}
+        </button>
+      </div>
+    }
+    <div class="add-player-row">
+      <input
+        type="text"
+        [(ngModel)]="vm.participantName"
+        name="participantName"
+        placeholder="Nom du joueur à ajouter"
+        aria-label="Nom du joueur à ajouter"
+        (keydown.enter)="vm.addParticipant()"
+      />
+      <button class="button button-outline" type="button" (click)="vm.addParticipant()">
+        ＋ Ajouter
+      </button>
+    </div>
+  }
+  @if (current.status === 'setup' && current.mode === 'double') {
+    <div class="add-player-row draw-actions">
+      <span>Pas convaincu par le tirage ?</span>
+      <button class="button button-outline" type="button" (click)="vm.redrawDoubles()">
+        ↻ Relancer le tirage
+      </button>
+    </div>
+  }
+  @if (current.status === 'setup') {
+    <div class="draw-summary">
+      <span class="draw-icon">⤨</span>
+      <span>
+        {{
+          current.mode === 'double'
+            ? 'Les paires peuvent être modifiées avant le lancement.'
+            : current.mode === 'team'
+              ? 'Les équipes peuvent être modifiées avant le lancement.'
+              : 'La liste des joueurs peut être modifiée avant le lancement.'
+        }}
+      </span>
+    </div>
+  }
+}

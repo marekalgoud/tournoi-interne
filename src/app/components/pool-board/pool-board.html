@@ -1,0 +1,120 @@
+@if (vm.tournament(); as current) {
+  <div class="pool-filter-note pool-setup-note">
+    <div class="pool-setup-copy">
+      <span class="note-icon">i</span>
+      <span>
+        {{ current.poolCount }} poule{{ current.poolCount > 1 ? 's' : '' }}. Déplacez les
+        participants si besoin ; chaque poule doit contenir {{ vm.minPoolSize }} à
+        {{ vm.maxPoolSize }} personnes ou équipes. Si le nombre de poules change, la répartition est
+        recalculée.
+      </span>
+    </div>
+    <div class="pool-summary">
+      @for (pool of vm.poolSummaries; track pool.number) {
+        <span
+          class="pool-summary-chip"
+          [class.pool-count-valid]="pool.count >= vm.minPoolSize && pool.count <= vm.maxPoolSize"
+          [class.pool-count-invalid]="pool.count < vm.minPoolSize || pool.count > vm.maxPoolSize"
+        >
+          Poule {{ pool.number }}
+          <strong>{{ pool.count }}/{{ vm.minPoolSize }}–{{ vm.maxPoolSize }}</strong>
+        </span>
+      }
+    </div>
+  </div>
+  <section class="pool-board" aria-label="Répartition des poules">
+    <p class="pool-board-hint">
+      @if (current.poolCount > 1) {
+        Glissez la poignée d’un participant vers une poule, ou utilisez les boutons de déplacement.
+      } @else {
+        Tous les participants sont dans la même poule.
+      }
+    </p>
+    <div class="pool-board-grid">
+      @for (pool of vm.poolSummaries; track pool.number) {
+        <section
+          class="pool-card"
+          [class.pool-card-target]="poolDragTarget() === pool.number"
+          [attr.data-pool-number]="pool.number"
+          [attr.aria-label]="'Poule ' + pool.number"
+        >
+          <h3>
+            Poule {{ pool.number }}
+            <span
+              [class.pool-count-valid]="
+                pool.count >= vm.minPoolSize && pool.count <= vm.maxPoolSize
+              "
+              [class.pool-count-invalid]="
+                pool.count < vm.minPoolSize || pool.count > vm.maxPoolSize
+              "
+            >
+              {{ pool.count }}/{{ vm.minPoolSize }}–{{ vm.maxPoolSize }}
+            </span>
+          </h3>
+          <div class="pool-card-entries">
+            @for (entry of pool.entries; track entry.id) {
+              <div class="pool-entry" [class.pool-entry-dragging]="poolDragEntryId() === entry.id">
+                @if (current.poolCount > 1) {
+                  <span
+                    class="pool-drag-handle"
+                    aria-hidden="true"
+                    (pointerdown)="startPoolDrag($event, entry.id)"
+                    (pointermove)="movePoolDrag($event)"
+                    (pointerup)="endPoolDrag($event)"
+                    (pointercancel)="endPoolDrag($event, true)"
+                    (lostpointercapture)="endPoolDrag($event, true)"
+                    >⠿</span
+                  >
+                }
+                <span class="pool-entry-name">{{ entry.name }}</span>
+                @if (current.poolCount > 1) {
+                  <div class="pool-move-actions">
+                    @if (pool.number > 1) {
+                      <button
+                        type="button"
+                        [attr.aria-label]="
+                          'Déplacer ' + entry.name + ' vers la poule ' + (pool.number - 1)
+                        "
+                        [attr.data-entry-id]="entry.id"
+                        data-pool-move="-1"
+                        (click)="movePoolBy(entry.id, -1, $event)"
+                      >
+                        ←
+                      </button>
+                    }
+                    @if (pool.number < current.poolCount) {
+                      <button
+                        type="button"
+                        [attr.aria-label]="
+                          'Déplacer ' + entry.name + ' vers la poule ' + (pool.number + 1)
+                        "
+                        [attr.data-entry-id]="entry.id"
+                        data-pool-move="1"
+                        (click)="movePoolBy(entry.id, 1, $event)"
+                      >
+                        →
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            } @empty {
+              <p class="pool-card-empty">Glissez ici un participant.</p>
+            }
+          </div>
+        </section>
+      }
+    </div>
+    <div class="sr-only" aria-live="polite">{{ poolMoveAnnouncement }}</div>
+  </section>
+  @if (poolDragEntryId(); as draggedId) {
+    <div
+      class="pool-drag-ghost"
+      aria-hidden="true"
+      [style.left.px]="poolDragPosition().x"
+      [style.top.px]="poolDragPosition().y"
+    >
+      {{ vm.getEntry(draggedId)?.name }}
+    </div>
+  }
+}

@@ -1,0 +1,69 @@
+@if (vm.tournament(); as current) {
+  <section class="event-heading">
+    <div>
+      <div class="eyebrow"><span class="eyebrow-mark"></span> JOURNÉE CLUB · BAD’ A CHAZ’</div>
+      <h1>{{ current.name }}</h1>
+      <p class="event-subtitle">
+        {{
+          current.mode === 'simple'
+            ? 'Simple'
+            : current.mode === 'double'
+              ? 'Double'
+              : 'Par équipes'
+        }}
+        <span class="dot-separator">·</span>
+        {{ current.format === 'swiss' ? 'Ronde suisse' : current.poolCount + ' poules' }}
+        <span class="dot-separator">·</span>
+        {{ current.courts }} terrains
+      </p>
+    </div>
+    <span
+      class="tournament-status"
+      [class.status-live]="current.status === 'running'"
+      [class.status-finished]="current.status === 'finished'"
+    >
+      <span class="status-dot"></span>
+      {{
+        current.status === 'setup'
+          ? 'À préparer'
+          : current.status === 'running'
+            ? 'En cours'
+            : 'Terminé'
+      }}
+    </span>
+  </section>
+
+  <section class="summary-grid" aria-label="Résumé du tournoi">
+    <article class="summary-card">
+      <div class="summary-icon icon-players">♟</div>
+      <div>
+        <span class="summary-value">{{ current.entries.length }}</span><span class="summary-label"
+          >Participants</span
+        >
+      </div>
+    </article>
+    <article class="summary-card">
+      <div class="summary-icon icon-play">↗</div>
+      <div>
+        <span class="summary-value"
+          >{{ vm.stats.done }}<small> / {{ vm.stats.total }}</small></span
+        ><span class="summary-label">Matchs joués</span>
+      </div>
+    </article>
+    <article class="summary-card">
+      <div class="summary-icon icon-court">▦</div>
+      <div>
+        <span class="summary-value"
+          >{{ vm.stats.playing }}<small> / {{ current.courts }}</small></span
+        ><span class="summary-label">Terrains occupés</span>
+      </div>
+    </article>
+  </section>
+
+  <nav class="tabs" aria-label="Sections du tournoi">
+    <a routerLink="rencontres" routerLinkActive="active"><span>◷</span> Rencontres</a>
+    <a routerLink="participants" routerLinkActive="active"><span>♟</span> Participants</a>
+    <a routerLink="classement" routerLinkActive="active"><span>▤</span> Classement</a>
+  </nav>
+  <router-outlet />
+}

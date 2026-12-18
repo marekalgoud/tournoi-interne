@@ -1,0 +1,104 @@
+@if (vm.tournament(); as current) {
+  <section class="page-section">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">LA LISTE DU JOUR</div>
+        <h2>
+          Participants <span class="heading-count">{{ current.entries.length }}</span>
+        </h2>
+      </div>
+      @if (current.status === 'setup') {
+        <button class="button button-primary" type="button" (click)="vm.startTournament()">
+          Lancer le tournoi <span aria-hidden="true">→</span>
+        </button>
+      }
+    </div>
+    @if (current.format === 'pools' && current.status === 'setup') {
+      <div
+        class="tabs participant-setup-tabs"
+        role="tablist"
+        aria-label="Préparation des participants"
+        (keydown)="vm.onParticipantTabKeydown($event)"
+      >
+        <button
+          id="participant-tab-players"
+          type="button"
+          role="tab"
+          aria-controls="participant-panel-players"
+          [attr.aria-selected]="vm.participantTab() === 'players'"
+          [attr.tabindex]="vm.participantTab() === 'players' ? 0 : -1"
+          [class.active]="vm.participantTab() === 'players'"
+          (click)="vm.participantTab.set('players')"
+        >
+          {{
+            current.mode === 'simple' ? 'Joueurs' : current.mode === 'double' ? 'Paires' : 'Équipes'
+          }}
+        </button>
+        <button
+          id="participant-tab-pools"
+          type="button"
+          role="tab"
+          aria-controls="participant-panel-pools"
+          [attr.aria-selected]="vm.participantTab() === 'pools'"
+          [attr.tabindex]="vm.participantTab() === 'pools' ? 0 : -1"
+          [class.active]="vm.participantTab() === 'pools'"
+          (click)="vm.participantTab.set('pools')"
+        >
+          Poules
+        </button>
+      </div>
+      <div
+        id="participant-panel-pools"
+        role="tabpanel"
+        aria-labelledby="participant-tab-pools"
+        tabindex="0"
+        [hidden]="vm.participantTab() !== 'pools'"
+      >
+        <app-pool-board />
+      </div>
+    }
+    <div
+      [attr.id]="
+        current.format === 'pools' && current.status === 'setup'
+          ? 'participant-panel-players'
+          : null
+      "
+      [attr.role]="current.format === 'pools' && current.status === 'setup' ? 'tabpanel' : null"
+      [attr.aria-labelledby]="
+        current.format === 'pools' && current.status === 'setup' ? 'participant-tab-players' : null
+      "
+      [attr.tabindex]="current.format === 'pools' && current.status === 'setup' ? 0 : null"
+      [hidden]="
+        current.format === 'pools' &&
+        current.status === 'setup' &&
+        vm.participantTab() !== 'players'
+      "
+    >
+      @if (current.status === 'setup' && current.entries.length >= 2) {
+        <aside class="duration-estimate">
+          <div class="duration-estimate-title">
+            <span aria-hidden="true">◷</span>
+            <span>Durée prévisionnelle</span>
+          </div>
+          <strong>Environ {{ vm.formatDuration(vm.tournamentEstimatedDurationMinutes) }}</strong>
+          <p>
+            {{ vm.tournamentEstimatedMatchCount }} rencontres · {{ current.courts }} terrains ·
+            {{ current.matchDurationMinutes }} min par rencontre
+          </p>
+          <small>Estimation indicative, sans pauses ni temps de rotation.</small>
+          @if (current.format === 'swiss') {
+            <small>
+              Estimation sur {{ current.plannedRounds }} rondes prévues ; vous pourrez terminer le
+              tournoi plus tôt.
+            </small>
+          }
+        </aside>
+      } @else if (current.status === 'setup') {
+        <div class="pool-formula-note">
+          Créez au moins deux participants pour calculer une estimation de la durée.
+        </div>
+      }
+      <app-participant-editor />
+    </div>
+  </section>
+}

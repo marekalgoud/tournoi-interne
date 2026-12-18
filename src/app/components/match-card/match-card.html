@@ -1,0 +1,111 @@
+@let match = this.match();
+@let current = tournament();
+<article class="match-card" [class.match-playing]="match.status === 'playing'">
+  <div class="match-meta">
+    <span class="match-label">
+      @if (current.format === 'swiss') {
+        RONDE {{ match.round }}
+      } @else {
+        POULE {{ match.pool }}
+      }
+      @if (match.eventType) {
+        <span class="match-event">· {{ match.eventType }}</span>
+      }
+    </span>
+    @if (match.status === 'playing') {
+      <span class="court-chip"><span class="status-dot"></span> Terrain {{ match.court }}</span>
+    } @else {
+      <span class="waiting-label">À jouer</span>
+    }
+  </div>
+  <div class="match-body">
+    <div class="match-side">
+      <span class="side-name">{{ vm.getEntry(match.a)?.name }}</span>
+      @if (current.mode !== 'simple' && vm.getEntry(match.a)?.members?.length) {
+        <span class="side-members">{{ vm.getEntry(match.a)?.members?.join(' · ') }}</span>
+      }
+    </div>
+    <span class="versus">VS</span>
+    <div class="match-side match-side-right">
+      <span class="side-name">{{ vm.getEntry(match.b)?.name }}</span>
+      @if (current.mode !== 'simple' && vm.getEntry(match.b)?.members?.length) {
+        <span class="side-members">{{ vm.getEntry(match.b)?.members?.join(' · ') }}</span>
+      }
+    </div>
+  </div>
+  @if (match.status === 'playing') {
+    <div class="score-editor">
+      @for (set of match.sets; track $index; let setIndex = $index) {
+        <div class="set-score-row">
+          <span class="set-caption">{{
+            current.scoring === 'time' ? 'Score' : 'Set ' + (setIndex + 1)
+          }}</span>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            inputmode="numeric"
+            [value]="set.a ?? ''"
+            [attr.aria-label]="'Score ' + vm.getEntry(match.a)?.name + ', set ' + (setIndex + 1)"
+            (input)="vm.updateScoreFromInput($event, match.id, setIndex, 'a')"
+          />
+          <span class="score-separator">–</span>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            inputmode="numeric"
+            [value]="set.b ?? ''"
+            [attr.aria-label]="'Score ' + vm.getEntry(match.b)?.name + ', set ' + (setIndex + 1)"
+            (input)="vm.updateScoreFromInput($event, match.id, setIndex, 'b')"
+          />
+        </div>
+      }
+      @if (current.scoring === 'sets' && match.sets.length < 3 && !vm.matchWinner(match)) {
+        <button class="text-button add-set-button" type="button" (click)="vm.addSet(match.id)">
+          ＋ Ajouter un set
+        </button>
+      }
+      @if (vm.canShowDecidingPoint(match)) {
+        <div class="deciding-point">
+          <span>Égalité — à qui le point décisif ?</span>
+          <button type="button" (click)="vm.awardDecidingPoint(match.id, 'a')">
+            {{ vm.getEntry(match.a)?.name }}
+          </button>
+          <button type="button" (click)="vm.awardDecidingPoint(match.id, 'b')">
+            {{ vm.getEntry(match.b)?.name }}
+          </button>
+        </div>
+      }
+      <button
+        class="button button-primary finish-match-button"
+        type="button"
+        [disabled]="!vm.matchWinner(match)"
+        (click)="vm.finishMatch(match.id)"
+      >
+        Valider le résultat
+      </button>
+    </div>
+  } @else {
+    <div class="match-actions">
+      <span class="score-hint"
+        >Le match se joue en
+        {{
+          current.scoring === 'time'
+            ? 'un set au temps'
+            : current.scoring === 'one-set'
+              ? 'un set'
+              : 'deux sets gagnants'
+        }}.</span
+      >
+      <button
+        class="button button-dark button-small"
+        type="button"
+        [disabled]="!vm.availableMatch || vm.availableMatch.id !== match.id"
+        (click)="vm.startMatch(match.id)"
+      >
+        Démarrer <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  }
+</article>

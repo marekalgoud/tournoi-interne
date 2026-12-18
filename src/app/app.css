@@ -233,7 +233,8 @@ p {
   padding: 0 0 11px;
   border-bottom: 1px solid #dfe8eb;
 }
-.tabs button {
+.tabs button,
+.tabs a {
   border: 0;
   background: transparent;
   color: #73858c;
@@ -243,17 +244,21 @@ p {
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  text-decoration: none;
 }
-.tabs button span {
+.tabs button span,
+.tabs a span {
   font-size: 15px;
   margin-right: 6px;
   vertical-align: -1px;
 }
-.tabs button:hover {
+.tabs button:hover,
+.tabs a:hover {
   background: #eaf1f3;
   color: #2e5663;
 }
-.tabs button.active {
+.tabs button.active,
+.tabs a.active {
   background: #e3f2f5;
   color: #137f97;
 }

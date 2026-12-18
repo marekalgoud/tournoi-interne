@@ -44,3 +44,12 @@ L’estimation suppose que les terrains peuvent être utilisés en parallèle et
 npm run build
 npm test -- --watch=false
 ```
+
+## Architecture
+
+- `src/app/pages` contient les pages routées : accueil, rencontres, participants et classement, ainsi que la présentation commune du tournoi.
+- `src/app/components` regroupe les composants réutilisables de création, de rencontre, de participants et de répartition des poules.
+- `tournament.store.ts` gère l'état et les commandes du tournoi ; `tournament-creation.service.ts` gère le formulaire de création.
+- `tournament.rules.ts` contient les calculs métier, `tournament.repository.ts` la validation et la persistance locale, et `tournament.model.ts` les modèles partagés.
+
+Les routes `/tournoi/rencontres`, `/tournoi/participants` et `/tournoi/classement` sont chargées à la demande. Sans tournoi sauvegardé, elles redirigent vers l'accueil. L'hébergement doit servir `index.html` pour ces URL afin de permettre leur rechargement direct.

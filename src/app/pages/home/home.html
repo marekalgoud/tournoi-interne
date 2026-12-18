@@ -1,0 +1,54 @@
+@if (vm.tournament(); as current) {
+  <section class="welcome-layout">
+    <div class="welcome-copy">
+      <div class="eyebrow"><span class="eyebrow-mark"></span> BAD’ A CHAZ’ · TOURNOI CLUB</div>
+      <h1>La journée de tournoi,<br /><span>bien organisée.</span></h1>
+      <p>Retrouvez votre tournoi et reprenez son organisation là où vous l’avez laissée.</p>
+      <div class="welcome-perks">
+        <span>✓ Sans compte</span><span>✓ Fonctionne hors ligne</span>
+        <span>✓ Sauvegarde locale</span>
+      </div>
+    </div>
+    <div class="create-card home-tournament-card">
+      <div class="eyebrow">TOURNOI SAUVEGARDÉ</div>
+      <h2>{{ current.name }}</h2>
+      <span
+        class="tournament-status"
+        [class.status-live]="current.status === 'running'"
+        [class.status-finished]="current.status === 'finished'"
+      >
+        <span class="status-dot"></span>
+        {{
+          current.status === 'setup'
+            ? 'À préparer'
+            : current.status === 'running'
+              ? 'En cours'
+              : 'Terminé'
+        }}
+      </span>
+      <p>
+        {{ current.entries.length }} participant{{ current.entries.length > 1 ? 's' : '' }} ·
+        {{ current.format === 'swiss' ? 'Ronde suisse' : current.poolCount + ' poule(s)' }} ·
+        {{ current.courts }} terrain{{ current.courts > 1 ? 's' : '' }}
+      </p>
+      <p>{{ vm.stats.done }} / {{ vm.stats.total }} matchs joués</p>
+      <button
+        class="button button-primary create-button"
+        type="button"
+        (click)="vm.resumeTournament()"
+      >
+        {{ current.status === 'finished' ? 'Consulter le tournoi' : 'Reprendre le tournoi' }}
+        <span aria-hidden="true">→</span>
+      </button>
+      <button
+        class="button button-outline delete-tournament-button"
+        type="button"
+        (click)="creation.beginNewTournament()"
+      >
+        Supprimer le tournoi
+      </button>
+    </div>
+  </section>
+} @else {
+  <app-creation-form />
+}

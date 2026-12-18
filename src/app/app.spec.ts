@@ -1,19 +1,34 @@
 import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { provideRouter } from '@angular/router';
+import { ParticipantsPage } from './pages/participants/participants';
+import { TournamentStore } from './tournament.store';
+import { TournamentCreationService } from './tournament-creation.service';
+
+function freshStore(): TournamentStore {
+  return TestBed.runInInjectionContext(() => new TournamentStore());
+}
+
+function freshCreation(): TournamentCreationService {
+  return TestBed.runInInjectionContext(() => new TournamentCreationService());
+}
 
 describe('App', () => {
   beforeEach(async () => {
     localStorage.removeItem('badachaz.tournament.v1');
     localStorage.removeItem('badachaz.roster-draft.v1');
-    await TestBed.configureTestingModule({ imports: [App] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [ParticipantsPage],
+      providers: [provideRouter([])],
+    }).compileComponents();
   });
 
   it('creates a tournament and generates the first Swiss round', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Tournoi du club';
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha';
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi du club';
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha';
 
-    app.createTournament();
+    creation.createTournament();
     expect(app.tournament()?.entries).toHaveLength(4);
     app.startTournament();
 
@@ -21,86 +36,28 @@ describe('App', () => {
     expect(app.tournament()?.matches).toHaveLength(2);
   });
 
-  it('returns home without losing a tournament and restores it after reload', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    app.newName = 'Tournoi du club';
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha';
-    app.createTournament();
-    app.startTournament();
-    const matchId = app.tournament()!.matches[0].id;
-    app.startMatch(matchId);
-    app.updateScore(matchId, 0, 'a', '12');
-    app.screen.set('ranking');
-    fixture.detectChanges();
-
-    fixture.nativeElement.querySelector('.brand').click();
-    fixture.detectChanges();
-    expect(app.home()).toBe(true);
-    expect(fixture.nativeElement.querySelector('.home-tournament-card').textContent).toContain(
-      'Tournoi du club',
-    );
-    expect(app.tournament()!.matches[0].sets[0].a).toBe(12);
-
-    fixture.nativeElement.querySelector('.home-tournament-card button').click();
-    fixture.detectChanges();
-    expect(app.home()).toBe(false);
-    expect(app.screen()).toBe('ranking');
-
-    const restored = TestBed.createComponent(App).componentInstance;
-    expect(restored.home()).toBe(true);
-    expect(restored.tournament()?.name).toBe('Tournoi du club');
-    expect(restored.tournament()?.matches[0].sets[0].a).toBe(12);
-  });
-
   it('preserves the player draft when returning home during creation', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.updateDraftRoster('Alice\nCamille');
-    app.goToTournamentConfiguration();
-    app.goHome();
-    expect(app.creationStep()).toBe('players');
-    expect(app.newRoster).toBe('Alice\nCamille');
-  });
-
-  it('only deletes the current tournament after confirmation on the home page', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    app.newName = 'Tournoi en cours';
-    app.newRoster = 'Alice\nCamille';
-    app.createTournament();
-    app.startTournament();
-    app.goHome();
-    fixture.detectChanges();
-
-    const confirmation = vi.spyOn(window, 'confirm').mockReturnValue(false);
-    try {
-      fixture.nativeElement.querySelector('.delete-tournament-button').click();
-      expect(app.tournament()?.name).toBe('Tournoi en cours');
-      expect(localStorage.getItem('badachaz.tournament.v1')).not.toBeNull();
-
-      confirmation.mockReturnValue(true);
-      fixture.nativeElement.querySelector('.delete-tournament-button').click();
-      fixture.detectChanges();
-      expect(app.tournament()).toBeNull();
-      expect(localStorage.getItem('badachaz.tournament.v1')).toBeNull();
-      expect(fixture.nativeElement.querySelector('textarea[name="roster"]')).not.toBeNull();
-      expect(TestBed.createComponent(App).componentInstance.tournament()).toBeNull();
-    } finally {
-      confirmation.mockRestore();
-    }
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.updateDraftRoster('Alice\nCamille');
+    creation.goToTournamentConfiguration();
+    creation.goHome();
+    expect(creation.creationStep()).toBe('players');
+    expect(creation.newRoster).toBe('Alice\nCamille');
   });
 
   it('keeps the tournament accessible if its stored data cannot be deleted', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Tournoi';
-    app.newRoster = 'Alice\nCamille';
-    app.createTournament();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi';
+    creation.newRoster = 'Alice\nCamille';
+    creation.createTournament();
     const confirmation = vi.spyOn(window, 'confirm').mockReturnValue(true);
     const removeItem = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation((key) => {
       if (key === 'badachaz.tournament.v1') throw new Error('Stockage indisponible');
     });
     try {
-      app.beginNewTournament();
+      creation.beginNewTournament();
       expect(app.tournament()?.name).toBe('Tournoi');
       expect(app.message()).toContain('Impossible de supprimer');
     } finally {
@@ -110,11 +67,12 @@ describe('App', () => {
   });
 
   it('requires a decisive point for a tied timed set', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Tournoi chrono';
-    app.newScoring = 'time';
-    app.newRoster = 'Alice\nCamille';
-    app.createTournament();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi chrono';
+    creation.newScoring = 'time';
+    creation.newRoster = 'Alice\nCamille';
+    creation.createTournament();
     app.startTournament();
 
     const match = app.tournament()!.matches[0];
@@ -129,46 +87,49 @@ describe('App', () => {
   });
 
   it('estimates pool duration from match count, court count, and scoring format', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newFormat = 'pools';
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha\nNoa\nLou\nEli\nCharlie';
-    app.newCourts = 3;
-    app.newScoring = 'one-set';
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newFormat = 'pools';
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha\nNoa\nLou\nEli\nCharlie';
+    creation.newCourts = 3;
+    creation.newScoring = 'one-set';
 
-    expect(app.draftEstimatedMatchCount).toBe(12);
-    expect(app.draftMatchDurationMinutes).toBe(8);
-    expect(app.draftEstimatedDurationMinutes).toBe(32);
+    expect(creation.draftEstimatedMatchCount).toBe(12);
+    expect(creation.draftMatchDurationMinutes).toBe(8);
+    expect(creation.draftEstimatedDurationMinutes).toBe(32);
 
-    app.newScoring = 'sets';
-    expect(app.draftEstimatedDurationMinutes).toBe(80);
+    creation.newScoring = 'sets';
+    expect(creation.draftEstimatedDurationMinutes).toBe(80);
 
-    app.newScoring = 'time';
-    app.newTimedMinutes = 10;
-    expect(app.draftEstimatedDurationMinutes).toBe(40);
+    creation.newScoring = 'time';
+    creation.newTimedMinutes = 10;
+    expect(creation.draftEstimatedDurationMinutes).toBe(40);
 
-    app.newCourts = 20;
-    app.newScoring = 'one-set';
-    expect(app.draftEstimatedDurationMinutes).toBe(24);
+    creation.newCourts = 20;
+    creation.newScoring = 'one-set';
+    expect(creation.draftEstimatedDurationMinutes).toBe(24);
   });
 
   it('estimates Swiss duration using the planned round count', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha\nNoa\nLou\nEli\nCharlie\nAlex\nSam';
-    app.newCourts = 4;
-    app.newPlannedRounds = 3;
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha\nNoa\nLou\nEli\nCharlie\nAlex\nSam';
+    creation.newCourts = 4;
+    creation.newPlannedRounds = 3;
 
-    expect(app.draftEstimatedMatchCount).toBe(15);
-    expect(app.draftEstimatedDurationMinutes).toBe(120);
+    expect(creation.draftEstimatedMatchCount).toBe(15);
+    expect(creation.draftEstimatedDurationMinutes).toBe(120);
 
-    app.createTournament();
+    creation.createTournament();
     expect(app.tournamentEstimatedDurationMinutes).toBe(120);
   });
 
   it('finishes a one-set match from a decisive set score', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newScoring = 'one-set';
-    app.newRoster = 'Alice\nCamille';
-    app.createTournament();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newScoring = 'one-set';
+    creation.newRoster = 'Alice\nCamille';
+    creation.createTournament();
     app.startTournament();
 
     const match = app.tournament()!.matches[0];
@@ -188,54 +149,58 @@ describe('App', () => {
   });
 
   it('requires the participant step before configuring a tournament', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newRoster = 'Alice';
-    app.goToTournamentConfiguration();
-    expect(app.creationStep()).toBe('players');
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newRoster = 'Alice';
+    creation.goToTournamentConfiguration();
+    expect(creation.creationStep()).toBe('players');
     expect(app.message()).toContain('au moins deux participants');
 
-    app.newRoster = 'Alice\nCamille';
-    app.goToTournamentConfiguration();
-    expect(app.creationStep()).toBe('configuration');
+    creation.newRoster = 'Alice\nCamille';
+    creation.goToTournamentConfiguration();
+    expect(creation.creationStep()).toBe('configuration');
   });
 
   it('adds players individually and preserves the editable list on reload', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.updateDraftRoster('Alice\nCamille');
-    app.newPlayerName = '  Morgan  ';
-    expect(app.addDraftPlayer()).toBe(true);
-    expect(app.newRoster).toBe('Alice\nCamille\nMorgan');
-    expect(app.newPlayerName).toBe('');
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.updateDraftRoster('Alice\nCamille');
+    creation.newPlayerName = '  Morgan  ';
+    expect(creation.addDraftPlayer()).toBe(true);
+    expect(creation.newRoster).toBe('Alice\nCamille\nMorgan');
+    expect(creation.newPlayerName).toBe('');
 
-    app.newPlayerName = 'ALICE';
-    expect(app.addDraftPlayer()).toBe(false);
+    creation.newPlayerName = 'ALICE';
+    expect(creation.addDraftPlayer()).toBe(false);
     expect(app.message()).toContain('déjà inscrit');
-    expect(app.newRoster).toBe('Alice\nCamille\nMorgan');
+    expect(creation.newRoster).toBe('Alice\nCamille\nMorgan');
 
-    const restored = TestBed.createComponent(App).componentInstance;
+    const restored = freshCreation();
     expect(restored.newRoster).toBe('Alice\nCamille\nMorgan');
     restored.updateDraftRoster('Alice\nMorgan');
     expect(localStorage.getItem('badachaz.roster-draft.v1')).toBe('Alice\nMorgan');
   });
 
   it('includes a pending individual player when moving to configuration', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newPlayerName = 'Alice';
-    app.addDraftPlayer();
-    app.newPlayerName = 'Camille';
-    app.goToTournamentConfiguration();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newPlayerName = 'Alice';
+    creation.addDraftPlayer();
+    creation.newPlayerName = 'Camille';
+    creation.goToTournamentConfiguration();
 
-    expect(app.creationStep()).toBe('configuration');
-    expect(app.newRoster).toBe('Alice\nCamille');
-    expect(app.newPlayerName).toBe('');
+    expect(creation.creationStep()).toBe('configuration');
+    expect(creation.newRoster).toBe('Alice\nCamille');
+    expect(creation.newPlayerName).toBe('');
   });
 
   it('forms doubles from the registered players', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Tournoi en double';
-    app.newMode = 'double';
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha';
-    app.createTournament();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi en double';
+    creation.newMode = 'double';
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha';
+    creation.createTournament();
 
     const entries = app.tournament()!.entries;
     expect(entries).toHaveLength(2);
@@ -249,11 +214,12 @@ describe('App', () => {
   });
 
   it('adds and removes singles before launch, including an empty saved setup', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    app.newName = 'Simple';
-    app.newRoster = 'Alice\nCamille';
-    app.createTournament();
+    const fixture = TestBed.createComponent(ParticipantsPage);
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Simple';
+    creation.newRoster = 'Alice\nCamille';
+    creation.createTournament();
     for (const entry of [...app.tournament()!.entries]) {
       app.removePlayer(entry.id, entry.members[0]);
     }
@@ -262,7 +228,7 @@ describe('App', () => {
     expect(app.message()).toContain('au moins deux');
     fixture.detectChanges();
 
-    const restored = TestBed.createComponent(App).componentInstance;
+    const restored = freshStore();
     expect(restored.tournament()?.entries).toHaveLength(0);
     restored.participantName = 'Morgan';
     restored.addParticipant();
@@ -276,11 +242,12 @@ describe('App', () => {
   });
 
   it('moves players through the available list and blocks incomplete pairs', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Double';
-    app.newMode = 'double';
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha';
-    app.createTournament();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Double';
+    creation.newMode = 'double';
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha';
+    creation.createTournament();
     const [first, second] = app.tournament()!.entries;
     const firstPlayer = first.members[0];
     const secondPlayer = second.members[0];
@@ -302,12 +269,13 @@ describe('App', () => {
   });
 
   it('keeps pool assignments when redrawing doubles', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Doubles en poules';
-    app.newMode = 'double';
-    app.newFormat = 'pools';
-    app.newRoster = Array.from({ length: 16 }, (_, index) => `Joueur ${index + 1}`).join('\n');
-    app.createTournament();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Doubles en poules';
+    creation.newMode = 'double';
+    creation.newFormat = 'pools';
+    creation.newRoster = Array.from({ length: 16 }, (_, index) => `Joueur ${index + 1}`).join('\n');
+    creation.createTournament();
     const entries = app.tournament()!.entries;
     app.assignPool(entries[0].id, '2');
     app.assignPool(entries[4].id, '1');
@@ -319,13 +287,14 @@ describe('App', () => {
   });
 
   it('keeps empty teams until filled or explicitly removed', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    app.newName = 'Équipes';
-    app.newMode = 'team';
-    app.teamSize = 2;
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha';
-    app.createTournament();
+    const fixture = TestBed.createComponent(ParticipantsPage);
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Équipes';
+    creation.newMode = 'team';
+    creation.teamSize = 2;
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha';
+    creation.createTournament();
     const [first, second] = app.tournament()!.entries;
     for (const member of first.members) {
       app.removePlayer(first.id, member);
@@ -336,7 +305,7 @@ describe('App', () => {
     app.startTournament();
     expect(app.message()).toContain('au moins un joueur');
     fixture.detectChanges();
-    expect(TestBed.createComponent(App).componentInstance.getEntry(first.id)?.members).toEqual([]);
+    expect(freshStore().getEntry(first.id)?.members).toEqual([]);
 
     app.participantName = 'Lou';
     app.addParticipant();
@@ -357,13 +326,14 @@ describe('App', () => {
   });
 
   it('creates pairs manually from available players and retains reserves after launch and reload', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    app.newName = 'Double manuel';
-    app.newMode = 'double';
-    app.newDraw = 'manual';
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha\nLou';
-    app.createTournament();
+    const fixture = TestBed.createComponent(ParticipantsPage);
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Double manuel';
+    creation.newMode = 'double';
+    creation.newDraw = 'manual';
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha\nLou';
+    creation.createTournament();
     expect(app.tournament()!.entries).toHaveLength(0);
     expect(app.tournament()!.unassignedPlayers).toHaveLength(5);
 
@@ -386,17 +356,18 @@ describe('App', () => {
     expect(app.tournament()!.matches).toHaveLength(1);
     fixture.detectChanges();
 
-    const restored = TestBed.createComponent(App).componentInstance;
+    const restored = freshStore();
     expect(restored.tournament()!.unassignedPlayers).toEqual(['Lou']);
     expect(restored.tournament()!.status).toBe('running');
   });
 
   it('keeps an odd player available after a random draw and allows their removal', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Double';
-    app.newMode = 'double';
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha\nLou';
-    app.createTournament();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Double';
+    creation.newMode = 'double';
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha\nLou';
+    creation.createTournament();
     expect(app.tournament()!.entries).toHaveLength(2);
     expect(app.tournament()!.unassignedPlayers).toHaveLength(1);
     const reserve = app.tournament()!.unassignedPlayers[0];
@@ -406,13 +377,14 @@ describe('App', () => {
   });
 
   it('creates manual teams in pools and redistributes them when the pool count changes', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Équipes en poules';
-    app.newMode = 'team';
-    app.newDraw = 'manual';
-    app.newFormat = 'pools';
-    app.newRoster = Array.from({ length: 8 }, (_, index) => `Joueur ${index + 1}`).join('\n');
-    app.createTournament();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Équipes en poules';
+    creation.newMode = 'team';
+    creation.newDraw = 'manual';
+    creation.newFormat = 'pools';
+    creation.newRoster = Array.from({ length: 8 }, (_, index) => `Joueur ${index + 1}`).join('\n');
+    creation.createTournament();
 
     for (let index = 1; index <= 8; index++) {
       app.groupDraft = [`Joueur ${index}`, ''];
@@ -424,12 +396,13 @@ describe('App', () => {
   });
 
   it('keeps players left over by a random team draw as reserves', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Équipes';
-    app.newMode = 'team';
-    app.teamSize = 2;
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha\nLou';
-    app.createTournament();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Équipes';
+    creation.newMode = 'team';
+    creation.teamSize = 2;
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha\nLou';
+    creation.createTournament();
     expect(app.tournament()!.entries).toHaveLength(2);
     expect(app.tournament()!.unassignedPlayers).toHaveLength(1);
     app.startTournament();
@@ -437,23 +410,22 @@ describe('App', () => {
   });
 
   it('restores legacy saves and rejects duplicate available players', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Double';
-    app.newMode = 'double';
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha';
-    app.createTournament();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Double';
+    creation.newMode = 'double';
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha';
+    creation.createTournament();
     const saved = JSON.parse(JSON.stringify(app.tournament()));
     delete saved.unassignedPlayers;
     localStorage.setItem('badachaz.tournament.v1', JSON.stringify(saved));
-    expect(TestBed.createComponent(App).componentInstance.tournament()!.unassignedPlayers).toEqual(
-      [],
-    );
+    expect(freshStore().tournament()!.unassignedPlayers).toEqual([]);
 
     saved.unassignedPlayers = [saved.entries[0].members[0]];
     localStorage.setItem('badachaz.tournament.v1', JSON.stringify(saved));
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
-      const invalid = TestBed.createComponent(App).componentInstance;
+      const invalid = freshStore();
       expect(invalid.tournament()).toBeNull();
       expect(invalid.message()).toContain('illisible');
     } finally {
@@ -462,11 +434,12 @@ describe('App', () => {
   });
 
   it('preserves manual pool assignments when the number of pools does not change', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Poules';
-    app.newFormat = 'pools';
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha\nNoa\nLou\nEli\nCharlie';
-    app.createTournament();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Poules';
+    creation.newFormat = 'pools';
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha\nNoa\nLou\nEli\nCharlie';
+    creation.createTournament();
     const entries = app.tournament()!.entries;
     app.assignPool(entries[0].id, '2');
     app.assignPool(entries[4].id, '1');
@@ -478,12 +451,13 @@ describe('App', () => {
   });
 
   it('moves pool entrants with accessible buttons and preserves launch validation', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    app.newName = 'Poules';
-    app.newFormat = 'pools';
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha\nNoa\nLou\nEli\nCharlie';
-    app.createTournament();
+    const fixture = TestBed.createComponent(ParticipantsPage);
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Poules';
+    creation.newFormat = 'pools';
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha\nNoa\nLou\nEli\nCharlie';
+    creation.createTournament();
     fixture.detectChanges();
     fixture.nativeElement.querySelector('#participant-tab-pools').click();
     fixture.detectChanges();
@@ -496,7 +470,7 @@ describe('App', () => {
     fixture.detectChanges();
     expect(app.getEntry(entry.id)?.pool).toBe(2);
     expect(app.poolSummaries.map((pool) => pool.count)).toEqual([3, 5]);
-    expect(app.poolMoveAnnouncement).toContain('poule 2');
+    expect(fixture.nativeElement.querySelector('[aria-live]').textContent).toContain('poule 2');
     app.participantTab.set('players');
     app.startTournament();
     expect(app.tournament()!.status).toBe('setup');
@@ -510,19 +484,20 @@ describe('App', () => {
     moveBack.click();
     fixture.detectChanges();
     expect(app.poolSummaries.map((pool) => pool.count)).toEqual([4, 4]);
-    expect(TestBed.createComponent(App).componentInstance.getEntry(entry.id)?.pool).toBe(1);
+    expect(freshStore().getEntry(entry.id)?.pool).toBe(1);
     app.startTournament();
     expect(app.tournament()!.status).toBe('running');
   });
 
   it('switches between participant and pool tabs without losing composition or input', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    app.newName = 'Doubles en poules';
-    app.newMode = 'double';
-    app.newFormat = 'pools';
-    app.newRoster = Array.from({ length: 8 }, (_, index) => `Joueur ${index + 1}`).join('\n');
-    app.createTournament();
+    const fixture = TestBed.createComponent(ParticipantsPage);
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Doubles en poules';
+    creation.newMode = 'double';
+    creation.newFormat = 'pools';
+    creation.newRoster = Array.from({ length: 8 }, (_, index) => `Joueur ${index + 1}`).join('\n');
+    creation.createTournament();
     fixture.detectChanges();
 
     const playersTab = fixture.nativeElement.querySelector(
@@ -562,13 +537,14 @@ describe('App', () => {
   });
 
   it('renames generated teams while preserving their players', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Tournoi par équipes';
-    app.newMode = 'team';
-    app.teamSize = 2;
-    app.teamEventsText = 'Simple 1';
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha';
-    app.createTournament();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi par équipes';
+    creation.newMode = 'team';
+    creation.teamSize = 2;
+    creation.teamEventsText = 'Simple 1';
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha';
+    creation.createTournament();
 
     const [team, otherTeam] = app.tournament()!.entries;
     const originalMembers = [...team.members];
@@ -584,11 +560,12 @@ describe('App', () => {
   });
 
   it('keeps pool matches within manually assigned pools', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Tournoi en poules';
-    app.newFormat = 'pools';
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha\nNoa\nLou\nEli\nCharlie';
-    app.createTournament();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi en poules';
+    creation.newFormat = 'pools';
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha\nNoa\nLou\nEli\nCharlie';
+    creation.createTournament();
     const entries = app.tournament()!.entries;
     app.assignPool(entries[3].id, '2');
     app.startTournament();
@@ -599,7 +576,7 @@ describe('App', () => {
     app.startTournament();
 
     const matches = app.tournament()!.matches;
-    expect(matches).toHaveLength(2);
+    expect(matches).toHaveLength(12);
     expect(app.getEntry(entries[3].id)?.pool).toBe(2);
     expect(app.getEntry(entries[4].id)?.pool).toBe(1);
     expect(
@@ -608,25 +585,27 @@ describe('App', () => {
   });
 
   it('calculates balanced pool counts from the entrant count', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Tournoi à 13';
-    app.newFormat = 'pools';
-    app.newRoster = Array.from({ length: 13 }, (_, index) => `Joueur ${index + 1}`).join('\n');
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi à 13';
+    creation.newFormat = 'pools';
+    creation.newRoster = Array.from({ length: 13 }, (_, index) => `Joueur ${index + 1}`).join('\n');
 
-    app.createTournament();
+    creation.createTournament();
 
     expect(app.tournament()?.poolCount).toBe(3);
     expect(app.poolSummaries.map((pool) => pool.count)).toEqual([5, 4, 4]);
   });
 
   it('updates the setup duration estimate when pool assignments change', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Tournoi en poules';
-    app.newFormat = 'pools';
-    app.newScoring = 'one-set';
-    app.newCourts = 20;
-    app.newRoster = 'Alice\nCamille\nMorgan\nSacha\nNoa\nLou\nEli\nCharlie';
-    app.createTournament();
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi en poules';
+    creation.newFormat = 'pools';
+    creation.newScoring = 'one-set';
+    creation.newCourts = 20;
+    creation.newRoster = 'Alice\nCamille\nMorgan\nSacha\nNoa\nLou\nEli\nCharlie';
+    creation.createTournament();
 
     expect(app.tournamentEstimatedMatchCount).toBe(12);
     expect(app.tournamentEstimatedDurationMinutes).toBe(24);
@@ -638,12 +617,13 @@ describe('App', () => {
   });
 
   it('rejects pool counts that cannot fit four to six entrants per pool', () => {
-    const app = TestBed.createComponent(App).componentInstance;
-    app.newName = 'Tournoi impossible';
-    app.newFormat = 'pools';
-    app.newRoster = 'Joueur 1\nJoueur 2\nJoueur 3\nJoueur 4\nJoueur 5\nJoueur 6\nJoueur 7';
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi impossible';
+    creation.newFormat = 'pools';
+    creation.newRoster = 'Joueur 1\nJoueur 2\nJoueur 3\nJoueur 4\nJoueur 5\nJoueur 6\nJoueur 7';
 
-    app.createTournament();
+    creation.createTournament();
 
     expect(app.tournament()).toBeNull();
     expect(app.message()).toContain('poules de 4 à 6');

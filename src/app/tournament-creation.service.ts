@@ -1,0 +1,301 @@
+import { Service, inject, signal } from '@angular/core';
+import {
+  CompetitionFormat,
+  Competitor,
+  CreationStep,
+  MAX_POOL_SIZE,
+  MIN_POOL_SIZE,
+  ScoringMode,
+  TournamentMode,
+} from './tournament.model';
+import { TournamentRepository } from './tournament.repository';
+import { TournamentRules } from './tournament.rules';
+import { TournamentStore } from './tournament.store';
+
+@Service()
+export class TournamentCreationService {
+  private readonly store = inject(TournamentStore);
+  private readonly rules = inject(TournamentRules);
+  private readonly repository = inject(TournamentRepository);
+  readonly message = this.store.message;
+  readonly rosterStorageWarning = this.store.rosterStorageWarning;
+  readonly minPoolSize = MIN_POOL_SIZE;
+  readonly maxPoolSize = MAX_POOL_SIZE;
+
+  readonly creationStep = signal<CreationStep>('players');
+  newName = '';
+  newCourts = 4;
+  newMode: TournamentMode = 'simple';
+  newFormat: CompetitionFormat = 'swiss';
+  newScoring: ScoringMode = 'sets';
+  newTimedMinutes = 15;
+  newPlannedRounds = 0;
+  newRoster = '';
+  newPlayerName = '';
+  newDraw: 'random' | 'manual' = 'random';
+  teamSize = 4;
+  teamEventsText = 'Simple 1\nSimple 2\nDouble 1\nDouble 2';
+
+  constructor() {
+    this.restoreRosterDraft();
+  }
+
+  goHome(): void {
+    if (!this.store.tournament()) this.creationStep.set('players');
+    this.store.goHome();
+  }
+
+  beginNewTournament(): void {
+    if (!this.store.beginNewTournament()) return;
+    this.creationStep.set('players');
+    this.newName = '';
+    this.newCourts = 4;
+    this.newMode = 'simple';
+    this.newFormat = 'swiss';
+    this.newScoring = 'sets';
+    this.newTimedMinutes = 15;
+    this.newPlannedRounds = 0;
+    this.newRoster = '';
+    this.newPlayerName = '';
+    this.newDraw = 'random';
+    this.teamSize = 4;
+    this.teamEventsText = 'Simple 1\nSimple 2\nDouble 1\nDouble 2';
+  }
+
+  formatDuration(minutes: number): string {
+    return this.store.formatDuration(minutes);
+  }
+
+  get draftEntryCount(): number | null {
+    const roster = this.rules.uniqueNames(this.newRoster);
+    if (this.newMode === 'simple') return roster.length;
+    if (this.newMode === 'double') {
+      if (this.newDraw === 'random') {
+        return Math.floor(roster.length / 2);
+      }
+      return null;
+    }
+
+    if (this.newDraw === 'random') {
+      const teamSize = Math.floor(Number(this.teamSize));
+      return teamSize >= 2 && Number.isFinite(teamSize)
+        ? Math.floor(roster.length / teamSize)
+        : null;
+    }
+    return null;
+  }
+
+  get draftPlayerCount(): number {
+    return this.rules.uniqueNames(this.newRoster).length;
+  }
+
+  get draftCourtCount(): number {
+    return Math.max(1, Math.min(30, Math.floor(Number(this.newCourts)) || 1));
+  }
+
+  get suggestedSwissRounds(): number {
+    const entries = this.draftEntryCount ?? 0;
+    return Math.max(1, Math.ceil(Math.log2(Math.max(2, entries))));
+  }
+
+  get draftRoundCount(): number {
+    const rounds = Math.floor(Number(this.newPlannedRounds));
+    return rounds >= 1 ? Math.min(rounds, 30) : this.suggestedSwissRounds;
+  }
+
+  get draftMatchDurationMinutes(): number | null {
+    if (this.newScoring === 'one-set') return 8;
+    if (this.newScoring === 'sets') return 20;
+    const minutes = Math.floor(Number(this.newTimedMinutes));
+    return minutes >= 1 && minutes <= 180 ? minutes : null;
+  }
+
+  get draftEstimatedMatchCount(): number | null {
+    const entryCount = this.draftEntryCount;
+    const eventCount =
+      this.newMode === 'team' ? this.rules.uniqueNames(this.teamEventsText).length : 1;
+    if (entryCount === null || entryCount < 2 || eventCount < 1) return null;
+    if (this.newFormat === 'swiss') {
+      return Math.floor(entryCount / 2) * this.draftRoundCount * eventCount;
+    }
+
+    const poolCount = Math.ceil(entryCount / MAX_POOL_SIZE);
+    if (poolCount > Math.floor(entryCount / MIN_POOL_SIZE)) return null;
+    const baseSize = Math.floor(entryCount / poolCount);
+    const largerPoolCount = entryCount % poolCount;
+    const matches = Array.from({ length: poolCount }, (_, index) => {
+      const size = baseSize + (index < largerPoolCount ? 1 : 0);
+      return (size * (size - 1)) / 2;
+    }).reduce((total, count) => total + count, 0);
+    return matches * eventCount;
+  }
+
+  get draftEstimatedDurationMinutes(): number | null {
+    const matches = this.draftEstimatedMatchCount;
+    const duration = this.draftMatchDurationMinutes;
+    if (matches === null || duration === null) return null;
+    const eventCount =
+      this.newMode === 'team' ? this.rules.uniqueNames(this.teamEventsText).length : 1;
+    const waves =
+      this.newFormat === 'swiss'
+        ? this.rules.estimateSwissWaves(
+            this.draftEntryCount ?? 0,
+            eventCount,
+            this.draftCourtCount,
+          ) * this.draftRoundCount
+        : this.rules.estimatePoolWaves(
+            this.draftPoolSizes,
+            eventCount,
+            this.draftCourtCount,
+            matches,
+          );
+    return waves * duration;
+  }
+
+  private get draftPoolSizes(): number[] {
+    const entries = this.draftEntryCount;
+    if (entries === null || entries < MIN_POOL_SIZE) return [];
+    const poolCount = Math.ceil(entries / MAX_POOL_SIZE);
+    if (poolCount > Math.floor(entries / MIN_POOL_SIZE)) return [];
+    const baseSize = Math.floor(entries / poolCount);
+    const largerPoolCount = entries % poolCount;
+    return Array.from(
+      { length: poolCount },
+      (_, index) => baseSize + (index < largerPoolCount ? 1 : 0),
+    );
+  }
+
+  goToTournamentConfiguration(): void {
+    this.message.set('');
+    if (this.newPlayerName.trim() && !this.addDraftPlayer()) return;
+    if (this.rules.uniqueNames(this.newRoster).length < 2) {
+      this.message.set('Ajoutez au moins deux participants pour continuer.');
+      return;
+    }
+    this.creationStep.set('configuration');
+  }
+
+  updateDraftRoster(value: string): void {
+    this.newRoster = value;
+    try {
+      this.repository.saveRoster(value);
+      this.rosterStorageWarning.set(false);
+    } catch (error) {
+      console.error('Impossible de sauvegarder la liste des joueurs.', error);
+      this.rosterStorageWarning.set(true);
+    }
+  }
+
+  addDraftPlayer(): boolean {
+    const name = this.newPlayerName.trim();
+    if (!name) {
+      this.message.set('Saisissez le nom du joueur à ajouter.');
+      return false;
+    }
+    if (/[\r\n]/.test(name)) {
+      this.message.set('Ajoutez un seul joueur à la fois dans ce champ.');
+      return false;
+    }
+    if (
+      this.rules
+        .uniqueNames(this.newRoster)
+        .some((player) => player.toLocaleLowerCase() === name.toLocaleLowerCase())
+    ) {
+      this.message.set('Ce joueur est déjà inscrit.');
+      return false;
+    }
+    const roster = this.newRoster.replace(/\s+$/, '');
+    this.updateDraftRoster(roster ? `${roster}\n${name}` : name);
+    this.newPlayerName = '';
+    this.message.set('');
+    return true;
+  }
+
+  createTournament(): void {
+    this.message.set('');
+    const name = this.newName.trim();
+    const roster = this.rules.uniqueNames(this.newRoster);
+    const matchDuration = this.draftMatchDurationMinutes;
+    if (!name) return this.message.set('Donnez un nom au tournoi.');
+    if (roster.length < 2) return this.message.set('Ajoutez au moins deux participants.');
+    if (matchDuration === null) {
+      return this.message.set('Indiquez une durée de rencontre comprise entre 1 et 180 minutes.');
+    }
+
+    let entries: Competitor[] = [];
+    let unassignedPlayers: string[] = [];
+    if (this.newMode === 'simple') {
+      entries = roster.map((player) => this.rules.makeEntry(player, [player], 1));
+    } else if (this.newMode === 'double') {
+      if (this.newDraw === 'random') {
+        const shuffled = this.rules.shuffle(roster);
+        const assignedCount = Math.floor(shuffled.length / 2) * 2;
+        entries = this.rules.groupPlayers(shuffled.slice(0, assignedCount), 2);
+        unassignedPlayers = shuffled.slice(assignedCount);
+      }
+    } else {
+      const events = this.rules.uniqueNames(this.teamEventsText);
+      const teamSize = Math.floor(Number(this.teamSize));
+      if (!events.length)
+        return this.message.set('Ajoutez au moins un type de rencontre par équipe.');
+      if (this.newDraw === 'random') {
+        if (!Number.isFinite(teamSize) || teamSize < 2) {
+          return this.message.set('Indiquez une taille d’équipe valide, d’au moins deux joueurs.');
+        }
+        const shuffled = this.rules.shuffle(roster);
+        const assignedCount = Math.floor(shuffled.length / teamSize) * teamSize;
+        entries = this.rules.groupPlayers(shuffled.slice(0, assignedCount), teamSize, 'Équipe');
+        unassignedPlayers = shuffled.slice(assignedCount);
+      }
+    }
+
+    if (this.newMode !== 'simple' && this.newDraw === 'manual') {
+      unassignedPlayers = roster;
+    }
+
+    const manualGroups = this.newMode !== 'simple' && this.newDraw === 'manual';
+    if (!manualGroups && entries.length < 2)
+      return this.message.set('Il faut au moins deux paires ou équipes.');
+    const poolCount =
+      this.newFormat === 'pools' ? Math.max(1, Math.ceil(entries.length / MAX_POOL_SIZE)) : 1;
+    if (
+      !manualGroups &&
+      this.newFormat === 'pools' &&
+      poolCount > Math.floor(entries.length / MIN_POOL_SIZE)
+    ) {
+      return this.message.set(
+        `Impossible de répartir ${entries.length} participants en poules de ${MIN_POOL_SIZE} à ${MAX_POOL_SIZE}. Ajustez le nombre de joueurs ou d’équipes.`,
+      );
+    }
+    const preparedEntries =
+      this.newFormat === 'pools' ? this.rules.distributeEntries(entries, poolCount) : entries;
+    const courts = Math.floor(Number(this.newCourts));
+    this.store.prepareTournament({
+      id: this.rules.id(),
+      name,
+      courts: Number.isFinite(courts) ? Math.max(1, Math.min(30, courts)) : 1,
+      mode: this.newMode,
+      format: this.newFormat,
+      scoring: this.newScoring,
+      matchDurationMinutes: matchDuration,
+      plannedRounds: this.draftRoundCount,
+      poolCount,
+      teamEvents: this.newMode === 'team' ? this.rules.uniqueNames(this.teamEventsText) : [],
+      entries: preparedEntries,
+      unassignedPlayers,
+      matches: [],
+      round: 0,
+      byeIds: [],
+      status: 'setup',
+    });
+  }
+
+  private restoreRosterDraft(): void {
+    try {
+      this.newRoster = this.repository.loadRoster();
+    } catch (error) {
+      console.error('Impossible de restaurer la liste des joueurs.', error);
+      this.rosterStorageWarning.set(true);
+    }
+  }
+}
