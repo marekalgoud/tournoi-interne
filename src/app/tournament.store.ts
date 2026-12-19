@@ -44,6 +44,42 @@ export class TournamentStore {
   readonly minPoolSize = MIN_POOL_SIZE;
   readonly maxPoolSize = MAX_POOL_SIZE;
 
+  private readonly orderedActiveMatches = computed(() => {
+    const tournament = this.tournament();
+    if (!tournament) return [];
+    const currentMatches =
+      tournament.format === 'swiss'
+        ? tournament.matches.filter((match) => match.round === tournament.round)
+        : tournament.matches;
+    const playing = tournament.matches.filter((match) => match.status === 'playing');
+    const ordered = currentMatches.filter((match) => match.status === 'playing');
+    let remaining = currentMatches.filter((match) => match.status === 'waiting');
+    let busyEntries = new Set(playing.flatMap((match) => [match.a, match.b]));
+    let occupiedCourts = playing.length;
+
+    while (remaining.length) {
+      const next: Match[] = [];
+      for (const match of remaining) {
+        if (
+          occupiedCourts < tournament.courts &&
+          !busyEntries.has(match.a) &&
+          !busyEntries.has(match.b)
+        ) {
+          ordered.push(match);
+          occupiedCourts++;
+          busyEntries.add(match.a);
+          busyEntries.add(match.b);
+        } else {
+          next.push(match);
+        }
+      }
+      remaining = next;
+      busyEntries = new Set();
+      occupiedCourts = 0;
+    }
+    return ordered;
+  });
+
   participantName = '';
   assignmentDrafts: Record<string, string> = {};
   groupDraft: string[] = ['', ''];
@@ -98,7 +134,7 @@ export class TournamentStore {
   }
 
   get activeMatches(): Match[] {
-    return this.currentRoundMatches.filter((match) => match.status !== 'done');
+    return this.orderedActiveMatches();
   }
 
   get availableMatch(): Match | undefined {

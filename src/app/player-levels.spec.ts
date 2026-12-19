@@ -74,9 +74,7 @@ describe('Player levels', () => {
     const root = fixture.nativeElement as HTMLElement;
     (root.querySelector('input[aria-label="Sélectionner Bob"]') as HTMLInputElement).click();
     fixture.detectChanges();
-    const roster = root.querySelector('textarea[name="roster"]') as HTMLTextAreaElement;
-    roster.value = 'Alice\nLou';
-    roster.dispatchEvent(new Event('input'));
+    (root.querySelector('button[aria-label="Supprimer Bob"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     await fixture.whenStable();
     expect(root.querySelector('app-player-level-editor')?.textContent).toContain('0 sélectionné');
@@ -84,6 +82,43 @@ describe('Player levels', () => {
       (item) => item.textContent?.trim() === 'Niveau 5',
     ) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
+  });
+
+  it('removes selected draft players only after confirmation and saves the result', async () => {
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.updateDraftRoster('Alice\nBob\nLou');
+    creation.setDraftPlayerLevel('Alice', 5);
+    creation.setDraftPlayerLevel('Bob', 2);
+    creation.setDraftPlayerLevel('Lou', 3);
+    const fixture = TestBed.createComponent(CreationFormComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('app-player-level-editor h3')?.textContent).toBe('Joueurs inscrits');
+    const remove = [...root.querySelectorAll('app-player-level-editor button')].find(
+      (button) => button.textContent?.trim() === 'Supprimer la sélection',
+    ) as HTMLButtonElement;
+    expect(remove.disabled).toBe(true);
+    (root.querySelector('input[aria-label="Sélectionner Alice"]') as HTMLInputElement).click();
+    (root.querySelector('input[aria-label="Sélectionner Bob"]') as HTMLInputElement).click();
+    fixture.detectChanges();
+    expect(remove.disabled).toBe(false);
+    const confirmation = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    remove.click();
+    expect(creation.draftPlayers).toEqual(['Alice', 'Bob', 'Lou']);
+    expect(remove.disabled).toBe(false);
+    confirmation.mockReturnValue(true);
+    remove.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(creation.draftPlayerRows).toEqual([{ name: 'Lou', level: 3 }]);
+    expect(remove.disabled).toBe(true);
+    expect(root.querySelector('app-player-level-editor')?.textContent).toContain('0 sélectionné');
+    const restored = TestBed.runInInjectionContext(() => new TournamentCreationService());
+    expect(restored.draftPlayerRows).toEqual([{ name: 'Lou', level: 3 }]);
+    restored.newPlayerName = 'Alice';
+    restored.addDraftPlayer();
+    expect(restored.draftPlayerLevel('Alice')).toBeNull();
+    confirmation.mockRestore();
   });
 
   it('assigns levels together to grouped players and reserves before launch', () => {
@@ -99,6 +134,7 @@ describe('Player levels', () => {
     const fixture = TestBed.createComponent(ParticipantEditorComponent);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).not.toContain('Supprimer la sélection');
     (root.querySelector('input[aria-label="Sélectionner Alice"]') as HTMLInputElement).click();
     (root.querySelector('input[aria-label="Sélectionner Lou"]') as HTMLInputElement).click();
     fixture.detectChanges();

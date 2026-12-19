@@ -94,6 +94,17 @@
           placeholder="Nom du joueur"
           (keydown.enter)="vm.addDraftPlayer()"
         />
+        <select
+          class="min-h-[39px] p-[9px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[#293f48] text-[12px]"
+          [(ngModel)]="vm.newPlayerLevel"
+          name="newPlayerLevel"
+          aria-label="Niveau du joueur"
+        >
+          <option [ngValue]="null">Sans niveau</option>
+          @for (level of levels; track level) {
+            <option [ngValue]="level">Niveau {{ level }}</option>
+          }
+        </select>
         <button
           class="button button-outline inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-white [border-color:#dbe5e8] text-[#35515c] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:#9fc7d0] [&:hover:not(:disabled)]:bg-[#f8fbfc] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
           type="button"
@@ -102,34 +113,75 @@
           ＋ Ajouter
         </button>
       </div>
-      <label
-        class="field roster-field flex flex-col gap-[6px] text-[#536c75] text-[10px] font-[750] mt-[14px]"
-      >
-        Joueurs inscrits (un nom par ligne)
+      <label class="field flex flex-col gap-[6px] text-[#536c75] text-[10px] font-[750] mt-[14px]">
+        Ajouter un groupe (un joueur par ligne)
         <textarea
           class="w-full min-h-[77px] p-[9px_11px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[#293f48] text-[12px] font-medium [outline:none] [resize:vertical] leading-[1.55] [&:focus]:[border-color:#1689a2] [&:focus]:[box-shadow:0_0_0_3px_#1689a218]"
-          [ngModel]="vm.newRoster"
-          (ngModelChange)="vm.updateDraftRoster($event)"
-          name="roster"
-          rows="8"
+          [(ngModel)]="vm.newPlayerGroup"
+          name="playerGroup"
+          rows="3"
           placeholder="Alice&#10;Camille&#10;Morgan&#10;Sacha"
         ></textarea>
+      </label>
+      <div class="flex flex-wrap gap-[9px] mt-[8px]">
+        <select
+          class="min-h-[39px] p-[9px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[#293f48] text-[12px]"
+          [(ngModel)]="vm.newGroupLevel"
+          name="newGroupLevel"
+          aria-label="Niveau du groupe"
+        >
+          <option [ngValue]="null">Sans niveau</option>
+          @for (level of levels; track level) {
+            <option [ngValue]="level">Niveau {{ level }}</option>
+          }
+        </select>
+        <button
+          class="min-h-[42px] p-[0_16px] [border:1px_solid_#dbe5e8] rounded-[10px] bg-white text-[#35515c] text-[12px] font-bold cursor-pointer"
+          type="button"
+          (click)="vm.addDraftGroup()"
+        >
+          ＋ Ajouter le groupe
+        </button>
+      </div>
+      <label class="field flex flex-col gap-[6px] text-[#536c75] text-[10px] font-[750] mt-[14px]">
+        Importer des joueurs (CSV)
+        <input
+          #csvInput
+          class="w-full text-[#293f48] text-[11px]"
+          type="file"
+          accept=".csv,text/csv"
+          [disabled]="vm.importingPlayers()"
+          (change)="importPlayers(csvInput)"
+        />
         <small class="text-[#8b999e] text-[9px] font-medium leading-[1.45]">
-          {{ vm.draftPlayerCount }} joueur{{ vm.draftPlayerCount === 1 ? '' : 's' }} inscrit{{
-            vm.draftPlayerCount === 1 ? '' : 's'
-          }}. Vous pouvez aussi ajouter, modifier ou supprimer des noms directement dans la liste.
-          Elle est enregistrée sur cet appareil.
+          Deux colonnes : nom et niveau facultatif (1 à 5), séparées par une virgule ou un
+          point-virgule.
         </small>
       </label>
+      <p class="mt-[14px] mb-0 text-[#536c75] text-[11px]" aria-live="polite">
+        {{ vm.draftPlayerCount }} joueur{{ vm.draftPlayerCount === 1 ? '' : 's' }} inscrit{{
+          vm.draftPlayerCount === 1 ? '' : 's'
+        }}. Liste enregistrée sur cet appareil.
+        @if (vm.importingPlayers()) {
+          Import en cours.
+        }
+        @if (vm.rosterNotice()) {
+          {{ vm.rosterNotice() }}
+        }
+      </p>
       @if (vm.draftPlayerCount) {
         <app-player-level-editor
           [players]="vm.draftPlayerRows"
+          [allowRemoval]="true"
           (assignLevels)="vm.setDraftPlayerLevels($event.names, $event.level)"
+          (removePlayer)="vm.removeDraftPlayer($event)"
+          (removePlayers)="vm.removeDraftPlayers($event)"
         />
       }
       <button
         class="button button-primary create-button inline-flex items-center justify-center gap-[10px] min-h-[45px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-white bg-brand [box-shadow:0_3px_9px_#1689a224] w-full mt-[17px] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-[#11788e] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
         type="button"
+        [disabled]="vm.importingPlayers()"
         (click)="vm.goToTournamentConfiguration()"
       >
         Configurer le tournoi <span aria-hidden="true">→</span>

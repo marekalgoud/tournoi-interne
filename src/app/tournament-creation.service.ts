@@ -14,6 +14,7 @@ import {
 import { TournamentRepository } from './tournament.repository';
 import { TournamentRules } from './tournament.rules';
 import { TournamentStore } from './tournament.store';
+import { parsePlayerCsv, PlayerImport } from './player-csv';
 
 @Service()
 export class TournamentCreationService {
@@ -36,6 +37,11 @@ export class TournamentCreationService {
   private editingPlannedRounds = false;
   newRoster = '';
   newPlayerName = '';
+  newPlayerLevel: PlayerLevel | null = null;
+  newPlayerGroup = '';
+  newGroupLevel: PlayerLevel | null = null;
+  readonly rosterNotice = signal('');
+  readonly importingPlayers = signal(false);
   private draftLevels: PlayerLevelAssignment[] = [];
   newDraw: 'random' | 'manual' = 'random';
   teamSize = 4;
@@ -63,6 +69,10 @@ export class TournamentCreationService {
     this.draftLevels = [];
     this.updateDraftRoster('');
     this.newPlayerName = '';
+    this.newPlayerLevel = null;
+    this.newPlayerGroup = '';
+    this.newGroupLevel = null;
+    this.rosterNotice.set('');
     this.newDraw = 'random';
     this.teamSize = 4;
     this.teamEventsText = 'Simple 1\nSimple 2\nDouble 1\nDouble 2';
@@ -220,7 +230,12 @@ export class TournamentCreationService {
 
   goToTournamentConfiguration(): void {
     this.message.set('');
+    if (this.importingPlayers()) {
+      this.message.set('Attendez la fin de l’import des joueurs.');
+      return;
+    }
     if (this.newPlayerName.trim() && !this.addDraftPlayer()) return;
+    if (this.newPlayerGroup.trim()) this.addDraftGroup();
     if (this.rules.uniqueNames(this.newRoster).length < 2) {
       this.message.set('Ajoutez au moins deux participants pour continuer.');
       return;
@@ -255,20 +270,85 @@ export class TournamentCreationService {
       this.message.set('Ajoutez un seul joueur à la fois dans ce champ.');
       return false;
     }
-    if (
-      this.rules
-        .uniqueNames(this.newRoster)
-        .some((player) => player.toLocaleLowerCase() === name.toLocaleLowerCase())
-    ) {
-      this.message.set('Ce joueur est déjà inscrit.');
-      return false;
-    }
-    const roster = this.newRoster.replace(/\s+$/, '');
-    this.draftLevels = this.rules.withPlayerLevel(this.draftLevels, name, null);
-    this.updateDraftRoster(roster ? `${roster}\n${name}` : name);
+    this.mergeDraftPlayers([{ name, level: this.newPlayerLevel }]);
     this.newPlayerName = '';
     this.message.set('');
     return true;
+  }
+
+  addDraftGroup(): void {
+    const names = this.newPlayerGroup
+      .split(/\r\n|\r|\n/)
+      .map((name) => name.trim())
+      .filter(Boolean);
+    if (!names.length) {
+      this.message.set('Saisissez au moins un joueur à ajouter.');
+      return;
+    }
+    this.mergeDraftPlayers(names.map((name) => ({ name, level: this.newGroupLevel })));
+    this.newPlayerGroup = '';
+    this.message.set('');
+  }
+
+  async importDraftPlayers(file: File): Promise<void> {
+    if (this.importingPlayers()) return;
+    this.importingPlayers.set(true);
+    this.rosterNotice.set('');
+    this.message.set('');
+    let text: string;
+    try {
+      text = await file.text();
+    } catch (error) {
+      console.error('Impossible de lire le fichier CSV.', error);
+      this.message.set('Impossible de lire le fichier CSV. Aucun joueur ajouté.');
+      this.importingPlayers.set(false);
+      return;
+    }
+    const result = parsePlayerCsv(text);
+    if (result.error) this.message.set(result.error);
+    else this.mergeDraftPlayers(result.players);
+    this.importingPlayers.set(false);
+  }
+
+  removeDraftPlayer(name: string): void {
+    this.removeDraftPlayers([name]);
+  }
+
+  removeDraftPlayers(names: string[]): void {
+    const selected = new Set(names);
+    const players = this.draftPlayers;
+    for (const name of players) {
+      if (selected.has(name)) {
+        this.draftLevels = this.rules.withPlayerLevel(this.draftLevels, name, null);
+      }
+    }
+    this.updateDraftRoster(players.filter((player) => !selected.has(player)).join('\n'));
+    this.rosterNotice.set('');
+    this.message.set('');
+  }
+
+  private mergeDraftPlayers(players: PlayerImport[]): void {
+    const roster = this.draftPlayers;
+    const known = new Set(roster.map((name) => name.toLocaleLowerCase()));
+    let duplicates = 0;
+    for (const player of players) {
+      const key = player.name.toLocaleLowerCase();
+      if (known.has(key)) {
+        duplicates++;
+        continue;
+      }
+      known.add(key);
+      roster.push(player.name);
+      this.draftLevels = this.rules.withPlayerLevel(this.draftLevels, player.name, player.level);
+    }
+    this.updateDraftRoster(roster.join('\n'));
+    const added = players.length - duplicates;
+    this.rosterNotice.set(
+      `${added} joueur${added === 1 ? '' : 's'} ajouté${added === 1 ? '' : 's'}.` +
+        (duplicates
+          ? ` ${duplicates} doublon${duplicates === 1 ? '' : 's'} ignoré${duplicates === 1 ? '' : 's'}.`
+          : ''),
+    );
   }
 
   createTournament(): void {

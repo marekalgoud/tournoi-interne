@@ -1,8 +1,8 @@
 <section
   class="m-[14px_0] p-[14px] [border:1px_solid_#dfe8ea] rounded-[12px] bg-[#f8fbfb]"
-  aria-label="Niveaux des joueurs"
+  aria-label="Joueurs inscrits"
 >
-  <h3 class="m-[0_0_6px] text-[#273f48] text-[13px]">Niveaux des joueurs</h3>
+  <h3 class="m-[0_0_6px] text-[#273f48] text-[13px]">Joueurs inscrits</h3>
   <p class="m-[0_0_8px] text-[#647b82] text-[11px] leading-[1.5]">
     Sélectionnez des joueurs puis choisissez leur niveau : 1 pour débutant, 5 pour expérimenté. Sans
     niveau, un joueur compte provisoirement comme niveau 3 pour le tirage.
@@ -28,26 +28,40 @@
   </div>
   <div class="max-h-[240px] overflow-y-auto rounded-[8px] [border:1px_solid_#e5ecee] bg-white">
     @for (player of players(); track player.name) {
-      <label
-        class="flex items-center gap-[10px] p-[9px_10px] [border-bottom:1px_solid_#edf1f2] [&:last-child]:[border-bottom:0] cursor-pointer text-[#526b74] text-[11px]"
+      <div
+        class="flex items-center gap-[10px] p-[9px_10px] [border-bottom:1px_solid_#edf1f2] [&:last-child]:[border-bottom:0] text-[#526b74] text-[11px]"
       >
-        <input
-          #checkbox
-          type="checkbox"
-          class="w-[16px] h-[16px] shrink-0"
-          [attr.aria-label]="'Sélectionner ' + player.name"
-          [checked]="selected().has(player.name)"
-          (change)="togglePlayer(player.name, checkbox.checked)"
-        />
-        <span class="flex-1 min-w-0 [overflow-wrap:anywhere]">{{ player.name }}</span>
+        <label class="flex flex-1 min-w-0 items-center gap-[10px] cursor-pointer">
+          <input
+            #checkbox
+            type="checkbox"
+            class="w-[16px] h-[16px] shrink-0"
+            [attr.aria-label]="'Sélectionner ' + player.name"
+            [checked]="selected().has(player.name)"
+            (change)="togglePlayer(player.name, checkbox.checked)"
+          />
+          <span class="min-w-0 [overflow-wrap:anywhere]">{{ player.name }}</span>
+        </label>
         <span class="text-[#71858d] whitespace-nowrap">{{
           player.level === null ? 'Sans niveau' : 'Niveau ' + player.level
         }}</span>
-      </label>
+        @if (allowRemoval()) {
+          <button
+            class="[border:0] bg-transparent p-[4px] text-[#b34e4e] font-bold cursor-pointer [&:hover]:underline"
+            type="button"
+            [attr.aria-label]="'Supprimer ' + player.name"
+            (click)="removePlayer.emit(player.name)"
+          >
+            Supprimer
+          </button>
+        }
+      </div>
     }
   </div>
   <div class="mt-[10px]">
-    <span class="block mb-[6px] text-[#536c75] text-[10px] font-bold">Affecter la sélection :</span>
+    <span class="block mb-[6px] text-[#536c75] text-[10px] font-bold"
+      >Actions pour la sélection :</span
+    >
     <div class="flex flex-wrap gap-[6px]">
       @for (level of levels; track level) {
         <button
@@ -67,6 +81,16 @@
       >
         Sans niveau
       </button>
+      @if (allowRemoval()) {
+        <button
+          class="min-h-[36px] p-[0_10px] [border:1px_solid_#e5c4c4] rounded-[8px] bg-white text-[#a64336] text-[11px] font-bold cursor-pointer [&:hover:not(:disabled)]:bg-[#fff4f3] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+          type="button"
+          [disabled]="!selectedCount()"
+          (click)="removeSelected()"
+        >
+          Supprimer la sélection
+        </button>
+      }
     </div>
   </div>
 </section>

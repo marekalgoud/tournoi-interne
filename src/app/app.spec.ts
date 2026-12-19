@@ -166,7 +166,6 @@ describe('App', () => {
   });
 
   it('adds players individually and preserves the editable list on reload', () => {
-    const app = TestBed.inject(TournamentStore);
     const creation = TestBed.inject(TournamentCreationService);
     creation.updateDraftRoster('Alice\nCamille');
     creation.newPlayerName = '  Morgan  ';
@@ -175,8 +174,8 @@ describe('App', () => {
     expect(creation.newPlayerName).toBe('');
 
     creation.newPlayerName = 'ALICE';
-    expect(creation.addDraftPlayer()).toBe(false);
-    expect(app.message()).toContain('déjà inscrit');
+    expect(creation.addDraftPlayer()).toBe(true);
+    expect(creation.rosterNotice()).toContain('1 doublon ignoré');
     expect(creation.newRoster).toBe('Alice\nCamille\nMorgan');
 
     const restored = freshCreation();

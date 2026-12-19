@@ -118,9 +118,14 @@
             class="note-icon w-[18px] h-[18px] grid place-items-center flex-none [border:1px_solid_#a9c7ce] rounded-[50%] text-[11px] font-bold text-[#50818e]"
             >i</span
           >
-          Les rencontres sont générées par poule. Les joueurs déjà sur le terrain ne sont pas
-          proposés.
+          L’ordre prévisionnel tient compte des terrains et des joueurs occupés. Il s’actualise
+          selon la fin des matchs.
         </div>
+      } @else {
+        <p class="mb-[16px] text-[#66808a] text-[11px]">
+          L’ordre prévisionnel tient compte des terrains et des participants occupés. Il s’actualise
+          selon la fin des matchs.
+        </p>
       }
 
       @if (vm.activeMatches.length) {

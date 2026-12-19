@@ -19,7 +19,7 @@ Le résultat est généré dans `dist/tournoi-badminton/browser`. La PWA et le m
 
 ## Fonctionnalités
 
-- Création en deux étapes : inscription des joueurs un par un ou par liste, puis configuration de la formule, des terrains et du format des matchs. La liste en cours est sauvegardée localement dès sa modification.
+- Création en deux étapes : inscription individuelle, par groupe ou par import CSV, puis configuration de la formule, des terrains et du format des matchs. Un niveau facultatif peut être choisi lors de chaque ajout. Les joueurs inscrits peuvent être supprimés individuellement ou par sélection, et la liste est sauvegardée localement dès sa modification.
 - Niveaux facultatifs de 1 (débutant) à 5 (expérimenté) : sélectionnez plusieurs joueurs pour leur attribuer ou retirer un niveau en une fois, avant le lancement. Le tirage des doubles et équipes cherche à équilibrer le total des niveaux ; un joueur sans niveau compte provisoirement comme niveau 3 pour le calcul, sans recevoir de niveau enregistré.
 - Tournois en simple, double ou par équipes, en ronde suisse ou en poules.
 - Paires tirées au sort ou créées manuellement à partir des joueurs disponibles ; équipes automatiques ou manuelles avec noms modifiables jusqu’à la fin du tournoi et types de rencontres configurables.
@@ -27,7 +27,7 @@ Le résultat est généré dans `dist/tournoi-badminton/browser`. La PWA et le m
 - Avant le lancement, ajout et suppression de joueurs, retrait d’un joueur d’une paire ou équipe et affectation aux groupes existants ou nouveaux. Les groupes devenus vides restent visibles et peuvent être supprimés. Une paire doit compter exactement deux joueurs et une équipe au moins un joueur pour démarrer.
 - Les joueurs sans paire ou équipe restent disponibles, y compris si un tirage laisse des joueurs de côté. Le tournoi peut démarrer sans eux : ils restent visibles comme réservistes, sans participer aux rencontres.
 - Nombre de poules calculé automatiquement ; avant le lancement, la liste des participants et la répartition des poules sont accessibles dans deux onglets. La répartition initiale équilibrée est ajustable par glisser-déposer ou avec les boutons de déplacement. Chaque poule doit compter de 4 à 6 participants.
-- Attribution automatique du prochain match à un terrain libre, sans rejouer un participant déjà sur le terrain.
+- Attribution automatique du prochain match à un terrain libre, sans rejouer un participant déjà sur le terrain. Les matchs en cours apparaissent en premier, suivis d’un ordre prévisionnel recalculé selon les terrains disponibles et la fin des rencontres.
 - Scores en un set, en deux sets gagnants, ou au temps avec point décisif en cas d’égalité.
 - Estimation de la durée totale selon le nombre de rencontres, les terrains et le format : 8 min par match en un set, 20 min en deux sets gagnants, ou une durée personnalisée au temps. En ronde suisse, l’organisateur indique le nombre de rondes prévu pour l’estimation ; cela ne limite pas le tournoi.
 - Classement recalculé immédiatement : victoires, puis différence de sets et de points. En ronde suisse, un exempt compte comme une victoire.
@@ -41,6 +41,18 @@ Les anciennes sauvegardes locales à tournoi unique sont automatiquement migrée
 Pour éviter les conflits de sauvegarde, utilisez un seul onglet à la fois. Si un autre onglet modifie les données, l’application avertit avant de les écraser : exportez les modifications non sauvegardées, puis rechargez la page.
 Quand l’ajout ou la suppression de participants change le nombre de poules, la répartition des poules est recalculée automatiquement.
 L’estimation suppose que les terrains peuvent être utilisés en parallèle et reste indicative, notamment lorsque les rencontres d’une même équipe ne peuvent pas se jouer simultanément.
+
+### Importer des joueurs
+
+Le fichier CSV UTF-8 contient exactement deux colonnes : nom et niveau (vide ou entier de 1 à 5), séparées par une virgule ou un point-virgule. Un en-tête `nom,niveau` est facultatif. Les noms contenant le séparateur doivent être entre guillemets ; un guillemet dans un nom doit être doublé. Par exemple :
+
+```csv
+nom;niveau
+Alice;4
+"Camille, L.";
+```
+
+Les noms déjà inscrits ou répétés sont ignorés sans modifier leur niveau existant. Si une ligne est invalide, aucun joueur du fichier n'est ajouté et les lignes concernées sont indiquées.
 
 ## Vérification
 

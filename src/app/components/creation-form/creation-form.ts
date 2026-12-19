@@ -1,6 +1,7 @@
 import { Component, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TournamentCreationService } from '../../tournament-creation.service';
+import { PLAYER_LEVELS } from '../../tournament.model';
 import { PlayerLevelEditorComponent } from '../player-level-editor/player-level-editor';
 
 @Component({
@@ -11,4 +12,11 @@ import { PlayerLevelEditorComponent } from '../player-level-editor/player-level-
 export class CreationFormComponent {
   readonly hasTournaments = input(false);
   readonly vm = inject(TournamentCreationService);
+  readonly levels = PLAYER_LEVELS;
+
+  importPlayers(input: HTMLInputElement): void {
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) void this.vm.importDraftPlayers(file);
+  }
 }
