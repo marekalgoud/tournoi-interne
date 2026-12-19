@@ -1,18 +1,25 @@
 @if (vm.tournament(); as current) {
   @if (current.mode !== 'simple') {
-    <section class="unassigned-players" aria-labelledby="unassigned-heading">
-      <h3 id="unassigned-heading">
+    <section
+      class="unassigned-players m-[14px_0] p-[14px] [border:1px_solid_#dfe8ea] rounded-[12px] bg-[#f8fbfb]"
+      aria-labelledby="unassigned-heading"
+    >
+      <h3 class="m-[0_0_6px] text-[#273f48] text-[13px]" id="unassigned-heading">
         Joueurs sans {{ current.mode === 'double' ? 'paire' : 'équipe' }} ({{
           current.unassignedPlayers.length
         }})
       </h3>
-      <p>Ces joueurs restent en réserve et ne participent pas aux rencontres.</p>
+      <p class="m-[0_0_8px] text-[#647b82] text-[11px]">
+        Ces joueurs restent en réserve et ne participent pas aux rencontres.
+      </p>
       @for (player of current.unassignedPlayers; track player) {
-        <div class="member-row">
-          <span>{{ player }}</span>
+        <div
+          class="member-row flex items-center flex-wrap gap-[7px] p-[3px_0] text-[#526b74] text-[11px]"
+        >
+          <span class="min-w-[90px] [overflow-wrap:anywhere]">{{ player }}</span>
           @if (current.status === 'setup') {
             <button
-              class="text-button remove-player-button"
+              class="text-button remove-player-button p-[4px] [border:0] bg-transparent text-[#a64336] text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
               type="button"
               [attr.aria-label]="'Supprimer ' + player + ' du tournoi'"
               (click)="vm.removeUnassignedPlayer(player)"
@@ -22,18 +29,25 @@
           }
         </div>
       } @empty {
-        <p>Aucun joueur disponible.</p>
+        <p class="m-[0_0_8px] text-[#647b82] text-[11px]">Aucun joueur disponible.</p>
       }
     </section>
   }
-  <div class="participants-list">
+  <div class="participants-list overflow-hidden [border:1px_solid_#e5ecee] rounded-[13px] bg-white">
     @for (entry of current.entries; track entry.id; let i = $index) {
-      <article class="participant-row">
-        <span class="participant-number">{{ (i + 1).toString().padStart(2, '0') }}</span>
-        <div class="participant-details">
+      <article
+        class="participant-row flex items-center gap-[14px] min-h-[62px] p-[10px_17px] [border-bottom:1px_solid_#edf1f2] [&:last-child]:[border-bottom:0] max-[640px]:gap-[9px] max-[640px]:p-[9px_10px] max-[640px]:flex-wrap"
+      >
+        <span
+          class="participant-number w-[29px] h-[29px] grid place-items-center flex-none rounded-[9px] bg-[#f0f4f5] text-[#819198] text-[10px] font-extrabold"
+          >{{ (i + 1).toString().padStart(2, '0') }}</span
+        >
+        <div
+          class="participant-details flex flex-1 flex-col gap-[3px] min-w-0 max-[640px]:[flex-basis:calc(100%_-_40px)]"
+        >
           @if (current.mode === 'team' && current.status !== 'finished') {
             <input
-              class="team-name-input"
+              class="team-name-input w-full max-w-[240px] p-[6px_8px] [border:1px_solid_#dfe8ea] rounded-[7px] bg-[#fbfcfc] text-[#273f48] text-[12px] font-[750] [&:focus]:[border-color:#1689a2] [&:focus]:[outline:2px_solid_#1689a21a]"
               type="text"
               [ngModel]="vm.entryNameDrafts[entry.id] ?? entry.name"
               [name]="'teamName-' + entry.id"
@@ -43,14 +57,18 @@
               (keydown.enter)="vm.saveTeamName(entry.id)"
             />
           } @else {
-            <strong>{{ entry.name }}</strong>
+            <strong class="text-[#273f48] text-[13px] max-[640px]:text-[12px]">{{
+              entry.name
+            }}</strong>
           }
           @if (current.mode !== 'simple' && current.status === 'setup') {
             @for (member of entry.members; track member) {
-              <div class="member-row">
-                <span>{{ member }}</span>
+              <div
+                class="member-row flex items-center flex-wrap gap-[7px] p-[3px_0] text-[#526b74] text-[11px]"
+              >
+                <span class="min-w-[90px] [overflow-wrap:anywhere]">{{ member }}</span>
                 <button
-                  class="text-button remove-player-button"
+                  class="text-button remove-player-button p-[4px] [border:0] bg-transparent text-[#a64336] text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
                   type="button"
                   [attr.aria-label]="'Retirer ' + member + ' de ' + entry.name"
                   (click)="vm.removePlayer(entry.id, member)"
@@ -59,37 +77,49 @@
                 </button>
               </div>
             } @empty {
-              <span>Aucun joueur affecté</span>
+              <span class="text-[#85959a] text-[10px]">Aucun joueur affecté</span>
             }
             @if (
               current.unassignedPlayers.length &&
               (current.mode === 'team' || entry.members.length < 2)
             ) {
-              <div class="member-row">
+              <div
+                class="member-row flex items-center flex-wrap gap-[7px] p-[3px_0] text-[#526b74] text-[11px]"
+              >
                 <label>
                   <span class="sr-only">Joueur disponible pour {{ entry.name }}</span>
-                  <select [(ngModel)]="vm.assignmentDrafts[entry.id]">
+                  <select
+                    class="max-w-[170px] min-h-[34px] p-[6px_8px] [border:1px_solid_#dfe8ea] rounded-[8px] bg-white text-[#36505b] text-[10px]"
+                    [(ngModel)]="vm.assignmentDrafts[entry.id]"
+                  >
                     <option value="">Choisir un joueur</option>
                     @for (player of current.unassignedPlayers; track player) {
                       <option [ngValue]="player">{{ player }}</option>
                     }
                   </select>
                 </label>
-                <button class="text-button" type="button" (click)="vm.assignPlayer(entry.id)">
+                <button
+                  class="text-button p-[4px] [border:0] bg-transparent text-[#14849c] text-[12px] font-[750] cursor-pointer [&:hover]:underline"
+                  type="button"
+                  (click)="vm.assignPlayer(entry.id)"
+                >
                   Ajouter
                 </button>
               </div>
             }
           } @else if (entry.members.length && current.mode !== 'simple') {
-            <span>{{ entry.members.join(' · ') }}</span>
+            <span class="text-[#85959a] text-[10px]">{{ entry.members.join(' · ') }}</span>
           }
         </div>
         @if (current.format === 'pools') {
-          <span class="pool-badge">Poule {{ entry.pool }}</span>
+          <span
+            class="pool-badge p-[6px_9px] rounded-[20px] bg-[#eef5f7] text-[#4e7885] text-[10px] font-bold"
+            >Poule {{ entry.pool }}</span
+          >
         }
         @if (current.status === 'setup' && current.mode === 'simple') {
           <button
-            class="text-button remove-player-button"
+            class="text-button remove-player-button p-[4px] [border:0] bg-transparent text-[#a64336] text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
             type="button"
             [attr.aria-label]="'Supprimer ' + entry.name"
             (click)="vm.removePlayer(entry.id, entry.members[0])"
@@ -101,7 +131,7 @@
           current.status === 'setup' && current.mode !== 'simple' && entry.members.length === 0
         ) {
           <button
-            class="text-button remove-player-button"
+            class="text-button remove-player-button p-[4px] [border:0] bg-transparent text-[#a64336] text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
             type="button"
             [attr.aria-label]="'Supprimer ' + entry.name"
             (click)="vm.removeEmptyGroup(entry.id)"
@@ -114,9 +144,13 @@
   </div>
   @if (current.status === 'setup') {
     @if (current.mode !== 'simple') {
-      <div class="group-creation">
-        <h3>Créer {{ current.mode === 'double' ? 'une paire' : 'une équipe' }}</h3>
-        <p>
+      <div
+        class="group-creation m-[14px_0] p-[14px] [border:1px_solid_#dfe8ea] rounded-[12px] bg-[#f8fbfb] flex flex-wrap items-end gap-[10px]"
+      >
+        <h3 class="m-0 text-[#273f48] text-[13px] [flex-basis:100%]">
+          Créer {{ current.mode === 'double' ? 'une paire' : 'une équipe' }}
+        </h3>
+        <p class="m-0 text-[#647b82] text-[11px] [flex-basis:100%]">
           Choisissez parmi les joueurs disponibles.
           @if (current.mode === 'double') {
             Chaque paire doit compter deux joueurs au lancement.
@@ -125,10 +159,14 @@
           }
         </p>
         @for (selected of vm.groupDraft; track $index; let i = $index) {
-          <div class="group-slot">
-            <label>
+          <div class="group-slot flex gap-[6px] items-end">
+            <label class="flex gap-[6px] flex-col text-[#526b74] text-[11px]">
               Joueur {{ i + 1 }}
-              <select [ngModel]="selected" (ngModelChange)="vm.setGroupDraftPlayer(i, $event)">
+              <select
+                class="max-w-[170px] min-h-[34px] p-[6px_8px] [border:1px_solid_#dfe8ea] rounded-[8px] bg-white text-[#36505b] text-[10px]"
+                [ngModel]="selected"
+                (ngModelChange)="vm.setGroupDraftPlayer(i, $event)"
+              >
                 <option value="">Choisir un joueur</option>
                 @for (player of vm.availableForGroupSlot(i); track player) {
                   <option [ngValue]="player">{{ player }}</option>
@@ -137,7 +175,7 @@
             </label>
             @if (current.mode === 'team' && vm.groupDraft.length > 1) {
               <button
-                class="text-button remove-player-button"
+                class="text-button remove-player-button p-[4px] [border:0] bg-transparent text-[#a64336] text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
                 type="button"
                 [attr.aria-label]="'Retirer la sélection du joueur ' + (i + 1)"
                 (click)="vm.removeGroupSlot(i)"
@@ -148,17 +186,26 @@
           </div>
         }
         @if (current.mode === 'team') {
-          <button class="text-button" type="button" (click)="vm.addGroupSlot()">
+          <button
+            class="text-button p-[4px] [border:0] bg-transparent text-[#14849c] text-[12px] font-[750] cursor-pointer [&:hover]:underline"
+            type="button"
+            (click)="vm.addGroupSlot()"
+          >
             ＋ Autre joueur
           </button>
         }
-        <button class="button button-outline" type="button" (click)="vm.createGroup()">
+        <button
+          class="button button-outline inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-white [border-color:#dbe5e8] text-[#35515c] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:#9fc7d0] [&:hover:not(:disabled)]:bg-[#f8fbfc] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+          type="button"
+          (click)="vm.createGroup()"
+        >
           ＋ Créer {{ current.mode === 'double' ? 'la paire' : 'l’équipe' }}
         </button>
       </div>
     }
-    <div class="add-player-row">
+    <div class="add-player-row flex gap-[9px] mt-[14px] max-[640px]:flex-wrap">
       <input
+        class="flex-1 min-w-0 p-[9px_11px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[12px] w-full min-h-[39px] text-[#293f48] font-medium [outline:none] [&:focus]:[border-color:#1689a2] [&:focus]:[box-shadow:0_0_0_3px_#1689a218] max-[640px]:min-w-[130px]"
         type="text"
         [(ngModel)]="vm.participantName"
         name="participantName"
@@ -166,22 +213,34 @@
         aria-label="Nom du joueur à ajouter"
         (keydown.enter)="vm.addParticipant()"
       />
-      <button class="button button-outline" type="button" (click)="vm.addParticipant()">
+      <button
+        class="button button-outline inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-white [border-color:#dbe5e8] text-[#35515c] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:#9fc7d0] [&:hover:not(:disabled)]:bg-[#f8fbfc] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+        type="button"
+        (click)="vm.addParticipant()"
+      >
         ＋ Ajouter
       </button>
     </div>
   }
   @if (current.status === 'setup' && current.mode === 'double') {
-    <div class="add-player-row draw-actions">
+    <div
+      class="add-player-row draw-actions flex gap-[9px] mt-[14px] items-center justify-between text-[#809096] text-[11px] max-[640px]:flex-wrap"
+    >
       <span>Pas convaincu par le tirage ?</span>
-      <button class="button button-outline" type="button" (click)="vm.redrawDoubles()">
+      <button
+        class="button button-outline inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-white [border-color:#dbe5e8] text-[#35515c] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:#9fc7d0] [&:hover:not(:disabled)]:bg-[#f8fbfc] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+        type="button"
+        (click)="vm.redrawDoubles()"
+      >
         ↻ Relancer le tirage
       </button>
     </div>
   }
   @if (current.status === 'setup') {
-    <div class="draw-summary">
-      <span class="draw-icon">⤨</span>
+    <div
+      class="draw-summary flex items-center gap-[10px] mt-[16px] p-[12px_14px] bg-[#edf6f7] rounded-[9px] text-[#698088] text-[11px]"
+    >
+      <span class="draw-icon text-[18px] text-[#19869b]">⤨</span>
       <span>
         {{
           current.mode === 'double'

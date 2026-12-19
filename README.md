@@ -51,6 +51,7 @@ npm test -- --watch=false
 - `src/app/components` regroupe les composants réutilisables de création, de rencontre, de participants et de répartition des poules.
 - `tournament.store.ts` gère l'état et les commandes du tournoi ; `tournament-creation.service.ts` gère le formulaire de création.
 - `tournament.rules.ts` contient les calculs métier, `tournament.repository.ts` la validation et la persistance locale, et `tournament.model.ts` les modèles partagés.
+- Les styles des pages et composants utilisent les classes utilitaires UnoCSS avec le preset Wind4, configuré dans `uno.config.ts`. `src/styles.css` conserve uniquement les styles globaux et d'accessibilité.
 
 Les routes `/tournoi/rencontres`, `/tournoi/participants` et `/tournoi/classement` sont chargées à la demande. Sans tournoi sauvegardé, elles redirigent vers l'accueil. L'hébergement doit servir `index.html` pour ces URL afin de permettre leur rechargement direct.
 

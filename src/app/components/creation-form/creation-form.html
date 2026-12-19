@@ -1,23 +1,52 @@
-<section class="welcome-layout">
-  <div class="welcome-copy">
-    <div class="eyebrow"><span class="eyebrow-mark"></span> BAD’ A CHAZ’ · TOURNOI CLUB</div>
-    <h1>La journée de tournoi,<br /><span>bien organisée.</span></h1>
-    <p>
+<section
+  class="welcome-layout grid [grid-template-columns:minmax(0,_1fr)_minmax(370px,_470px)] items-center gap-[8%] max-w-[1070px] m-[26px_auto_0] max-[800px]:[grid-template-columns:minmax(0,_1fr)_minmax(340px,_430px)] min-[641px]:max-[800px]:gap-[4%] max-[640px]:flex max-[640px]:flex-col max-[640px]:items-stretch max-[640px]:gap-[12px] max-[640px]:mt-[8px]"
+>
+  <div class="welcome-copy p-[25px_0] max-[640px]:p-[9px_2px_6px]">
+    <div
+      class="eyebrow flex items-center gap-[8px] text-[10px] tracking-[1.5px] font-extrabold text-[#71858d]"
+    >
+      <span class="eyebrow-mark h-[8px] w-[8px] rounded-[2px] bg-[#f29c4b]"></span> BAD’ A CHAZ’ ·
+      TOURNOI CLUB
+    </div>
+    <h1
+      class="m-[17px_0_13px] text-[#18353f] text-[clamp(36px,_5vw,_53px)] leading-[1.12] tracking-[-2px] min-[641px]:max-[800px]:text-[39px] max-[640px]:text-[37px] max-[640px]:m-[13px_0_9px]"
+    >
+      La journée de tournoi,<br /><span class="text-[#1889a1]">bien organisée.</span>
+    </h1>
+    <p
+      class="max-w-[440px] mb-[21px] text-[#6e828a] text-[14px] leading-[1.8] max-[640px]:text-[12px] max-[640px]:leading-[1.65] max-[640px]:mb-[12px]"
+    >
       Composez vos poules, lancez les matchs et suivez le classement. Tout reste sur cet appareil,
       même hors connexion.
     </p>
-    <div class="welcome-perks">
-      <span>✓ Sans compte</span><span>✓ Fonctionne hors ligne</span><span>✓ Sauvegarde locale</span>
+    <div
+      class="welcome-perks flex flex-wrap gap-[9px] text-[#638078] text-[10px] font-bold max-[640px]:gap-[6px]"
+    >
+      <span
+        class="p-[8px_10px] rounded-[20px] bg-[#eaf5f1] max-[640px]:p-[7px_8px] max-[640px]:text-[9px]"
+        >✓ Sans compte</span
+      ><span
+        class="p-[8px_10px] rounded-[20px] bg-[#eaf5f1] max-[640px]:p-[7px_8px] max-[640px]:text-[9px]"
+        >✓ Fonctionne hors ligne</span
+      ><span
+        class="p-[8px_10px] rounded-[20px] bg-[#eaf5f1] max-[640px]:p-[7px_8px] max-[640px]:text-[9px]"
+        >✓ Sauvegarde locale</span
+      >
     </div>
   </div>
-  <div class="create-card">
-    <div class="create-card-header">
-      <span class="card-icon">＋</span>
+  <div
+    class="create-card p-[25px] bg-white [border:1px_solid_#e6edef] rounded-[17px] [box-shadow:0_12px_35px_#26434d0a] max-[640px]:p-[18px_16px] max-[640px]:rounded-[14px]"
+  >
+    <div class="create-card-header flex items-center gap-[13px] mb-[20px] max-[640px]:mb-[16px]">
+      <span
+        class="card-icon w-[42px] h-[42px] grid place-items-center rounded-[12px] bg-[#e7f4f6] text-[#16869d] text-[23px]"
+        >＋</span
+      >
       <div>
-        <h2>
+        <h2 class="m-[0_0_3px] text-[#1e3741] text-[17px]">
           {{ vm.creationStep() === 'players' ? '1. Les participants' : '2. Configuration' }}
         </h2>
-        <p>
+        <p class="m-0 text-[#819197] text-[11px]">
           {{
             vm.creationStep() === 'players'
               ? 'Commencez par inscrire les joueurs présents.'
@@ -26,14 +55,30 @@
         </p>
       </div>
     </div>
-    <div class="creation-steps" aria-label="Étapes de création">
-      <span [class.active]="vm.creationStep() === 'players'">1 · Participants</span>
-      <span [class.active]="vm.creationStep() === 'configuration'">2 · Configuration</span>
+    <div
+      class="creation-steps grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-[4px] m-[-4px_0_16px] p-[4px] rounded-[9px] bg-[#f1f5f6]"
+      aria-label="Étapes de création"
+    >
+      <span
+        class="p-[8px_6px] rounded-[7px] text-[#859398] text-[10px] font-bold text-center [&.active]:bg-white [&.active]:text-[#18839a] [&.active]:[box-shadow:0_1px_5px_#25465115]"
+        [class.active]="vm.creationStep() === 'players'"
+        >1 · Participants</span
+      >
+      <span
+        class="p-[8px_6px] rounded-[7px] text-[#859398] text-[10px] font-bold text-center [&.active]:bg-white [&.active]:text-[#18839a] [&.active]:[box-shadow:0_1px_5px_#25465115]"
+        [class.active]="vm.creationStep() === 'configuration'"
+        >2 · Configuration</span
+      >
     </div>
     @if (vm.creationStep() === 'players') {
-      <label class="field" for="newPlayerName">Ajouter un joueur</label>
-      <div class="add-player-row">
+      <label
+        class="field flex flex-col gap-[6px] text-[#536c75] text-[10px] font-[750]"
+        for="newPlayerName"
+        >Ajouter un joueur</label
+      >
+      <div class="add-player-row flex gap-[9px] mt-[14px] max-[640px]:flex-wrap">
         <input
+          class="flex-1 min-w-0 p-[9px_11px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[12px] w-full min-h-[39px] text-[#293f48] font-medium [outline:none] [&:focus]:[border-color:#1689a2] [&:focus]:[box-shadow:0_0_0_3px_#1689a218] max-[640px]:min-w-[130px]"
           id="newPlayerName"
           type="text"
           [(ngModel)]="vm.newPlayerName"
@@ -41,20 +86,27 @@
           placeholder="Nom du joueur"
           (keydown.enter)="vm.addDraftPlayer()"
         />
-        <button class="button button-outline" type="button" (click)="vm.addDraftPlayer()">
+        <button
+          class="button button-outline inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-white [border-color:#dbe5e8] text-[#35515c] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:#9fc7d0] [&:hover:not(:disabled)]:bg-[#f8fbfc] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+          type="button"
+          (click)="vm.addDraftPlayer()"
+        >
           ＋ Ajouter
         </button>
       </div>
-      <label class="field roster-field">
+      <label
+        class="field roster-field flex flex-col gap-[6px] text-[#536c75] text-[10px] font-[750] mt-[14px]"
+      >
         Joueurs inscrits (un nom par ligne)
         <textarea
+          class="w-full min-h-[77px] p-[9px_11px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[#293f48] text-[12px] font-medium [outline:none] [resize:vertical] leading-[1.55] [&:focus]:[border-color:#1689a2] [&:focus]:[box-shadow:0_0_0_3px_#1689a218]"
           [ngModel]="vm.newRoster"
           (ngModelChange)="vm.updateDraftRoster($event)"
           name="roster"
           rows="8"
           placeholder="Alice&#10;Camille&#10;Morgan&#10;Sacha"
         ></textarea>
-        <small>
+        <small class="text-[#8b999e] text-[9px] font-medium leading-[1.45]">
           {{ vm.draftPlayerCount }} joueur{{ vm.draftPlayerCount === 1 ? '' : 's' }} inscrit{{
             vm.draftPlayerCount === 1 ? '' : 's'
           }}. Vous pouvez aussi ajouter, modifier ou supprimer des noms directement dans la liste.
@@ -62,54 +114,76 @@
         </small>
       </label>
       <button
-        class="button button-primary create-button"
+        class="button button-primary create-button inline-flex items-center justify-center gap-[10px] min-h-[45px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-white bg-brand [box-shadow:0_3px_9px_#1689a224] w-full mt-[17px] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-[#11788e] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
         type="button"
         (click)="vm.goToTournamentConfiguration()"
       >
         Configurer le tournoi <span aria-hidden="true">→</span>
       </button>
     } @else {
-      <div class="form-grid">
-        <label class="field field-wide"
+      <div class="form-grid grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-[13px]">
+        <label
+          class="field field-wide flex flex-col gap-[6px] text-[#536c75] text-[10px] font-[750] [&.field-wide]:[grid-column:1/-1]"
           >Nom du tournoi
           <input
+            class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[#293f48] text-[12px] font-medium [outline:none] [&:focus]:[border-color:#1689a2] [&:focus]:[box-shadow:0_0_0_3px_#1689a218]"
             type="text"
             [(ngModel)]="vm.newName"
             name="tournamentName"
             placeholder="Ex. Tournoi de rentrée"
           />
         </label>
-        <label class="field"
+        <label class="field flex flex-col gap-[6px] text-[#536c75] text-[10px] font-[750]"
           >Nombre de terrains
-          <input type="number" min="1" max="30" [(ngModel)]="vm.newCourts" name="courtCount" />
+          <input
+            class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[#293f48] text-[12px] font-medium [outline:none] [&:focus]:[border-color:#1689a2] [&:focus]:[box-shadow:0_0_0_3px_#1689a218]"
+            type="number"
+            min="1"
+            max="30"
+            [(ngModel)]="vm.newCourts"
+            name="courtCount"
+          />
         </label>
-        <label class="field"
+        <label class="field flex flex-col gap-[6px] text-[#536c75] text-[10px] font-[750]"
           >Discipline
-          <select [(ngModel)]="vm.newMode" name="mode">
+          <select
+            class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[#293f48] text-[12px] font-medium [outline:none] [&:focus]:[border-color:#1689a2] [&:focus]:[box-shadow:0_0_0_3px_#1689a218]"
+            [(ngModel)]="vm.newMode"
+            name="mode"
+          >
             <option value="simple">Simple</option>
             <option value="double">Double</option>
             <option value="team">Par équipes</option>
           </select>
         </label>
-        <label class="field"
+        <label class="field flex flex-col gap-[6px] text-[#536c75] text-[10px] font-[750]"
           >Formule
-          <select [(ngModel)]="vm.newFormat" name="format">
+          <select
+            class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[#293f48] text-[12px] font-medium [outline:none] [&:focus]:[border-color:#1689a2] [&:focus]:[box-shadow:0_0_0_3px_#1689a218]"
+            [(ngModel)]="vm.newFormat"
+            name="format"
+          >
             <option value="swiss">Ronde suisse</option>
             <option value="pools">Poules</option>
           </select>
         </label>
-        <label class="field">
+        <label class="field flex flex-col gap-[6px] text-[#536c75] text-[10px] font-[750]">
           Format des matchs
-          <select [(ngModel)]="vm.newScoring" name="scoring">
+          <select
+            class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[#293f48] text-[12px] font-medium [outline:none] [&:focus]:[border-color:#1689a2] [&:focus]:[box-shadow:0_0_0_3px_#1689a218]"
+            [(ngModel)]="vm.newScoring"
+            name="scoring"
+          >
             <option value="one-set">Un set · 8 min</option>
             <option value="sets">Deux sets gagnants · 20 min</option>
             <option value="time">Au temps</option>
           </select>
         </label>
         @if (vm.newScoring === 'time') {
-          <label class="field">
+          <label class="field flex flex-col gap-[6px] text-[#536c75] text-[10px] font-[750]">
             Durée par rencontre (minutes)
             <input
+              class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[#293f48] text-[12px] font-medium [outline:none] [&:focus]:[border-color:#1689a2] [&:focus]:[box-shadow:0_0_0_3px_#1689a218]"
               type="number"
               min="1"
               max="180"
@@ -119,9 +193,10 @@
           </label>
         }
         @if (vm.newFormat === 'swiss') {
-          <label class="field">
+          <label class="field flex flex-col gap-[6px] text-[#536c75] text-[10px] font-[750]">
             Rondes prévues pour l’estimation
             <input
+              class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[#293f48] text-[12px] font-medium [outline:none] [&:focus]:[border-color:#1689a2] [&:focus]:[box-shadow:0_0_0_3px_#1689a218]"
               type="number"
               min="1"
               max="30"
@@ -129,23 +204,28 @@
               (ngModelChange)="vm.newPlannedRounds = $event"
               name="plannedRounds"
             />
-            <small
+            <small class="text-[#8b999e] text-[9px] font-medium leading-[1.45]"
               >Suggestion : {{ vm.suggestedSwissRounds }} ronde(s). Le tournoi reste libre.</small
             >
           </label>
         }
       </div>
       @if (vm.newFormat === 'pools') {
-        <div class="pool-formula-note">
+        <div
+          class="pool-formula-note mt-[10px] p-[10px_12px] rounded-[8px] bg-[#edf5f7] text-[#66808a] text-[10px] leading-[1.5]"
+        >
           Le nombre de poules sera calculé automatiquement selon les participants, avec
           {{ vm.minPoolSize }} à {{ vm.maxPoolSize }} joueurs ou équipes par poule.
         </div>
       }
       @if (vm.newMode !== 'simple') {
-        <div class="draw-choice">
-          <span class="field-label">Constitution</span>
-          <div class="segmented-control">
+        <div class="draw-choice mt-[14px]">
+          <span class="field-label block mb-[7px] text-[#536c75] text-[10px] font-[750]"
+            >Constitution</span
+          >
+          <div class="segmented-control flex p-[3px] rounded-[9px] bg-[#f1f5f6]">
             <button
+              class="flex-1 min-h-[32px] [border:0] rounded-[7px] bg-transparent text-[#7c8c91] text-[10px] font-bold cursor-pointer [&.selected]:bg-white [&.selected]:text-[#18839a] [&.selected]:[box-shadow:0_1px_5px_#25465115]"
               type="button"
               [class.selected]="vm.newDraw === 'random'"
               (click)="vm.newDraw = 'random'"
@@ -153,6 +233,7 @@
               Tirage aléatoire
             </button>
             <button
+              class="flex-1 min-h-[32px] [border:0] rounded-[7px] bg-transparent text-[#7c8c91] text-[10px] font-bold cursor-pointer [&.selected]:bg-white [&.selected]:text-[#18839a] [&.selected]:[box-shadow:0_1px_5px_#25465115]"
               type="button"
               [class.selected]="vm.newDraw === 'manual'"
               (click)="vm.newDraw = 'manual'"
@@ -163,43 +244,69 @@
         </div>
       }
       @if (vm.newMode === 'team') {
-        <div class="form-grid team-config">
+        <div
+          class="form-grid team-config grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-[13px] mt-[13px]"
+        >
           @if (vm.newDraw === 'random') {
-            <label class="field"
+            <label class="field flex flex-col gap-[6px] text-[#536c75] text-[10px] font-[750]"
               >Joueurs par équipe
-              <input type="number" min="2" max="12" [(ngModel)]="vm.teamSize" name="teamSize" />
+              <input
+                class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[#293f48] text-[12px] font-medium [outline:none] [&:focus]:[border-color:#1689a2] [&:focus]:[box-shadow:0_0_0_3px_#1689a218]"
+                type="number"
+                min="2"
+                max="12"
+                [(ngModel)]="vm.teamSize"
+                name="teamSize"
+              />
             </label>
           }
-          <label class="field" [class.field-wide]="vm.newDraw === 'manual'"
+          <label
+            class="field flex flex-col gap-[6px] text-[#536c75] text-[10px] font-[750] [&.field-wide]:[grid-column:1/-1]"
+            [class.field-wide]="vm.newDraw === 'manual'"
             >Rencontres par équipe
             <textarea
+              class="w-full min-h-[77px] p-[9px_11px] [border:1px_solid_#dfe7e9] rounded-[8px] bg-white text-[#293f48] text-[12px] font-medium [outline:none] [resize:vertical] leading-[1.55] [&:focus]:[border-color:#1689a2] [&:focus]:[box-shadow:0_0_0_3px_#1689a218]"
               [(ngModel)]="vm.teamEventsText"
               name="teamEvents"
               rows="3"
               placeholder="Simple 1&#10;Double 1"
             ></textarea>
-            <small>Un type par ligne. Tous les matchs sont joués.</small>
+            <small class="text-[#8b999e] text-[9px] font-medium leading-[1.45]"
+              >Un type par ligne. Tous les matchs sont joués.</small
+            >
           </label>
         </div>
       }
       @if (vm.newMode !== 'simple' && vm.newDraw === 'manual') {
-        <div class="pool-formula-note">
+        <div
+          class="pool-formula-note mt-[10px] p-[10px_12px] rounded-[8px] bg-[#edf5f7] text-[#66808a] text-[10px] leading-[1.5]"
+        >
           Après la préparation, choisissez les joueurs disponibles pour créer vos
           {{ vm.newMode === 'double' ? 'paires' : 'équipes' }}.
         </div>
       }
       @if (vm.draftEstimatedMatchCount !== null && vm.draftEstimatedDurationMinutes !== null) {
-        <aside class="duration-estimate">
-          <div class="duration-estimate-title">
-            <span aria-hidden="true">◷</span>
-            <span>Durée prévisionnelle</span>
+        <aside
+          class="duration-estimate mt-[14px] p-[13px_14px] [border:1px_solid_#dcecef] rounded-[10px] bg-[#f2f9fa]"
+        >
+          <div
+            class="duration-estimate-title flex items-center gap-[7px] mb-[5px] text-[#53747d] text-[10px] font-[750]"
+          >
+            <span class="[&:first-child]:text-brand [&:first-child]:text-[14px]" aria-hidden="true"
+              >◷</span
+            >
+            <span class="[&:first-child]:text-brand [&:first-child]:text-[14px]"
+              >Durée prévisionnelle</span
+            >
           </div>
-          <strong>Environ {{ vm.formatDuration(vm.draftEstimatedDurationMinutes) }}</strong>
-          <p>
+          <strong class="block text-[#1d5664] text-[19px] leading-[1.35]"
+            >Environ {{ vm.formatDuration(vm.draftEstimatedDurationMinutes) }}</strong
+          >
+          <p class="m-[4px_0_0] text-[#60777e] text-[10px] leading-[1.5]">
             {{ vm.draftEstimatedMatchCount }} rencontres · {{ vm.draftCourtCount }} terrains ·
             {{ vm.draftMatchDurationMinutes }} min par rencontre
           </p>
-          <small>
+          <small class="block mt-[5px] text-[#819399] text-[9px] leading-[1.5]">
             Estimation indicative, sans pauses ni temps de rotation, avec les terrains en parallèle.
             @if (vm.newFormat === 'swiss') {
               Elle porte sur {{ vm.draftRoundCount }} rondes prévues.
@@ -207,20 +314,24 @@
           </small>
         </aside>
       } @else {
-        <div class="pool-formula-note">
+        <div
+          class="pool-formula-note mt-[10px] p-[10px_12px] rounded-[8px] bg-[#edf5f7] text-[#66808a] text-[10px] leading-[1.5]"
+        >
           Complétez les paires, équipes ou participants pour calculer une estimation fiable.
         </div>
       }
-      <div class="creation-actions">
+      <div
+        class="creation-actions flex items-center gap-[9px] mt-[17px] max-[640px]:items-stretch max-[640px]:flex-col"
+      >
         <button
-          class="button button-outline"
+          class="button button-outline inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-white [border-color:#dbe5e8] text-[#35515c] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:#9fc7d0] [&:hover:not(:disabled)]:bg-[#f8fbfc] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
           type="button"
           (click)="vm.creationStep.set('players'); vm.message.set('')"
         >
           ← Modifier les participants
         </button>
         <button
-          class="button button-primary create-button"
+          class="button button-primary create-button inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-white bg-brand [box-shadow:0_3px_9px_#1689a224] w-[auto] flex-1 mt-[0] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-[#11788e] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
           type="button"
           (click)="vm.createTournament()"
         >
@@ -228,9 +339,11 @@
         </button>
       </div>
     }
-    <p class="privacy-note">
-      <span aria-hidden="true">▣</span> Vos données restent dans ce navigateur. Pensez à exporter
-      une sauvegarde.
+    <p
+      class="privacy-note flex items-center justify-center gap-[7px] m-[12px_0_0] text-[#8b999e] text-[9px]"
+    >
+      <span class="text-[12px] text-[#2093ae]" aria-hidden="true">▣</span> Vos données restent dans
+      ce navigateur. Pensez à exporter une sauvegarde.
     </p>
   </div>
 </section>

@@ -25,7 +25,7 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.css", "src/app/app.css"],
+            "styles": ["src/styles.css"],
             "serviceWorker": "ngsw-config.json"
           },
           "configurations": {

@@ -35,6 +35,12 @@ select,
 textarea {
   font: inherit;
 }
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,

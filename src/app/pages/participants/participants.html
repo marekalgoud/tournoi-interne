@@ -1,26 +1,43 @@
 @if (vm.tournament(); as current) {
-  <section class="page-section">
-    <div class="section-heading">
+  <section class="page-section pt-[26px] max-[640px]:pt-[20px]">
+    <div
+      class="section-heading flex items-center justify-between gap-[16px] mb-[19px] max-[640px]:items-start max-[640px]:mb-[15px]"
+    >
       <div>
-        <div class="eyebrow">LA LISTE DU JOUR</div>
-        <h2>
-          Participants <span class="heading-count">{{ current.entries.length }}</span>
+        <div
+          class="eyebrow flex items-center gap-[8px] text-[10px] tracking-[1.5px] font-extrabold text-[#71858d]"
+        >
+          LA LISTE DU JOUR
+        </div>
+        <h2
+          class="flex items-center gap-[9px] m-[5px_0_0] text-[22px] tracking-[-0.4px] text-[#19323c] max-[640px]:text-[19px]"
+        >
+          Participants
+          <span
+            class="heading-count text-[12px] text-[#6a8189] bg-[#e7eef0] rounded-[20px] p-[3px_9px] tracking-[0]"
+            >{{ current.entries.length }}</span
+          >
         </h2>
       </div>
       @if (current.status === 'setup') {
-        <button class="button button-primary" type="button" (click)="vm.startTournament()">
+        <button
+          class="button button-primary inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-white bg-brand [box-shadow:0_3px_9px_#1689a224] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-[#11788e] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:min-h-[37px] max-[640px]:p-[0_10px] max-[640px]:text-[10px]"
+          type="button"
+          (click)="vm.startTournament()"
+        >
           Lancer le tournoi <span aria-hidden="true">→</span>
         </button>
       }
     </div>
     @if (current.format === 'pools' && current.status === 'setup') {
       <div
-        class="tabs participant-setup-tabs"
+        class="tabs participant-setup-tabs flex items-center gap-[7px] p-[0_0_11px] [border-bottom:1px_solid_#dfe8eb] mb-[16px] max-[640px]:gap-[3px] max-[640px]:justify-between"
         role="tablist"
         aria-label="Préparation des participants"
         (keydown)="vm.onParticipantTabKeydown($event)"
       >
         <button
+          class="[border:0] bg-transparent text-[#73858c] p-[11px_15px] rounded-[9px] text-[13px] font-bold cursor-pointer no-underline [&:hover]:bg-[#eaf1f3] [&:hover]:text-[#2e5663] [&:focus-visible]:[outline:2px_solid_#1689a2] [&:focus-visible]:[outline-offset:2px] max-[640px]:flex-1 max-[640px]:p-[10px_5px] max-[640px]:text-[11px] [&.active]:bg-[#e3f2f5] [&.active]:text-[#137f97]"
           id="participant-tab-players"
           type="button"
           role="tab"
@@ -35,6 +52,7 @@
           }}
         </button>
         <button
+          class="[border:0] bg-transparent text-[#73858c] p-[11px_15px] rounded-[9px] text-[13px] font-bold cursor-pointer no-underline [&:hover]:bg-[#eaf1f3] [&:hover]:text-[#2e5663] [&:focus-visible]:[outline:2px_solid_#1689a2] [&:focus-visible]:[outline-offset:2px] max-[640px]:flex-1 max-[640px]:p-[10px_5px] max-[640px]:text-[11px] [&.active]:bg-[#e3f2f5] [&.active]:text-[#137f97]"
           id="participant-tab-pools"
           type="button"
           role="tab"
@@ -75,26 +93,40 @@
       "
     >
       @if (current.status === 'setup' && current.entries.length >= 2) {
-        <aside class="duration-estimate">
-          <div class="duration-estimate-title">
-            <span aria-hidden="true">◷</span>
-            <span>Durée prévisionnelle</span>
+        <aside
+          class="duration-estimate mt-[14px] p-[13px_14px] [border:1px_solid_#dcecef] rounded-[10px] bg-[#f2f9fa]"
+        >
+          <div
+            class="duration-estimate-title flex items-center gap-[7px] mb-[5px] text-[#53747d] text-[10px] font-[750]"
+          >
+            <span class="[&:first-child]:text-brand [&:first-child]:text-[14px]" aria-hidden="true"
+              >◷</span
+            >
+            <span class="[&:first-child]:text-brand [&:first-child]:text-[14px]"
+              >Durée prévisionnelle</span
+            >
           </div>
-          <strong>Environ {{ vm.formatDuration(vm.tournamentEstimatedDurationMinutes) }}</strong>
-          <p>
+          <strong class="block text-[#1d5664] text-[19px] leading-[1.35]"
+            >Environ {{ vm.formatDuration(vm.tournamentEstimatedDurationMinutes) }}</strong
+          >
+          <p class="m-[4px_0_0] text-[#60777e] text-[10px] leading-[1.5]">
             {{ vm.tournamentEstimatedMatchCount }} rencontres · {{ current.courts }} terrains ·
             {{ current.matchDurationMinutes }} min par rencontre
           </p>
-          <small>Estimation indicative, sans pauses ni temps de rotation.</small>
+          <small class="block mt-[5px] text-[#819399] text-[9px] leading-[1.5]"
+            >Estimation indicative, sans pauses ni temps de rotation.</small
+          >
           @if (current.format === 'swiss') {
-            <small>
+            <small class="block mt-[5px] text-[#819399] text-[9px] leading-[1.5]">
               Estimation sur {{ current.plannedRounds }} rondes prévues ; vous pourrez terminer le
               tournoi plus tôt.
             </small>
           }
         </aside>
       } @else if (current.status === 'setup') {
-        <div class="pool-formula-note">
+        <div
+          class="pool-formula-note mt-[10px] p-[10px_12px] rounded-[8px] bg-[#edf5f7] text-[#66808a] text-[10px] leading-[1.5]"
+        >
           Créez au moins deux participants pour calculer une estimation de la durée.
         </div>
       }

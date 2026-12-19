@@ -1,30 +1,51 @@
-<div class="app-shell min-h-screen text-slate-900">
-  <header class="topbar">
-    <div class="topbar-inner max-w-screen-xl mx-auto px-4 sm:px-6">
-      <a class="brand" href="/" (click)="$event.preventDefault(); creation.goHome()">
-        <img src="/images/logo-badachaz.webp" alt="Bad’ A Chaz’" />
-        <span class="brand-divider"></span>
-        <span class="brand-caption">TOURNOI<br /><strong>INTERNE</strong></span>
+<div class="app-shell min-h-screen bg-[#f5f7f8] text-[#18272e]">
+  <header class="topbar h-[76px] bg-white [border-bottom:1px_solid_#e8eef0] max-[640px]:h-[64px]">
+    <div
+      class="topbar-inner max-w-screen-xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between"
+    >
+      <a
+        class="brand flex items-center gap-[14px] no-underline text-[inherit] max-[640px]:gap-[10px]"
+        href="/"
+        (click)="$event.preventDefault(); creation.goHome()"
+      >
+        <img
+          class="w-[93px] h-[auto] block min-[381px]:max-[640px]:w-[78px] max-[380px]:w-[69px]"
+          src="/images/logo-badachaz.webp"
+          alt="Bad’ A Chaz’"
+        />
+        <span class="brand-divider w-[1px] h-[34px] bg-[#dce5e8] max-[640px]:h-[29px]"></span>
+        <span
+          class="brand-caption text-[10px] leading-[1.55] tracking-[1.15px] text-[#77888f] max-[640px]:text-[8px]"
+          >TOURNOI<br /><strong
+            class="text-[12px] text-[#18323c] tracking-[1.5px] max-[640px]:text-[10px]"
+            >INTERNE</strong
+          ></span
+        >
       </a>
-      <div class="topbar-actions">
+      <div class="topbar-actions flex items-center gap-[10px] max-[380px]:gap-[6px]">
         @if (vm.tournament(); as current) {
-          <span class="saved-state"
-            ><span class="status-dot"></span> Sauvegardé sur cet appareil</span
+          <span
+            class="saved-state flex items-center gap-[8px] text-[#667981] text-[12px] font-semibold max-[640px]:hidden"
+            ><span
+              class="status-dot w-[8px] h-[8px] inline-block rounded-[50%] bg-[#20a37a] [box-shadow:0_0_0_3px_#e4f5ef]"
+            ></span>
+            Sauvegardé sur cet appareil</span
           >
           <label
-            class="icon-button file-button"
+            class="icon-button file-button w-[38px] h-[38px] [border:1px_solid_#dfe8eb] rounded-[11px] bg-white text-[#314d59] text-[19px] inline-flex items-center justify-center cursor-pointer relative overflow-hidden [&:hover]:bg-[#f3f8f9] [&:hover]:[border-color:#9fcbd5] max-[640px]:w-[34px] max-[640px]:h-[34px]"
             title="Importer une sauvegarde"
             aria-label="Importer une sauvegarde"
           >
             <span aria-hidden="true">↥</span>
             <input
+              class="absolute inset-0 w-full h-full [opacity:0] cursor-pointer"
               type="file"
               accept="application/json,.json"
               (change)="vm.importTournament($event)"
             />
           </label>
           <button
-            class="icon-button"
+            class="icon-button w-[38px] h-[38px] [border:1px_solid_#dfe8eb] rounded-[11px] bg-white text-[#314d59] text-[19px] inline-flex items-center justify-center cursor-pointer [&:hover]:bg-[#f3f8f9] [&:hover]:[border-color:#9fcbd5] max-[640px]:w-[34px] max-[640px]:h-[34px]"
             type="button"
             title="Exporter le tournoi"
             aria-label="Exporter le tournoi"
@@ -34,7 +55,7 @@
           </button>
           @if (current.status === 'finished') {
             <button
-              class="button button-outline button-small"
+              class="button button-outline button-small inline-flex items-center justify-center gap-[10px] min-h-[36px] p-[0_13px] [border:1px_solid_transparent] rounded-[10px] text-[11px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-white [border-color:#dbe5e8] text-[#35515c] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:#9fc7d0] [&:hover:not(:disabled)]:bg-[#f8fbfc] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:min-h-[33px]"
               type="button"
               (click)="creation.beginNewTournament()"
             >
@@ -42,32 +63,62 @@
             </button>
           }
         } @else {
-          <span class="offline-label"><span aria-hidden="true">●</span> Hors ligne prêt</span>
+          <span
+            class="offline-label flex items-center gap-[8px] text-[#667981] text-[12px] font-semibold"
+            ><span class="text-[10px] text-[#1da77a]" aria-hidden="true">●</span> Hors ligne
+            prêt</span
+          >
         }
       </div>
     </div>
   </header>
-  <main class="main-content max-w-screen-xl mx-auto px-4 sm:px-6">
+  <main
+    class="main-content max-w-screen-xl mx-auto px-4 sm:px-6 min-h-[calc(100vh_-_140px)] pt-[32px] pb-[48px] max-[640px]:pt-[23px] max-[640px]:pb-[34px]"
+  >
     @if (vm.storageWarning()) {
-      <div class="notice notice-warning" role="status">
+      <div
+        class="notice notice-warning flex items-center justify-between gap-[12px] mb-[14px] p-[11px_13px] rounded-[9px] text-[11px] bg-[#fff6e8] text-[#986a26]"
+        role="status"
+      >
         Le tournoi n’a pas pu être sauvegardé. Exportez-le pour conserver vos données.
       </div>
     }
     @if (vm.rosterStorageWarning()) {
-      <div class="notice notice-warning" role="status">
+      <div
+        class="notice notice-warning flex items-center justify-between gap-[12px] mb-[14px] p-[11px_13px] rounded-[9px] text-[11px] bg-[#fff6e8] text-[#986a26]"
+        role="status"
+      >
         La liste des joueurs n’a pas pu être sauvegardée ou restaurée sur cet appareil.
       </div>
     }
     @if (vm.message()) {
-      <div class="notice notice-error" role="alert">
+      <div
+        class="notice notice-error flex items-center justify-between gap-[12px] mb-[14px] p-[11px_13px] rounded-[9px] text-[11px] bg-[#fff0ee] text-[#a64336]"
+        role="alert"
+      >
         <span>{{ vm.message() }}</span>
-        <button type="button" aria-label="Fermer" (click)="vm.message.set('')">×</button>
+        <button
+          class="[border:0] bg-transparent text-[inherit] text-[17px] cursor-pointer"
+          type="button"
+          aria-label="Fermer"
+          (click)="vm.message.set('')"
+        >
+          ×
+        </button>
       </div>
     }
     <router-outlet />
   </main>
-  <footer class="app-footer max-w-screen-xl mx-auto px-4 sm:px-6">
-    <span>BAD’ A CHAZ’ <span class="footer-dot">·</span> TOURNOI INTERNE</span>
-    <span>Données enregistrées localement sur cet appareil · v{{ version }}</span>
+  <footer
+    class="app-footer max-w-screen-xl mx-auto px-4 sm:px-6 min-h-[64px] flex items-center justify-between [border-top:1px_solid_#e4ebed] text-[#87959a] text-[9px] tracking-[0.55px] max-[640px]:min-h-[59px] max-[640px]:gap-[9px]"
+  >
+    <span
+      class="[&:last-child]:tracking-[0] [&:last-child]:text-[10px] max-[640px]:[&:first-child]:text-[8px] max-[640px]:[&:last-child]:text-right max-[640px]:[&:last-child]:text-[9px]"
+      >BAD’ A CHAZ’ <span class="footer-dot p-[0_5px] text-[#d0a36f]">·</span> TOURNOI INTERNE</span
+    >
+    <span
+      class="[&:last-child]:tracking-[0] [&:last-child]:text-[10px] max-[640px]:[&:first-child]:text-[8px] max-[640px]:[&:last-child]:text-right max-[640px]:[&:last-child]:text-[9px]"
+      >Données enregistrées localement sur cet appareil · v{{ version }}</span
+    >
   </footer>
 </div>
