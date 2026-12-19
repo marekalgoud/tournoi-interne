@@ -1,6 +1,5 @@
 import { Component, inject } from '@angular/core';
 import { TournamentStore } from '../../tournament.store';
-import { TournamentCreationService } from '../../tournament-creation.service';
 import { CreationFormComponent } from '../../components/creation-form/creation-form';
 
 @Component({
@@ -10,5 +9,4 @@ import { CreationFormComponent } from '../../components/creation-form/creation-f
 })
 export class HomePage {
   readonly vm = inject(TournamentStore);
-  readonly creation = inject(TournamentCreationService);
 }

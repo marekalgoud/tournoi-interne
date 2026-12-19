@@ -31,19 +31,6 @@
             ></span>
             Sauvegardé sur cet appareil</span
           >
-          <label
-            class="icon-button file-button w-[38px] h-[38px] [border:1px_solid_#dfe8eb] rounded-[11px] bg-white text-[#314d59] text-[19px] inline-flex items-center justify-center cursor-pointer relative overflow-hidden [&:hover]:bg-[#f3f8f9] [&:hover]:[border-color:#9fcbd5] max-[640px]:w-[34px] max-[640px]:h-[34px]"
-            title="Importer une sauvegarde"
-            aria-label="Importer une sauvegarde"
-          >
-            <span aria-hidden="true">↥</span>
-            <input
-              class="absolute inset-0 w-full h-full [opacity:0] cursor-pointer"
-              type="file"
-              accept="application/json,.json"
-              (change)="vm.importTournament($event)"
-            />
-          </label>
           <button
             class="icon-button w-[38px] h-[38px] [border:1px_solid_#dfe8eb] rounded-[11px] bg-white text-[#314d59] text-[19px] inline-flex items-center justify-center cursor-pointer [&:hover]:bg-[#f3f8f9] [&:hover]:[border-color:#9fcbd5] max-[640px]:w-[34px] max-[640px]:h-[34px]"
             type="button"
@@ -53,15 +40,6 @@
           >
             ↧
           </button>
-          @if (current.status === 'finished') {
-            <button
-              class="button button-outline button-small inline-flex items-center justify-center gap-[10px] min-h-[36px] p-[0_13px] [border:1px_solid_transparent] rounded-[10px] text-[11px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-white [border-color:#dbe5e8] text-[#35515c] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:#9fc7d0] [&:hover:not(:disabled)]:bg-[#f8fbfc] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:min-h-[33px]"
-              type="button"
-              (click)="creation.beginNewTournament()"
-            >
-              Nouveau tournoi
-            </button>
-          }
         } @else {
           <span
             class="offline-label flex items-center gap-[8px] text-[#667981] text-[12px] font-semibold"
@@ -69,6 +47,19 @@
             prêt</span
           >
         }
+        <label
+          class="icon-button file-button w-[38px] h-[38px] [border:1px_solid_#dfe8eb] rounded-[11px] bg-white text-[#314d59] text-[19px] inline-flex items-center justify-center cursor-pointer relative overflow-hidden [&:hover]:bg-[#f3f8f9] [&:hover]:[border-color:#9fcbd5] max-[640px]:w-[34px] max-[640px]:h-[34px]"
+          title="Importer une sauvegarde"
+          aria-label="Importer une sauvegarde"
+        >
+          <span aria-hidden="true">↥</span>
+          <input
+            class="absolute inset-0 w-full h-full [opacity:0] cursor-pointer"
+            type="file"
+            accept="application/json,.json"
+            (change)="vm.importTournament($event)"
+          />
+        </label>
       </div>
     </div>
   </header>

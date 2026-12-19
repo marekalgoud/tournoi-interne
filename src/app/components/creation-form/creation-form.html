@@ -8,11 +8,19 @@
       <span class="eyebrow-mark h-[8px] w-[8px] rounded-[2px] bg-[#f29c4b]"></span> BAD’ A CHAZ’ ·
       TOURNOI CLUB
     </div>
-    <h1
-      class="m-[17px_0_13px] text-[#18353f] text-[clamp(36px,_5vw,_53px)] leading-[1.12] tracking-[-2px] min-[641px]:max-[800px]:text-[39px] max-[640px]:text-[37px] max-[640px]:m-[13px_0_9px]"
-    >
-      La journée de tournoi,<br /><span class="text-[#1889a1]">bien organisée.</span>
-    </h1>
+    @if (hasTournaments()) {
+      <h2
+        class="m-[17px_0_13px] text-[#18353f] text-[clamp(30px,_4vw,_44px)] leading-[1.12] tracking-[-1px]"
+      >
+        Créer un nouveau <span class="text-[#1889a1]">tournoi.</span>
+      </h2>
+    } @else {
+      <h1
+        class="m-[17px_0_13px] text-[#18353f] text-[clamp(36px,_5vw,_53px)] leading-[1.12] tracking-[-2px] min-[641px]:max-[800px]:text-[39px] max-[640px]:text-[37px] max-[640px]:m-[13px_0_9px]"
+      >
+        La journée de tournoi,<br /><span class="text-[#1889a1]">bien organisée.</span>
+      </h1>
+    }
     <p
       class="max-w-[440px] mb-[21px] text-[#6e828a] text-[14px] leading-[1.8] max-[640px]:text-[12px] max-[640px]:leading-[1.65] max-[640px]:mb-[12px]"
     >
@@ -113,6 +121,12 @@
           Elle est enregistrée sur cet appareil.
         </small>
       </label>
+      @if (vm.draftPlayerCount) {
+        <app-player-level-editor
+          [players]="vm.draftPlayerRows"
+          (assignLevels)="vm.setDraftPlayerLevels($event.names, $event.level)"
+        />
+      }
       <button
         class="button button-primary create-button inline-flex items-center justify-center gap-[10px] min-h-[45px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-white bg-brand [box-shadow:0_3px_9px_#1689a224] w-full mt-[17px] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-[#11788e] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
         type="button"
@@ -200,8 +214,9 @@
               type="number"
               min="1"
               max="30"
-              [ngModel]="vm.draftRoundCount"
-              (ngModelChange)="vm.newPlannedRounds = $event"
+              [ngModel]="vm.plannedRoundsInput"
+              (ngModelChange)="vm.updatePlannedRounds($event)"
+              (blur)="vm.finishEditingPlannedRounds()"
               name="plannedRounds"
             />
             <small class="text-[#8b999e] text-[9px] font-medium leading-[1.45]"
@@ -241,6 +256,12 @@
               Manuelle
             </button>
           </div>
+          @if (vm.newDraw === 'random') {
+            <p class="m-[8px_0_0] text-[#647b82] text-[10px] leading-[1.5]">
+              Le tirage cherche à équilibrer le niveau global des équipes. Sans niveau renseigné, un
+              joueur compte provisoirement comme niveau 3.
+            </p>
+          }
         </div>
       }
       @if (vm.newMode === 'team') {

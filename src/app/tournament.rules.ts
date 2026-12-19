@@ -3,6 +3,8 @@ import {
   Competitor,
   Match,
   MAX_POOL_SIZE,
+  PlayerLevel,
+  PlayerLevelAssignment,
   ScoringMode,
   SetScore,
   Standing,
@@ -170,6 +172,44 @@ export class TournamentRules {
       groups.push(this.makeEntry(name, members, 1));
     }
     return groups;
+  }
+
+  playerLevel(assignments: readonly PlayerLevelAssignment[], name: string): PlayerLevel | null {
+    const key = name.trim().toLocaleLowerCase();
+    return assignments.find((item) => item.name.trim().toLocaleLowerCase() === key)?.level ?? null;
+  }
+
+  withPlayerLevel(
+    assignments: readonly PlayerLevelAssignment[],
+    name: string,
+    level: PlayerLevel | null,
+  ): PlayerLevelAssignment[] {
+    const key = name.trim().toLocaleLowerCase();
+    const remaining = assignments.filter((item) => item.name.trim().toLocaleLowerCase() !== key);
+    return level === null ? remaining : [...remaining, { name, level }];
+  }
+
+  balancedPlayers(
+    players: string[],
+    groupSize: number,
+    assignments: readonly PlayerLevelAssignment[],
+  ): string[] {
+    const groups = Array.from({ length: players.length / groupSize }, () => ({
+      members: [] as string[],
+      total: 0,
+    }));
+    const sorted = this.shuffle(players).sort(
+      (a, b) => (this.playerLevel(assignments, b) ?? 3) - (this.playerLevel(assignments, a) ?? 3),
+    );
+    for (const player of sorted) {
+      const available = groups.filter((group) => group.members.length < groupSize);
+      const lowest = Math.min(...available.map((group) => group.total));
+      const candidates = available.filter((group) => group.total === lowest);
+      const group = candidates[Math.floor(Math.random() * candidates.length)];
+      group.members.push(player);
+      group.total += this.playerLevel(assignments, player) ?? 3;
+    }
+    return groups.flatMap((group) => group.members);
   }
 
   makeEntry(name: string, members: string[], pool: number): Competitor {

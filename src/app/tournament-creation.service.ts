@@ -5,6 +5,9 @@ import {
   CreationStep,
   MAX_POOL_SIZE,
   MIN_POOL_SIZE,
+  PLAYER_LEVELS,
+  PlayerLevel,
+  PlayerLevelAssignment,
   ScoringMode,
   TournamentMode,
 } from './tournament.model';
@@ -29,9 +32,11 @@ export class TournamentCreationService {
   newFormat: CompetitionFormat = 'swiss';
   newScoring: ScoringMode = 'sets';
   newTimedMinutes = 15;
-  newPlannedRounds = 0;
+  newPlannedRounds: number | null = null;
+  private editingPlannedRounds = false;
   newRoster = '';
   newPlayerName = '';
+  private draftLevels: PlayerLevelAssignment[] = [];
   newDraw: 'random' | 'manual' = 'random';
   teamSize = 4;
   teamEventsText = 'Simple 1\nSimple 2\nDouble 1\nDouble 2';
@@ -45,8 +50,7 @@ export class TournamentCreationService {
     this.store.goHome();
   }
 
-  beginNewTournament(): void {
-    if (!this.store.beginNewTournament()) return;
+  private resetForm(): void {
     this.creationStep.set('players');
     this.newName = '';
     this.newCourts = 4;
@@ -54,8 +58,10 @@ export class TournamentCreationService {
     this.newFormat = 'swiss';
     this.newScoring = 'sets';
     this.newTimedMinutes = 15;
-    this.newPlannedRounds = 0;
-    this.newRoster = '';
+    this.newPlannedRounds = null;
+    this.editingPlannedRounds = false;
+    this.draftLevels = [];
+    this.updateDraftRoster('');
     this.newPlayerName = '';
     this.newDraw = 'random';
     this.teamSize = 4;
@@ -86,7 +92,41 @@ export class TournamentCreationService {
   }
 
   get draftPlayerCount(): number {
-    return this.rules.uniqueNames(this.newRoster).length;
+    return this.draftPlayers.length;
+  }
+
+  get draftPlayers(): string[] {
+    return this.rules.uniqueNames(this.newRoster);
+  }
+
+  draftPlayerLevel(name: string): PlayerLevel | null {
+    return this.rules.playerLevel(this.draftLevels, name);
+  }
+
+  get draftPlayerRows(): { name: string; level: PlayerLevel | null }[] {
+    return this.draftPlayers.map((name) => ({ name, level: this.draftPlayerLevel(name) }));
+  }
+
+  setDraftPlayerLevel(name: string, level: PlayerLevel | null): void {
+    this.setDraftPlayerLevels([name], level);
+  }
+
+  setDraftPlayerLevels(names: string[], level: PlayerLevel | null): void {
+    const players = new Set(this.draftPlayers);
+    if (
+      !names.length ||
+      names.some((name) => !players.has(name)) ||
+      (level !== null && !PLAYER_LEVELS.includes(level))
+    ) {
+      this.message.set('Niveau de joueur invalide.');
+      return;
+    }
+    this.draftLevels = names.reduce(
+      (levels, name) => this.rules.withPlayerLevel(levels, name, level),
+      this.draftLevels,
+    );
+    this.saveRosterDraft();
+    this.message.set('');
   }
 
   get draftCourtCount(): number {
@@ -101,6 +141,19 @@ export class TournamentCreationService {
   get draftRoundCount(): number {
     const rounds = Math.floor(Number(this.newPlannedRounds));
     return rounds >= 1 ? Math.min(rounds, 30) : this.suggestedSwissRounds;
+  }
+
+  get plannedRoundsInput(): number | null {
+    return this.editingPlannedRounds ? this.newPlannedRounds : this.draftRoundCount;
+  }
+
+  updatePlannedRounds(value: number | null): void {
+    this.editingPlannedRounds = true;
+    this.newPlannedRounds = value;
+  }
+
+  finishEditingPlannedRounds(): void {
+    this.editingPlannedRounds = false;
   }
 
   get draftMatchDurationMinutes(): number | null {
@@ -172,13 +225,19 @@ export class TournamentCreationService {
       this.message.set('Ajoutez au moins deux participants pour continuer.');
       return;
     }
+    this.editingPlannedRounds = false;
     this.creationStep.set('configuration');
   }
 
   updateDraftRoster(value: string): void {
     this.newRoster = value;
+    this.saveRosterDraft();
+  }
+
+  private saveRosterDraft(): void {
     try {
-      this.repository.saveRoster(value);
+      this.repository.saveRoster(this.newRoster);
+      this.repository.saveRosterLevels(this.draftLevels);
       this.rosterStorageWarning.set(false);
     } catch (error) {
       console.error('Impossible de sauvegarder la liste des joueurs.', error);
@@ -205,6 +264,7 @@ export class TournamentCreationService {
       return false;
     }
     const roster = this.newRoster.replace(/\s+$/, '');
+    this.draftLevels = this.rules.withPlayerLevel(this.draftLevels, name, null);
     this.updateDraftRoster(roster ? `${roster}\n${name}` : name);
     this.newPlayerName = '';
     this.message.set('');
@@ -215,6 +275,11 @@ export class TournamentCreationService {
     this.message.set('');
     const name = this.newName.trim();
     const roster = this.rules.uniqueNames(this.newRoster);
+    const playerLevels = this.draftLevels.filter((assignment) =>
+      roster.some(
+        (player) => player.toLocaleLowerCase() === assignment.name.trim().toLocaleLowerCase(),
+      ),
+    );
     const matchDuration = this.draftMatchDurationMinutes;
     if (!name) return this.message.set('Donnez un nom au tournoi.');
     if (roster.length < 2) return this.message.set('Ajoutez au moins deux participants.');
@@ -230,7 +295,10 @@ export class TournamentCreationService {
       if (this.newDraw === 'random') {
         const shuffled = this.rules.shuffle(roster);
         const assignedCount = Math.floor(shuffled.length / 2) * 2;
-        entries = this.rules.groupPlayers(shuffled.slice(0, assignedCount), 2);
+        entries = this.rules.groupPlayers(
+          this.rules.balancedPlayers(shuffled.slice(0, assignedCount), 2, playerLevels),
+          2,
+        );
         unassignedPlayers = shuffled.slice(assignedCount);
       }
     } else {
@@ -244,7 +312,11 @@ export class TournamentCreationService {
         }
         const shuffled = this.rules.shuffle(roster);
         const assignedCount = Math.floor(shuffled.length / teamSize) * teamSize;
-        entries = this.rules.groupPlayers(shuffled.slice(0, assignedCount), teamSize, 'Équipe');
+        entries = this.rules.groupPlayers(
+          this.rules.balancedPlayers(shuffled.slice(0, assignedCount), teamSize, playerLevels),
+          teamSize,
+          'Équipe',
+        );
         unassignedPlayers = shuffled.slice(assignedCount);
       }
     }
@@ -270,7 +342,7 @@ export class TournamentCreationService {
     const preparedEntries =
       this.newFormat === 'pools' ? this.rules.distributeEntries(entries, poolCount) : entries;
     const courts = Math.floor(Number(this.newCourts));
-    this.store.prepareTournament({
+    const created = this.store.prepareTournament({
       id: this.rules.id(),
       name,
       courts: Number.isFinite(courts) ? Math.max(1, Math.min(30, courts)) : 1,
@@ -283,16 +355,19 @@ export class TournamentCreationService {
       teamEvents: this.newMode === 'team' ? this.rules.uniqueNames(this.teamEventsText) : [],
       entries: preparedEntries,
       unassignedPlayers,
+      playerLevels,
       matches: [],
       round: 0,
       byeIds: [],
       status: 'setup',
     });
+    if (created) this.resetForm();
   }
 
   private restoreRosterDraft(): void {
     try {
       this.newRoster = this.repository.loadRoster();
+      this.draftLevels = this.repository.loadRosterLevels();
     } catch (error) {
       console.error('Impossible de restaurer la liste des joueurs.', error);
       this.rosterStorageWarning.set(true);

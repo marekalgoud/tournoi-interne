@@ -1,4 +1,10 @@
 @if (vm.tournament(); as current) {
+  @if (current.status === 'setup' && vm.levelPlayerRows.length) {
+    <app-player-level-editor
+      [players]="vm.levelPlayerRows"
+      (assignLevels)="vm.setPlayerLevels($event.names, $event.level)"
+    />
+  }
   @if (current.mode !== 'simple') {
     <section
       class="unassigned-players m-[14px_0] p-[14px] [border:1px_solid_#dfe8ea] rounded-[12px] bg-[#f8fbfb]"
@@ -17,6 +23,9 @@
           class="member-row flex items-center flex-wrap gap-[7px] p-[3px_0] text-[#526b74] text-[11px]"
         >
           <span class="min-w-[90px] [overflow-wrap:anywhere]">{{ player }}</span>
+          @if (vm.playerLevel(player); as level) {
+            <span class="text-[#85959a] text-[10px]">Niveau {{ level }}</span>
+          }
           @if (current.status === 'setup') {
             <button
               class="text-button remove-player-button p-[4px] [border:0] bg-transparent text-[#a64336] text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
@@ -61,12 +70,20 @@
               entry.name
             }}</strong>
           }
+          @if (current.mode === 'simple' && entry.members[0]; as player) {
+            @if (vm.playerLevel(player); as level) {
+              <span class="text-[#85959a] text-[10px]">Niveau {{ level }}</span>
+            }
+          }
           @if (current.mode !== 'simple' && current.status === 'setup') {
             @for (member of entry.members; track member) {
               <div
                 class="member-row flex items-center flex-wrap gap-[7px] p-[3px_0] text-[#526b74] text-[11px]"
               >
                 <span class="min-w-[90px] [overflow-wrap:anywhere]">{{ member }}</span>
+                @if (vm.playerLevel(member); as level) {
+                  <span class="text-[#85959a] text-[10px]">Niveau {{ level }}</span>
+                }
                 <button
                   class="text-button remove-player-button p-[4px] [border:0] bg-transparent text-[#a64336] text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
                   type="button"
@@ -108,7 +125,17 @@
               </div>
             }
           } @else if (entry.members.length && current.mode !== 'simple') {
-            <span class="text-[#85959a] text-[10px]">{{ entry.members.join(' · ') }}</span>
+            <span class="text-[#85959a] text-[10px]">
+              @for (member of entry.members; track member; let last = $last) {
+                {{ member }}
+                @if (vm.playerLevel(member); as level) {
+                  (niveau {{ level }})
+                }
+                @if (!last) {
+                  ·
+                }
+              }
+            </span>
           }
         </div>
         @if (current.format === 'pools') {

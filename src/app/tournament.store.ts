@@ -1,4 +1,4 @@
-import { Service, effect, inject, signal } from '@angular/core';
+import { Service, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   CompetitionFormat,
@@ -7,14 +7,16 @@ import {
   Match,
   MAX_POOL_SIZE,
   MIN_POOL_SIZE,
+  PLAYER_LEVELS,
   ParticipantTab,
+  PlayerLevel,
   ScoringMode,
   SetScore,
   Standing,
   Tournament,
   TournamentMode,
 } from './tournament.model';
-import { TournamentRepository } from './tournament.repository';
+import { ConcurrentTournamentUpdateError, TournamentRepository } from './tournament.repository';
 import { TournamentRules } from './tournament.rules';
 
 @Service()
@@ -23,7 +25,17 @@ export class TournamentStore {
   private readonly repository = inject(TournamentRepository);
   private readonly rules = inject(TournamentRules);
   readonly tournament = signal<Tournament | null>(null);
-  private lastTournamentUrl = '';
+  private readonly savedTournaments = signal<Tournament[]>([]);
+  readonly tournaments = computed(() => {
+    const tournaments = this.savedTournaments();
+    const current = this.tournament();
+    if (!current) return tournaments;
+    const index = tournaments.findIndex((tournament) => tournament.id === current.id);
+    if (index < 0) return [...tournaments, current];
+    return tournaments.map((tournament) => (tournament.id === current.id ? current : tournament));
+  });
+  private readonly lastTournamentUrls = new Map<string, string>();
+  private storageReadable = true;
   readonly message = signal('');
   readonly storageWarning = signal(false);
   readonly rosterStorageWarning = signal(false);
@@ -40,14 +52,20 @@ export class TournamentStore {
   constructor() {
     this.restoreTournament();
     effect(() => {
-      const tournament = this.tournament();
-      if (!tournament) return;
+      const tournaments = this.tournaments();
+      const activeId = this.tournament()?.id ?? null;
+      if (!this.storageReadable) return;
       try {
-        this.repository.save(tournament);
+        this.repository.save({ tournaments, activeId });
         this.storageWarning.set(false);
       } catch (error) {
         console.error('Impossible de sauvegarder le tournoi dans le navigateur.', error);
         this.storageWarning.set(true);
+        if (error instanceof ConcurrentTournamentUpdateError) {
+          this.message.set(
+            'Les tournois ont changé dans un autre onglet. Exportez vos modifications non sauvegardées, puis rechargez cette page.',
+          );
+        }
       }
     });
   }
@@ -95,6 +113,10 @@ export class TournamentStore {
       total: tournament.matches.length,
       playing: tournament.matches.filter((match) => match.status === 'playing').length,
     };
+  }
+
+  completedMatchCount(tournament: Tournament): number {
+    return tournament.matches.filter((match) => match.status === 'done').length;
   }
 
   get standingsByPool(): { pool: number; rows: Standing[] }[] {
@@ -162,13 +184,22 @@ export class TournamentStore {
     return remainingMinutes ? `${hours} h ${remainingMinutes} min` : `${hours} h`;
   }
 
-  prepareTournament(tournament: Tournament): void {
+  prepareTournament(tournament: Tournament): boolean {
+    const tournaments = this.tournaments();
+    if (!this.persistCollection([...tournaments, tournament], tournament.id)) return false;
+    this.savedTournaments.set([...tournaments, tournament]);
+    this.selectTournament(tournament);
+    this.lastTournamentUrls.set(tournament.id, '/tournoi/participants');
+    void this.router.navigateByUrl('/tournoi/participants');
+    return true;
+  }
+
+  private selectTournament(tournament: Tournament): void {
     this.tournament.set(tournament);
     this.participantTab.set('players');
     this.participantName = '';
+    this.entryNameDrafts = {};
     this.resetCompositionDrafts();
-    this.lastTournamentUrl = '/tournoi/participants';
-    void this.router.navigateByUrl(this.lastTournamentUrl);
   }
 
   startTournament(): void {
@@ -226,8 +257,8 @@ export class TournamentStore {
       status: 'running',
     });
     this.message.set('');
-    this.lastTournamentUrl = '/tournoi/rencontres';
-    void this.router.navigateByUrl(this.lastTournamentUrl);
+    this.lastTournamentUrls.set(tournament.id, '/tournoi/rencontres');
+    void this.router.navigateByUrl('/tournoi/rencontres');
   }
 
   onParticipantTabKeydown(event: KeyboardEvent): void {
@@ -338,6 +369,47 @@ export class TournamentStore {
     this.message.set('');
   }
 
+  playerLevel(name: string): PlayerLevel | null {
+    return this.rules.playerLevel(this.tournament()?.playerLevels ?? [], name);
+  }
+
+  get levelPlayerRows(): { name: string; level: PlayerLevel | null }[] {
+    const tournament = this.tournament();
+    if (!tournament) return [];
+    const players = [
+      ...tournament.entries.flatMap((entry) => entry.members),
+      ...tournament.unassignedPlayers,
+    ];
+    const unique = new Map(players.map((name) => [name.trim().toLocaleLowerCase(), name]));
+    return [...unique.values()].map((name) => ({ name, level: this.playerLevel(name) }));
+  }
+
+  setPlayerLevel(name: string, level: PlayerLevel | null): void {
+    this.setPlayerLevels([name], level);
+  }
+
+  setPlayerLevels(names: string[], level: PlayerLevel | null): void {
+    const tournament = this.tournament();
+    if (!tournament || tournament.status !== 'setup') return;
+    const players = new Set(this.levelPlayerRows.map((player) => player.name));
+    if (
+      !names.length ||
+      names.some((name) => !players.has(name)) ||
+      (level !== null && !PLAYER_LEVELS.includes(level))
+    ) {
+      this.message.set('Niveau de joueur invalide.');
+      return;
+    }
+    this.updateTournament((current) => ({
+      ...current,
+      playerLevels: names.reduce(
+        (levels, name) => this.rules.withPlayerLevel(levels, name, level),
+        current.playerLevels ?? [],
+      ),
+    }));
+    this.message.set('');
+  }
+
   removePlayer(entryId: string, player: string): void {
     const tournament = this.tournament();
     const entry = tournament?.entries.find((item) => item.id === entryId);
@@ -359,6 +431,10 @@ export class TournamentStore {
             );
       return {
         ...current,
+        playerLevels:
+          current.mode === 'simple'
+            ? this.rules.withPlayerLevel(current.playerLevels ?? [], player, null)
+            : current.playerLevels,
         ...this.rules.withPoolDistribution(current, entries),
         unassignedPlayers:
           current.mode === 'simple'
@@ -408,6 +484,7 @@ export class TournamentStore {
     this.updateTournament((current) => ({
       ...current,
       unassignedPlayers: current.unassignedPlayers.filter((name) => name !== player),
+      playerLevels: this.rules.withPlayerLevel(current.playerLevels ?? [], player, null),
     }));
     this.clearPlayerDrafts(player);
     this.message.set('');
@@ -522,7 +599,7 @@ export class TournamentStore {
       this.message.set('Le nombre de joueurs doit rester pair pour reformer les paires.');
       return;
     }
-    const shuffled = this.rules.shuffle(players);
+    const shuffled = this.rules.balancedPlayers(players, 2, tournament.playerLevels ?? []);
     this.updateTournament((current) => ({
       ...current,
       entries: current.entries.map((entry, index) =>
@@ -682,51 +759,48 @@ export class TournamentStore {
   }
 
   goHome(): void {
-    if (this.router.url.startsWith('/tournoi/')) this.lastTournamentUrl = this.router.url;
+    const tournament = this.tournament();
+    if (tournament && this.router.url.startsWith('/tournoi/')) {
+      this.lastTournamentUrls.set(tournament.id, this.router.url);
+    }
     this.message.set('');
     void this.router.navigateByUrl('/');
   }
 
-  resumeTournament(): void {
-    const tournament = this.tournament();
+  resumeTournament(id = this.tournament()?.id): void {
+    const tournaments = this.tournaments();
+    const tournament = tournaments.find((item) => item.id === id);
     if (!tournament) return;
+    this.savedTournaments.set(tournaments);
+    this.selectTournament(tournament);
+    this.message.set('');
     const url =
-      this.lastTournamentUrl ||
+      this.lastTournamentUrls.get(tournament.id) ||
       (tournament.status === 'setup' ? '/tournoi/participants' : '/tournoi/rencontres');
     void this.router.navigateByUrl(url);
   }
 
-  beginNewTournament(): boolean {
-    const tournament = this.tournament();
-    if (!tournament) {
-      this.message.set('');
-      return true;
-    }
+  deleteTournament(id: string): void {
+    const tournaments = this.tournaments();
+    const tournament = tournaments.find((item) => item.id === id);
+    if (!tournament) return;
     if (
       !confirm(
         `Supprimer définitivement « ${tournament.name} » et tous ses résultats sur cet appareil ? Exportez-le d’abord si vous souhaitez le conserver.`,
       )
     ) {
-      return false;
+      return;
     }
-    try {
-      this.repository.clear();
-    } catch (error) {
-      console.error('Impossible de supprimer la sauvegarde locale.', error);
-      this.message.set('Impossible de supprimer le tournoi de cet appareil. Réessayez.');
-      return false;
+    const remaining = tournaments.filter((item) => item.id !== id);
+    const active = this.tournament()?.id === id ? null : this.tournament();
+    if (!this.persistCollection(remaining, active?.id ?? null)) {
+      return;
     }
-    this.tournament.set(null);
-    this.participantTab.set('players');
-    this.entryNameDrafts = {};
-    this.participantName = '';
-    this.resetCompositionDrafts();
+    this.savedTournaments.set(remaining);
+    this.tournament.set(active);
+    this.lastTournamentUrls.delete(id);
     this.message.set('');
     this.storageWarning.set(false);
-    this.rosterStorageWarning.set(false);
-    this.lastTournamentUrl = '';
-    void this.router.navigateByUrl('/');
-    return true;
   }
 
   exportTournament(): void {
@@ -747,14 +821,22 @@ export class TournamentStore {
     if (!file) return;
     try {
       const imported = this.repository.validate(JSON.parse(await file.text()) as unknown);
-      this.entryNameDrafts = {};
-      this.participantName = '';
-      this.resetCompositionDrafts();
-      this.tournament.set(imported);
-      this.participantTab.set('players');
-      this.lastTournamentUrl =
-        imported.status === 'setup' ? '/tournoi/participants' : '/tournoi/rencontres';
-      void this.router.navigateByUrl(this.lastTournamentUrl);
+      const tournaments = this.tournaments();
+      if (
+        tournaments.some((tournament) => tournament.id === imported.id) &&
+        !confirm(`Remplacer le tournoi existant « ${imported.name} » par cette sauvegarde ?`)
+      )
+        return;
+      const updated = [
+        ...tournaments.filter((tournament) => tournament.id !== imported.id),
+        imported,
+      ];
+      if (!this.persistCollection(updated, imported.id)) return;
+      this.savedTournaments.set(updated);
+      this.selectTournament(imported);
+      const url = imported.status === 'setup' ? '/tournoi/participants' : '/tournoi/rencontres';
+      this.lastTournamentUrls.set(imported.id, url);
+      void this.router.navigateByUrl(url);
       this.message.set('');
     } catch (error) {
       console.error('Import du tournoi impossible.', error);
@@ -830,15 +912,36 @@ export class TournamentStore {
 
   private restoreTournament(): void {
     try {
-      const tournament = this.repository.load();
-      if (tournament) {
-        this.tournament.set(tournament);
-      }
+      const { tournaments, activeId } = this.repository.load();
+      this.savedTournaments.set(tournaments);
+      this.tournament.set(tournaments.find((tournament) => tournament.id === activeId) ?? null);
     } catch (error) {
+      this.storageReadable = false;
       console.error('Impossible de restaurer le tournoi local.', error);
       this.message.set(
-        'La sauvegarde locale est illisible. Vous pouvez importer une sauvegarde JSON.',
+        'La sauvegarde locale est illisible et ne sera pas remplacée. Conservez les données de ce navigateur et réessayez.',
       );
+    }
+  }
+
+  private persistCollection(tournaments: Tournament[], activeId: string | null): boolean {
+    if (!this.storageReadable) {
+      this.message.set('La sauvegarde locale est illisible ; elle ne sera pas remplacée.');
+      return false;
+    }
+    try {
+      this.repository.save({ tournaments, activeId });
+      this.storageWarning.set(false);
+      return true;
+    } catch (error) {
+      console.error('Impossible de sauvegarder les tournois dans le navigateur.', error);
+      this.storageWarning.set(true);
+      this.message.set(
+        error instanceof ConcurrentTournamentUpdateError
+          ? 'Les tournois ont changé dans un autre onglet. Exportez vos modifications non sauvegardées, puis rechargez cette page.'
+          : 'Impossible de sauvegarder les tournois sur cet appareil.',
+      );
+      return false;
     }
   }
 }

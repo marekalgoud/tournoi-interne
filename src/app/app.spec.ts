@@ -15,7 +15,9 @@ function freshCreation(): TournamentCreationService {
 describe('App', () => {
   beforeEach(async () => {
     localStorage.removeItem('badachaz.tournament.v1');
+    localStorage.removeItem('badachaz.tournaments.v1');
     localStorage.removeItem('badachaz.roster-draft.v1');
+    localStorage.removeItem('badachaz.roster-levels.v1');
     await TestBed.configureTestingModule({
       imports: [ParticipantsPage],
       providers: [provideRouter([])],
@@ -53,16 +55,18 @@ describe('App', () => {
     creation.newRoster = 'Alice\nCamille';
     creation.createTournament();
     const confirmation = vi.spyOn(window, 'confirm').mockReturnValue(true);
-    const removeItem = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation((key) => {
-      if (key === 'badachaz.tournament.v1') throw new Error('Stockage indisponible');
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation((key) => {
+      if (key === 'badachaz.tournaments.v1') throw new Error('Stockage indisponible');
     });
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
-      creation.beginNewTournament();
+      app.deleteTournament(app.tournament()!.id);
       expect(app.tournament()?.name).toBe('Tournoi');
-      expect(app.message()).toContain('Impossible de supprimer');
+      expect(app.message()).toContain('Impossible de sauvegarder');
     } finally {
       confirmation.mockRestore();
-      removeItem.mockRestore();
+      setItem.mockRestore();
+      consoleError.mockRestore();
     }
   });
 
@@ -418,10 +422,12 @@ describe('App', () => {
     creation.createTournament();
     const saved = JSON.parse(JSON.stringify(app.tournament()));
     delete saved.unassignedPlayers;
+    localStorage.removeItem('badachaz.tournaments.v1');
     localStorage.setItem('badachaz.tournament.v1', JSON.stringify(saved));
     expect(freshStore().tournament()!.unassignedPlayers).toEqual([]);
 
     saved.unassignedPlayers = [saved.entries[0].members[0]];
+    localStorage.removeItem('badachaz.tournaments.v1');
     localStorage.setItem('badachaz.tournament.v1', JSON.stringify(saved));
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {

@@ -4,6 +4,14 @@ export type ScoringMode = 'one-set' | 'sets' | 'time';
 export type MatchStatus = 'waiting' | 'playing' | 'done';
 export type CreationStep = 'players' | 'configuration';
 export type ParticipantTab = 'players' | 'pools';
+export type PlayerLevel = 1 | 2 | 3 | 4 | 5;
+
+export const PLAYER_LEVELS: readonly PlayerLevel[] = [1, 2, 3, 4, 5];
+
+export interface PlayerLevelAssignment {
+  name: string;
+  level: PlayerLevel;
+}
 
 export const MIN_POOL_SIZE = 4;
 export const MAX_POOL_SIZE = 6;
@@ -45,6 +53,7 @@ export interface Tournament {
   teamEvents: string[];
   entries: Competitor[];
   unassignedPlayers: string[];
+  playerLevels?: PlayerLevelAssignment[];
   matches: Match[];
   round: number;
   byeIds: string[];

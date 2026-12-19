@@ -1,92 +1,66 @@
-@if (vm.tournament(); as current) {
-  <section
-    class="welcome-layout grid [grid-template-columns:minmax(0,_1fr)_minmax(370px,_470px)] items-center gap-[8%] max-w-[1070px] m-[26px_auto_0] max-[800px]:[grid-template-columns:minmax(0,_1fr)_minmax(340px,_430px)] min-[641px]:max-[800px]:gap-[4%] max-[640px]:flex max-[640px]:flex-col max-[640px]:items-stretch max-[640px]:gap-[12px] max-[640px]:mt-[8px]"
-  >
-    <div class="welcome-copy p-[25px_0] max-[640px]:p-[9px_2px_6px]">
-      <div
-        class="eyebrow flex items-center gap-[8px] text-[10px] tracking-[1.5px] font-extrabold text-[#71858d]"
-      >
-        <span class="eyebrow-mark h-[8px] w-[8px] rounded-[2px] bg-[#f29c4b]"></span> BAD’ A CHAZ’ ·
-        TOURNOI CLUB
-      </div>
-      <h1
-        class="m-[17px_0_13px] text-[#18353f] text-[clamp(36px,_5vw,_53px)] leading-[1.12] tracking-[-2px] min-[641px]:max-[800px]:text-[39px] max-[640px]:text-[37px] max-[640px]:m-[13px_0_9px]"
-      >
-        La journée de tournoi,<br /><span class="text-[#1889a1]">bien organisée.</span>
-      </h1>
-      <p
-        class="max-w-[440px] mb-[21px] text-[#6e828a] text-[14px] leading-[1.8] max-[640px]:text-[12px] max-[640px]:leading-[1.65] max-[640px]:mb-[12px]"
-      >
-        Retrouvez votre tournoi et reprenez son organisation là où vous l’avez laissée.
-      </p>
-      <div
-        class="welcome-perks flex flex-wrap gap-[9px] text-[#638078] text-[10px] font-bold max-[640px]:gap-[6px]"
-      >
-        <span
-          class="p-[8px_10px] rounded-[20px] bg-[#eaf5f1] max-[640px]:p-[7px_8px] max-[640px]:text-[9px]"
-          >✓ Sans compte</span
-        ><span
-          class="p-[8px_10px] rounded-[20px] bg-[#eaf5f1] max-[640px]:p-[7px_8px] max-[640px]:text-[9px]"
-          >✓ Fonctionne hors ligne</span
-        >
-        <span
-          class="p-[8px_10px] rounded-[20px] bg-[#eaf5f1] max-[640px]:p-[7px_8px] max-[640px]:text-[9px]"
-          >✓ Sauvegarde locale</span
-        >
-      </div>
+@if (vm.tournaments().length) {
+  <section class="max-w-[1070px] mx-auto mt-[16px]" aria-labelledby="tournaments-heading">
+    <div class="eyebrow text-[10px] tracking-[1.5px] font-extrabold text-[#71858d]">
+      BAD’ A CHAZ’ · TOURNOI CLUB
     </div>
+    <h1 id="tournaments-heading" class="m-[12px_0_6px] text-[#18353f] text-[30px]">Vos tournois</h1>
+    <p class="m-[0_0_18px] text-[#6e828a] text-[13px]">
+      Retrouvez vos tournois sur cet appareil ou créez-en un nouveau ci-dessous.
+    </p>
     <div
-      class="create-card home-tournament-card p-[25px] bg-white [border:1px_solid_#e6edef] rounded-[17px] [box-shadow:0_12px_35px_#26434d0a] max-[640px]:p-[18px_16px] max-[640px]:rounded-[14px]"
+      class="grid [grid-template-columns:repeat(auto-fit,_minmax(min(100%,_280px),_1fr))] gap-[14px]"
     >
-      <div
-        class="eyebrow flex items-center gap-[8px] text-[10px] tracking-[1.5px] font-extrabold text-[#71858d]"
-      >
-        TOURNOI SAUVEGARDÉ
-      </div>
-      <h2 class="m-[12px_0] text-[#1e3741] text-[23px] [overflow-wrap:anywhere]">
-        {{ current.name }}
-      </h2>
-      <span
-        class="tournament-status flex items-center gap-[9px] bg-[#eef2f3] p-[9px_13px] rounded-[20px] text-[11px] font-bold text-[#697d85] w-[fit-content] mb-[16px] max-[640px]:p-[7px_9px] max-[640px]:text-[9px] max-[640px]:whitespace-nowrap [&.status-live]:text-[#188768] [&.status-live]:bg-[#e8f7f1] [&.status-finished]:text-[#596d75]"
-        [class.status-live]="current.status === 'running'"
-        [class.status-finished]="current.status === 'finished'"
-      >
-        <span
-          class="status-dot w-[8px] h-[8px] inline-block rounded-[50%] bg-[#a5b2b6] [box-shadow:0_0_0_3px_#e2e8e9]"
-        ></span>
-        {{
-          current.status === 'setup'
-            ? 'À préparer'
-            : current.status === 'running'
-              ? 'En cours'
-              : 'Terminé'
-        }}
-      </span>
-      <p class="m-[7px_0] text-[#6e828a] text-[12px] leading-[1.5]">
-        {{ current.entries.length }} participant{{ current.entries.length > 1 ? 's' : '' }} ·
-        {{ current.format === 'swiss' ? 'Ronde suisse' : current.poolCount + ' poule(s)' }} ·
-        {{ current.courts }} terrain{{ current.courts > 1 ? 's' : '' }}
-      </p>
-      <p class="m-[7px_0] text-[#6e828a] text-[12px] leading-[1.5]">
-        {{ vm.stats.done }} / {{ vm.stats.total }} matchs joués
-      </p>
-      <button
-        class="button button-primary create-button inline-flex items-center justify-center gap-[10px] min-h-[45px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-white bg-brand [box-shadow:0_3px_9px_#1689a224] w-full mt-[17px] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-[#11788e] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
-        type="button"
-        (click)="vm.resumeTournament()"
-      >
-        {{ current.status === 'finished' ? 'Consulter le tournoi' : 'Reprendre le tournoi' }}
-        <span aria-hidden="true">→</span>
-      </button>
-      <button
-        class="button button-outline delete-tournament-button inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-white [border-color:#efcfca] text-[#a64336] w-full mt-[10px] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:#dba49b] [&:hover:not(:disabled)]:bg-[#fff7f6] [&:hover:not(:disabled)]:text-[#8d3429] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
-        type="button"
-        (click)="creation.beginNewTournament()"
-      >
-        Supprimer le tournoi
-      </button>
+      @for (tournament of vm.tournaments(); track tournament.id) {
+        <article
+          class="p-[20px] bg-white [border:1px_solid_#e6edef] rounded-[14px] [box-shadow:0_12px_35px_#26434d0a]"
+        >
+          <h2 class="m-[0_0_10px] text-[#1e3741] text-[19px] [overflow-wrap:anywhere]">
+            {{ tournament.name }}
+          </h2>
+          <span
+            class="inline-flex p-[7px_10px] rounded-[20px] bg-[#eef2f3] text-[#697d85] text-[11px] font-bold [&.status-live]:text-[#188768] [&.status-live]:bg-[#e8f7f1]"
+            [class.status-live]="tournament.status === 'running'"
+          >
+            {{
+              tournament.status === 'setup'
+                ? 'À préparer'
+                : tournament.status === 'running'
+                  ? 'En cours'
+                  : 'Terminé'
+            }}
+          </span>
+          <p class="m-[12px_0] text-[#6e828a] text-[12px] leading-[1.5]">
+            {{ tournament.entries.length }} participant{{
+              tournament.entries.length > 1 ? 's' : ''
+            }}
+            ·
+            {{
+              tournament.format === 'swiss' ? 'Ronde suisse' : tournament.poolCount + ' poule(s)'
+            }}
+            · {{ tournament.courts }} terrain{{ tournament.courts > 1 ? 's' : '' }}
+          </p>
+          <p class="m-[7px_0] text-[#6e828a] text-[12px]">
+            {{ vm.completedMatchCount(tournament) }} / {{ tournament.matches.length }} matchs joués
+          </p>
+          <button
+            class="inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer text-white bg-brand w-full mt-[12px] [&:hover]:bg-[#11788e]"
+            type="button"
+            (click)="vm.resumeTournament(tournament.id)"
+          >
+            {{ tournament.status === 'finished' ? 'Consulter le tournoi' : 'Reprendre le tournoi' }}
+            <span aria-hidden="true">→</span>
+          </button>
+          <button
+            class="inline-flex items-center justify-center min-h-[40px] p-[0_16px] [border:1px_solid_#efcfca] rounded-[10px] text-[12px] font-[750] cursor-pointer bg-white text-[#a64336] w-full mt-[8px] [&:hover]:bg-[#fff7f6]"
+            type="button"
+            (click)="vm.deleteTournament(tournament.id)"
+            [attr.aria-label]="'Supprimer le tournoi ' + tournament.name"
+          >
+            Supprimer le tournoi
+          </button>
+        </article>
+      }
     </div>
   </section>
-} @else {
-  <app-creation-form />
 }
+<app-creation-form [hasTournaments]="vm.tournaments().length > 0" />

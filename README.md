@@ -1,6 +1,6 @@
 # Tournoi interne — Bad’ A Chaz’
 
-Application Angular mobile-first pour organiser les tournois du club. Elle fonctionne sans compte ni serveur de données : le tournoi est sauvegardé dans le `localStorage` du navigateur.
+Application Angular mobile-first pour organiser les tournois du club. Elle fonctionne sans compte ni serveur de données : les tournois sont sauvegardés dans le `localStorage` du navigateur.
 
 ## Démarrer en local
 
@@ -20,8 +20,10 @@ Le résultat est généré dans `dist/tournoi-badminton/browser`. La PWA et le m
 ## Fonctionnalités
 
 - Création en deux étapes : inscription des joueurs un par un ou par liste, puis configuration de la formule, des terrains et du format des matchs. La liste en cours est sauvegardée localement dès sa modification.
+- Niveaux facultatifs de 1 (débutant) à 5 (expérimenté) : sélectionnez plusieurs joueurs pour leur attribuer ou retirer un niveau en une fois, avant le lancement. Le tirage des doubles et équipes cherche à équilibrer le total des niveaux ; un joueur sans niveau compte provisoirement comme niveau 3 pour le calcul, sans recevoir de niveau enregistré.
 - Tournois en simple, double ou par équipes, en ronde suisse ou en poules.
 - Paires tirées au sort ou créées manuellement à partir des joueurs disponibles ; équipes automatiques ou manuelles avec noms modifiables jusqu’à la fin du tournoi et types de rencontres configurables.
+- Les joueurs en surnombre restent tirés au sort comme réservistes ; relancer le tirage des doubles conserve les réservistes et utilise les niveaux actualisés.
 - Avant le lancement, ajout et suppression de joueurs, retrait d’un joueur d’une paire ou équipe et affectation aux groupes existants ou nouveaux. Les groupes devenus vides restent visibles et peuvent être supprimés. Une paire doit compter exactement deux joueurs et une équipe au moins un joueur pour démarrer.
 - Les joueurs sans paire ou équipe restent disponibles, y compris si un tirage laisse des joueurs de côté. Le tournoi peut démarrer sans eux : ils restent visibles comme réservistes, sans participer aux rencontres.
 - Nombre de poules calculé automatiquement ; avant le lancement, la liste des participants et la répartition des poules sont accessibles dans deux onglets. La répartition initiale équilibrée est ajustable par glisser-déposer ou avec les boutons de déplacement. Chaque poule doit compter de 4 à 6 participants.
@@ -29,12 +31,14 @@ Le résultat est généré dans `dist/tournoi-badminton/browser`. La PWA et le m
 - Scores en un set, en deux sets gagnants, ou au temps avec point décisif en cas d’égalité.
 - Estimation de la durée totale selon le nombre de rencontres, les terrains et le format : 8 min par match en un set, 20 min en deux sets gagnants, ou une durée personnalisée au temps. En ronde suisse, l’organisateur indique le nombre de rondes prévu pour l’estimation ; cela ne limite pas le tournoi.
 - Classement recalculé immédiatement : victoires, puis différence de sets et de points. En ronde suisse, un exempt compte comme une victoire.
-- Sauvegarde locale automatique et import/export d’une sauvegarde JSON.
-- Retour à l’accueil par le logo sans perte de données ; le tournoi sauvegardé y reste accessible pour reprendre ou consulter son organisation.
+- Plusieurs tournois conservés sur le même appareil, accessibles individuellement depuis l’accueil avec leur état et une suppression après confirmation.
+- Sauvegarde locale automatique et import/export d’un tournoi au format JSON. L’import ajoute le tournoi ou propose de remplacer sa version existante.
+- Retour à l’accueil par le logo sans perte de données ; les tournois sauvegardés y restent accessibles et un nouveau tournoi peut y être créé.
 - Cache de l’application via le service worker Angular pour une utilisation hors ligne après le premier chargement.
 
 Les données ne sont pas synchronisées entre appareils et peuvent être effacées par le navigateur. Exportez régulièrement une sauvegarde JSON.
-L’application conserve un seul tournoi à la fois : depuis l’accueil, supprimez le tournoi existant après confirmation pour en créer un nouveau. Exportez-le d’abord si vous souhaitez le conserver.
+Les anciennes sauvegardes locales à tournoi unique sont automatiquement migrées vers la liste des tournois. Une sauvegarde JSON contient un seul tournoi ; exportez chaque tournoi que vous souhaitez conserver.
+Pour éviter les conflits de sauvegarde, utilisez un seul onglet à la fois. Si un autre onglet modifie les données, l’application avertit avant de les écraser : exportez les modifications non sauvegardées, puis rechargez la page.
 Quand l’ajout ou la suppression de participants change le nombre de poules, la répartition des poules est recalculée automatiquement.
 L’estimation suppose que les terrains peuvent être utilisés en parallèle et reste indicative, notamment lorsque les rencontres d’une même équipe ne peuvent pas se jouer simultanément.
 

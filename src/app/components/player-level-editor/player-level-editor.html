@@ -1,0 +1,72 @@
+<section
+  class="m-[14px_0] p-[14px] [border:1px_solid_#dfe8ea] rounded-[12px] bg-[#f8fbfb]"
+  aria-label="Niveaux des joueurs"
+>
+  <h3 class="m-[0_0_6px] text-[#273f48] text-[13px]">Niveaux des joueurs</h3>
+  <p class="m-[0_0_8px] text-[#647b82] text-[11px] leading-[1.5]">
+    Sélectionnez des joueurs puis choisissez leur niveau : 1 pour débutant, 5 pour expérimenté. Sans
+    niveau, un joueur compte provisoirement comme niveau 3 pour le tirage.
+  </p>
+  <div class="flex flex-wrap gap-[5px] mb-[10px]" aria-label="Répartition par niveau">
+    @for (level of levels; track level) {
+      <span class="p-[5px_7px] rounded-[7px] bg-[#edf6f7] text-[#53747d] text-[10px] font-bold">
+        Niveau {{ level }} : {{ countLevel(level) }}
+      </span>
+    }
+  </div>
+  <div class="flex items-center justify-between gap-[8px] mb-[6px] text-[11px] text-[#526b74]">
+    <button
+      class="[border:0] bg-transparent p-[4px] text-[#14849c] font-bold cursor-pointer [&:hover]:underline"
+      type="button"
+      (click)="toggleAll()"
+    >
+      {{ selectedCount() === players().length ? 'Tout désélectionner' : 'Tout sélectionner' }}
+    </button>
+    <span aria-live="polite"
+      >{{ selectedCount() }} sélectionné{{ selectedCount() > 1 ? 's' : '' }}</span
+    >
+  </div>
+  <div class="max-h-[240px] overflow-y-auto rounded-[8px] [border:1px_solid_#e5ecee] bg-white">
+    @for (player of players(); track player.name) {
+      <label
+        class="flex items-center gap-[10px] p-[9px_10px] [border-bottom:1px_solid_#edf1f2] [&:last-child]:[border-bottom:0] cursor-pointer text-[#526b74] text-[11px]"
+      >
+        <input
+          #checkbox
+          type="checkbox"
+          class="w-[16px] h-[16px] shrink-0"
+          [attr.aria-label]="'Sélectionner ' + player.name"
+          [checked]="selected().has(player.name)"
+          (change)="togglePlayer(player.name, checkbox.checked)"
+        />
+        <span class="flex-1 min-w-0 [overflow-wrap:anywhere]">{{ player.name }}</span>
+        <span class="text-[#71858d] whitespace-nowrap">{{
+          player.level === null ? 'Sans niveau' : 'Niveau ' + player.level
+        }}</span>
+      </label>
+    }
+  </div>
+  <div class="mt-[10px]">
+    <span class="block mb-[6px] text-[#536c75] text-[10px] font-bold">Affecter la sélection :</span>
+    <div class="flex flex-wrap gap-[6px]">
+      @for (level of levels; track level) {
+        <button
+          class="min-h-[36px] p-[0_10px] [border:1px_solid_#dbe5e8] rounded-[8px] bg-white text-[#35515c] text-[11px] font-bold cursor-pointer [&:hover:not(:disabled)]:bg-[#eaf5f7] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+          type="button"
+          [disabled]="!selectedCount()"
+          (click)="assign(level)"
+        >
+          Niveau {{ level }}
+        </button>
+      }
+      <button
+        class="min-h-[36px] p-[0_10px] [border:1px_solid_#dbe5e8] rounded-[8px] bg-white text-[#35515c] text-[11px] font-bold cursor-pointer [&:hover:not(:disabled)]:bg-[#eaf5f7] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+        type="button"
+        [disabled]="!selectedCount()"
+        (click)="assign(null)"
+      >
+        Sans niveau
+      </button>
+    </div>
+  </div>
+</section>
