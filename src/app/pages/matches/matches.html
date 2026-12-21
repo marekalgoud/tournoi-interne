@@ -5,12 +5,12 @@
     >
       <div>
         <div
-          class="eyebrow flex items-center gap-[8px] text-[10px] tracking-[1.5px] font-extrabold text-[#71858d]"
+          class="eyebrow flex items-center gap-[8px] text-[10px] tracking-[1.5px] font-extrabold text-ink-400"
         >
           LE TOURNOI
         </div>
         <h2
-          class="flex items-center gap-[9px] m-[5px_0_0] text-[22px] tracking-[-0.4px] text-[#19323c] max-[640px]:text-[19px]"
+          class="flex items-center gap-[9px] m-[5px_0_0] text-[22px] tracking-[-0.4px] text-ink-900 max-[640px]:text-[19px]"
         >
           {{
             current.format === 'swiss' && current.status === 'running'
@@ -21,7 +21,7 @@
       </div>
       @if (current.status === 'running') {
         <button
-          class="button button-primary inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-white bg-brand [box-shadow:0_3px_9px_#1689a224] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-[#11788e] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:min-h-[37px] max-[640px]:p-[0_10px] max-[640px]:text-[10px]"
+          class="button button-primary inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-surface bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:min-h-[37px] max-[640px]:p-[0_10px] max-[640px]:text-[10px]"
           type="button"
           [disabled]="!vm.availableMatch"
           (click)="vm.startNextMatch()"
@@ -33,21 +33,21 @@
 
     @if (current.status === 'setup') {
       <div
-        class="setup-callout flex items-center gap-[15px] p-[18px_20px] bg-white [border:1px_solid_#e4ecee] rounded-[13px] max-[640px]:items-start max-[640px]:flex-wrap max-[640px]:p-[14px]"
+        class="setup-callout flex items-center gap-[15px] p-[18px_20px] bg-surface [border:1px_solid_var(--color-line)] rounded-[13px] max-[640px]:items-start max-[640px]:flex-wrap max-[640px]:p-[14px]"
       >
         <div
-          class="setup-icon w-[37px] h-[37px] grid place-items-center flex-none rounded-[50%] bg-[#e8f7f1] text-[#169775] text-[18px] font-extrabold"
+          class="setup-icon w-[37px] h-[37px] grid place-items-center flex-none rounded-[50%] bg-success-soft text-success-bright text-[18px] font-extrabold"
         >
           ✓
         </div>
         <div class="setup-copy flex-1 max-[640px]:min-w-[calc(100%_-_58px)]">
-          <h3 class="m-[0_0_4px] text-[14px] text-[#203841]">Les participants sont prêts ?</h3>
-          <p class="m-0 text-[12px] text-[#73858b]">
+          <h3 class="m-[0_0_4px] text-[14px] text-ink-900">Les participants sont prêts ?</h3>
+          <p class="m-0 text-[12px] text-ink-400">
             Vérifiez les affectations (4 à 6 par poule), puis lancez le tournoi.
           </p>
         </div>
         <button
-          class="button button-primary inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-white bg-brand [box-shadow:0_3px_9px_#1689a224] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-[#11788e] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
+          class="button button-primary inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-surface bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
           type="button"
           (click)="vm.startTournament()"
         >
@@ -55,13 +55,13 @@
         </button>
       </div>
       <div
-        class="empty-state compact min-h-[142px] flex flex-col items-center justify-center text-center [border:1px_dashed_#d9e3e6] rounded-[14px] bg-[#fbfcfc] text-[#7a8b91] mt-[15px]"
+        class="empty-state compact min-h-[142px] flex flex-col items-center justify-center text-center [border:1px_dashed_var(--color-line-strong)] rounded-[14px] bg-surface-soft text-ink-400 mt-[15px]"
       >
         <span class="empty-icon text-[26px] [opacity:0.5] mb-[8px] [filter:grayscale(1)]">🏸</span>
         <p class="m-[0_0_8px] text-[13px]">Les rencontres apparaîtront ici au lancement.</p>
         <button
           type="button"
-          class="text-button p-[4px] [border:0] bg-transparent text-[#14849c] text-[12px] font-[750] cursor-pointer [&:hover]:underline"
+          class="text-button p-[4px] [border:0] bg-transparent text-brand text-[12px] font-[750] cursor-pointer [&:hover]:underline"
           routerLink="/tournoi/participants"
         >
           Vérifier les participants
@@ -69,21 +69,21 @@
       </div>
     } @else if (current.status === 'finished') {
       <div
-        class="setup-callout finished-callout flex items-center gap-[15px] p-[18px_20px] bg-[#f0f7f8] [border:1px_solid_#e4ecee] rounded-[13px] max-[640px]:items-start max-[640px]:flex-wrap max-[640px]:p-[14px]"
+        class="setup-callout finished-callout flex items-center gap-[15px] p-[18px_20px] bg-accent-pale [border:1px_solid_var(--color-line)] rounded-[13px] max-[640px]:items-start max-[640px]:flex-wrap max-[640px]:p-[14px]"
       >
         <div
-          class="setup-icon w-[37px] h-[37px] grid place-items-center flex-none rounded-[50%] bg-[#e8f7f1] text-[#169775] text-[18px] font-extrabold"
+          class="setup-icon w-[37px] h-[37px] grid place-items-center flex-none rounded-[50%] bg-success-soft text-success-bright text-[18px] font-extrabold"
         >
           ✓
         </div>
         <div class="setup-copy flex-1 max-[640px]:min-w-[calc(100%_-_58px)]">
-          <h3 class="m-[0_0_4px] text-[14px] text-[#203841]">Tournoi terminé</h3>
-          <p class="m-0 text-[12px] text-[#73858b]">
+          <h3 class="m-[0_0_4px] text-[14px] text-ink-900">Tournoi terminé</h3>
+          <p class="m-0 text-[12px] text-ink-400">
             Le classement final est disponible dans l’onglet Classement.
           </p>
         </div>
         <button
-          class="button button-outline inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-white [border-color:#dbe5e8] text-[#35515c] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:#9fc7d0] [&:hover:not(:disabled)]:bg-[#f8fbfc] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
+          class="button button-outline inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
           type="button"
           routerLink="/tournoi/classement"
         >
@@ -93,15 +93,15 @@
     } @else {
       @if (current.format === 'swiss' && vm.canGenerateNextRound) {
         <div
-          class="round-callout flex items-center gap-[15px] p-[18px_20px] bg-[#f0f9fa] [border:1px_solid_#e4ecee] rounded-[13px] justify-between [border-color:#cfe8ed] mb-[16px] max-[640px]:items-start max-[640px]:flex-wrap max-[640px]:p-[14px]"
+          class="round-callout flex items-center gap-[15px] p-[18px_20px] bg-accent-pale [border:1px_solid_var(--color-line)] rounded-[13px] justify-between [border-color:var(--color-ocean-100)] mb-[16px] max-[640px]:items-start max-[640px]:flex-wrap max-[640px]:p-[14px]"
         >
-          <div class="flex flex-col gap-[4px] text-[12px] text-[#61777f] max-[640px]:w-full">
-            <strong class="text-[13px] text-[#1d4653]"
+          <div class="flex flex-col gap-[4px] text-[12px] text-ink-500 max-[640px]:w-full">
+            <strong class="text-[13px] text-ink-800"
               >La ronde {{ current.round }} est terminée.</strong
             ><span> Tous les résultats sont saisis, la suite est prête.</span>
           </div>
           <button
-            class="button button-primary inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-white bg-brand [box-shadow:0_3px_9px_#1689a224] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-[#11788e] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
+            class="button button-primary inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-surface bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
             type="button"
             (click)="vm.generateNextRound()"
           >
@@ -112,17 +112,17 @@
 
       @if (current.format === 'pools') {
         <div
-          class="pool-filter-note flex items-center gap-[9px] mb-[16px] p-[11px_13px] rounded-[9px] bg-[#edf5f7] text-[#66808a] text-[11px]"
+          class="pool-filter-note flex items-center gap-[9px] mb-[16px] p-[11px_13px] rounded-[9px] bg-accent-pale text-ink-500 text-[11px]"
         >
           <span
-            class="note-icon w-[18px] h-[18px] grid place-items-center flex-none [border:1px_solid_#a9c7ce] rounded-[50%] text-[11px] font-bold text-[#50818e]"
+            class="note-icon w-[18px] h-[18px] grid place-items-center flex-none [border:1px_solid_var(--color-ocean-200)] rounded-[50%] text-[11px] font-bold text-ocean-500"
             >i</span
           >
           L’ordre prévisionnel tient compte des terrains et des joueurs occupés. Il s’actualise
           selon la fin des matchs.
         </div>
       } @else {
-        <p class="mb-[16px] text-[#66808a] text-[11px]">
+        <p class="mb-[16px] text-ink-500 text-[11px]">
           L’ordre prévisionnel tient compte des terrains et des participants occupés. Il s’actualise
           selon la fin des matchs.
         </p>
@@ -138,7 +138,7 @@
         </div>
       } @else if (current.format === 'swiss' && !vm.canGenerateNextRound) {
         <div
-          class="empty-state compact min-h-[142px] flex flex-col items-center justify-center text-center [border:1px_dashed_#d9e3e6] rounded-[14px] bg-[#fbfcfc] text-[#7a8b91] mt-[15px]"
+          class="empty-state compact min-h-[142px] flex flex-col items-center justify-center text-center [border:1px_dashed_var(--color-line-strong)] rounded-[14px] bg-surface-soft text-ink-400 mt-[15px]"
         >
           <span class="empty-icon text-[26px] [opacity:0.5] mb-[8px] [filter:grayscale(1)]"
             >🏸</span
@@ -147,7 +147,7 @@
         </div>
       } @else if (current.format === 'pools') {
         <div
-          class="empty-state compact min-h-[142px] flex flex-col items-center justify-center text-center [border:1px_dashed_#d9e3e6] rounded-[14px] bg-[#fbfcfc] text-[#7a8b91] mt-[15px]"
+          class="empty-state compact min-h-[142px] flex flex-col items-center justify-center text-center [border:1px_dashed_var(--color-line-strong)] rounded-[14px] bg-surface-soft text-ink-400 mt-[15px]"
         >
           <span class="empty-icon text-[26px] [opacity:0.5] mb-[8px] [filter:grayscale(1)]"
             >🏸</span
@@ -158,11 +158,11 @@
 
       @if (current.format === 'pools' && vm.stats.done === vm.stats.total && vm.stats.total > 0) {
         <div
-          class="finish-tournament-row flex items-center justify-between gap-[12px] mt-[20px] p-[15px_17px] rounded-[11px] bg-[#edf5f6] max-[640px]:items-start max-[640px]:flex-col"
+          class="finish-tournament-row flex items-center justify-between gap-[12px] mt-[20px] p-[15px_17px] rounded-[11px] bg-accent-pale max-[640px]:items-start max-[640px]:flex-col"
         >
-          <p class="m-0 text-[#647b82] text-[12px]">Toutes les rencontres sont terminées.</p>
+          <p class="m-0 text-ink-500 text-[12px]">Toutes les rencontres sont terminées.</p>
           <button
-            class="button button-primary inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-white bg-brand [box-shadow:0_3px_9px_#1689a224] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-[#11788e] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
+            class="button button-primary inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-surface bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
             type="button"
             (click)="vm.finishTournament()"
           >

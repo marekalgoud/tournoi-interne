@@ -19,10 +19,18 @@
           "options": {
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
+            "index": {
+              "input": ".angular/theme/index.html",
+              "output": "index.html"
+            },
             "assets": [
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "manifest.webmanifest",
+                "input": ".angular/theme"
               }
             ],
             "styles": ["src/styles.css"],

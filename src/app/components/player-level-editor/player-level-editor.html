@@ -1,22 +1,22 @@
 <section
-  class="m-[14px_0] p-[14px] [border:1px_solid_#dfe8ea] rounded-[12px] bg-[#f8fbfb]"
+  class="m-[14px_0] p-[14px] [border:1px_solid_var(--color-line-strong)] rounded-[12px] bg-surface-soft"
   aria-label="Joueurs inscrits"
 >
-  <h3 class="m-[0_0_6px] text-[#273f48] text-[13px]">Joueurs inscrits</h3>
-  <p class="m-[0_0_8px] text-[#647b82] text-[11px] leading-[1.5]">
+  <h3 class="m-[0_0_6px] text-ink-800 text-[13px]">Joueurs inscrits</h3>
+  <p class="m-[0_0_8px] text-ink-500 text-[11px] leading-[1.5]">
     Sélectionnez des joueurs puis choisissez leur niveau : 1 pour débutant, 5 pour expérimenté. Sans
     niveau, un joueur compte provisoirement comme niveau 3 pour le tirage.
   </p>
   <div class="flex flex-wrap gap-[5px] mb-[10px]" aria-label="Répartition par niveau">
     @for (level of levels; track level) {
-      <span class="p-[5px_7px] rounded-[7px] bg-[#edf6f7] text-[#53747d] text-[10px] font-bold">
+      <span class="p-[5px_7px] rounded-[7px] bg-accent-pale text-ink-600 text-[10px] font-bold">
         Niveau {{ level }} : {{ countLevel(level) }}
       </span>
     }
   </div>
-  <div class="flex items-center justify-between gap-[8px] mb-[6px] text-[11px] text-[#526b74]">
+  <div class="flex items-center justify-between gap-[8px] mb-[6px] text-[11px] text-ink-600">
     <button
-      class="[border:0] bg-transparent p-[4px] text-[#14849c] font-bold cursor-pointer [&:hover]:underline"
+      class="[border:0] bg-transparent p-[4px] text-brand font-bold cursor-pointer [&:hover]:underline"
       type="button"
       (click)="toggleAll()"
     >
@@ -26,10 +26,10 @@
       >{{ selectedCount() }} sélectionné{{ selectedCount() > 1 ? 's' : '' }}</span
     >
   </div>
-  <div class="max-h-[240px] overflow-y-auto rounded-[8px] [border:1px_solid_#e5ecee] bg-white">
+  <div class="max-h-[240px] overflow-y-auto rounded-[8px] [border:1px_solid_var(--color-line)] bg-surface">
     @for (player of players(); track player.name) {
       <div
-        class="flex items-center gap-[10px] p-[9px_10px] [border-bottom:1px_solid_#edf1f2] [&:last-child]:[border-bottom:0] text-[#526b74] text-[11px]"
+        class="flex items-center gap-[10px] p-[9px_10px] [border-bottom:1px_solid_var(--color-line-subtle)] [&:last-child]:[border-bottom:0] text-ink-600 text-[11px]"
       >
         <label class="flex flex-1 min-w-0 items-center gap-[10px] cursor-pointer">
           <input
@@ -42,12 +42,12 @@
           />
           <span class="min-w-0 [overflow-wrap:anywhere]">{{ player.name }}</span>
         </label>
-        <span class="text-[#71858d] whitespace-nowrap">{{
+        <span class="text-ink-400 whitespace-nowrap">{{
           player.level === null ? 'Sans niveau' : 'Niveau ' + player.level
         }}</span>
         @if (allowRemoval()) {
           <button
-            class="[border:0] bg-transparent p-[4px] text-[#b34e4e] font-bold cursor-pointer [&:hover]:underline"
+            class="[border:0] bg-transparent p-[4px] text-danger-light font-bold cursor-pointer [&:hover]:underline"
             type="button"
             [attr.aria-label]="'Supprimer ' + player.name"
             (click)="removePlayer.emit(player.name)"
@@ -59,13 +59,13 @@
     }
   </div>
   <div class="mt-[10px]">
-    <span class="block mb-[6px] text-[#536c75] text-[10px] font-bold"
+    <span class="block mb-[6px] text-ink-600 text-[10px] font-bold"
       >Actions pour la sélection :</span
     >
     <div class="flex flex-wrap gap-[6px]">
       @for (level of levels; track level) {
         <button
-          class="min-h-[36px] p-[0_10px] [border:1px_solid_#dbe5e8] rounded-[8px] bg-white text-[#35515c] text-[11px] font-bold cursor-pointer [&:hover:not(:disabled)]:bg-[#eaf5f7] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+          class="min-h-[36px] p-[0_10px] [border:1px_solid_var(--color-line-strong)] rounded-[8px] bg-surface text-ink-700 text-[11px] font-bold cursor-pointer [&:hover:not(:disabled)]:bg-accent-pale [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
           type="button"
           [disabled]="!selectedCount()"
           (click)="assign(level)"
@@ -74,7 +74,7 @@
         </button>
       }
       <button
-        class="min-h-[36px] p-[0_10px] [border:1px_solid_#dbe5e8] rounded-[8px] bg-white text-[#35515c] text-[11px] font-bold cursor-pointer [&:hover:not(:disabled)]:bg-[#eaf5f7] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+        class="min-h-[36px] p-[0_10px] [border:1px_solid_var(--color-line-strong)] rounded-[8px] bg-surface text-ink-700 text-[11px] font-bold cursor-pointer [&:hover:not(:disabled)]:bg-accent-pale [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
         type="button"
         [disabled]="!selectedCount()"
         (click)="assign(null)"
@@ -83,7 +83,7 @@
       </button>
       @if (allowRemoval()) {
         <button
-          class="min-h-[36px] p-[0_10px] [border:1px_solid_#e5c4c4] rounded-[8px] bg-white text-[#a64336] text-[11px] font-bold cursor-pointer [&:hover:not(:disabled)]:bg-[#fff4f3] [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+          class="min-h-[36px] p-[0_10px] [border:1px_solid_var(--color-danger-line)] rounded-[8px] bg-surface text-danger text-[11px] font-bold cursor-pointer [&:hover:not(:disabled)]:bg-danger-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
           type="button"
           [disabled]="!selectedCount()"
           (click)="removeSelected()"

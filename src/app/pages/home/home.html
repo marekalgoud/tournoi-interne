@@ -1,10 +1,10 @@
 @if (vm.tournaments().length) {
   <section class="max-w-[1070px] mx-auto mt-[16px]" aria-labelledby="tournaments-heading">
-    <div class="eyebrow text-[10px] tracking-[1.5px] font-extrabold text-[#71858d]">
+    <div class="eyebrow text-[10px] tracking-[1.5px] font-extrabold text-ink-400">
       BAD’ A CHAZ’ · TOURNOI CLUB
     </div>
-    <h1 id="tournaments-heading" class="m-[12px_0_6px] text-[#18353f] text-[30px]">Vos tournois</h1>
-    <p class="m-[0_0_18px] text-[#6e828a] text-[13px]">
+    <h1 id="tournaments-heading" class="m-[12px_0_6px] text-ink-900 text-[30px]">Vos tournois</h1>
+    <p class="m-[0_0_18px] text-ink-400 text-[13px]">
       Retrouvez vos tournois sur cet appareil ou créez-en un nouveau ci-dessous.
     </p>
     <div
@@ -12,13 +12,13 @@
     >
       @for (tournament of vm.tournaments(); track tournament.id) {
         <article
-          class="p-[20px] bg-white [border:1px_solid_#e6edef] rounded-[14px] [box-shadow:0_12px_35px_#26434d0a]"
+          class="p-[20px] bg-surface [border:1px_solid_var(--color-line)] rounded-[14px] [box-shadow:0_12px_35px_var(--color-shadow-card)]"
         >
-          <h2 class="m-[0_0_10px] text-[#1e3741] text-[19px] [overflow-wrap:anywhere]">
+          <h2 class="m-[0_0_10px] text-ink-900 text-[19px] [overflow-wrap:anywhere]">
             {{ tournament.name }}
           </h2>
           <span
-            class="inline-flex p-[7px_10px] rounded-[20px] bg-[#eef2f3] text-[#697d85] text-[11px] font-bold [&.status-live]:text-[#188768] [&.status-live]:bg-[#e8f7f1]"
+            class="inline-flex p-[7px_10px] rounded-[20px] bg-line-subtle text-ink-500 text-[11px] font-bold [&.status-live]:text-success [&.status-live]:bg-success-soft"
             [class.status-live]="tournament.status === 'running'"
           >
             {{
@@ -29,7 +29,7 @@
                   : 'Terminé'
             }}
           </span>
-          <p class="m-[12px_0] text-[#6e828a] text-[12px] leading-[1.5]">
+          <p class="m-[12px_0] text-ink-400 text-[12px] leading-[1.5]">
             {{ tournament.entries.length }} participant{{
               tournament.entries.length > 1 ? 's' : ''
             }}
@@ -39,11 +39,11 @@
             }}
             · {{ tournament.courts }} terrain{{ tournament.courts > 1 ? 's' : '' }}
           </p>
-          <p class="m-[7px_0] text-[#6e828a] text-[12px]">
+          <p class="m-[7px_0] text-ink-400 text-[12px]">
             {{ vm.completedMatchCount(tournament) }} / {{ tournament.matches.length }} matchs joués
           </p>
           <button
-            class="inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer text-white bg-brand w-full mt-[12px] [&:hover]:bg-[#11788e]"
+            class="inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer text-surface bg-brand w-full mt-[12px] [&:hover]:bg-brand-hover"
             type="button"
             (click)="vm.resumeTournament(tournament.id)"
           >
@@ -51,7 +51,7 @@
             <span aria-hidden="true">→</span>
           </button>
           <button
-            class="inline-flex items-center justify-center min-h-[40px] p-[0_16px] [border:1px_solid_#efcfca] rounded-[10px] text-[12px] font-[750] cursor-pointer bg-white text-[#a64336] w-full mt-[8px] [&:hover]:bg-[#fff7f6]"
+            class="inline-flex items-center justify-center min-h-[40px] p-[0_16px] [border:1px_solid_var(--color-danger-line)] rounded-[10px] text-[12px] font-[750] cursor-pointer bg-surface text-danger w-full mt-[8px] [&:hover]:bg-warning-pale"
             type="button"
             (click)="vm.deleteTournament(tournament.id)"
             [attr.aria-label]="'Supprimer le tournoi ' + tournament.name"
