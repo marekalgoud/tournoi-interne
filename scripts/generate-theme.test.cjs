@@ -1,10 +1,16 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, execSync } = require('node:child_process');
 const test = require('node:test');
 
 const root = path.join(__dirname, '..');
+
+test('les commandes npm génèrent le thème sur le shell courant', () => {
+  for (const hook of ['preng', 'prestart', 'prebuild', 'prewatch', 'pretest']) {
+    execSync(`npm run ${hook}`, { cwd: root, stdio: 'pipe' });
+  }
+});
 
 test('génère les couleurs PWA à partir du thème UnoCSS', () => {
   execFileSync(process.execPath, [path.join(root, 'scripts', 'generate-theme.cjs')]);
