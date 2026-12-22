@@ -44,7 +44,7 @@ describe('App', () => {
     creation.updateDraftRoster('Alice\nCamille');
     creation.goToTournamentConfiguration();
     creation.goHome();
-    expect(creation.creationStep()).toBe('players');
+    expect(creation.creationStep()).toBe('details');
     expect(creation.newRoster).toBe('Alice\nCamille');
   });
 
@@ -155,6 +155,7 @@ describe('App', () => {
   it('requires the participant step before configuring a tournament', () => {
     const app = TestBed.inject(TournamentStore);
     const creation = TestBed.inject(TournamentCreationService);
+    creation.creationStep.set('players');
     creation.newRoster = 'Alice';
     creation.goToTournamentConfiguration();
     expect(creation.creationStep()).toBe('players');

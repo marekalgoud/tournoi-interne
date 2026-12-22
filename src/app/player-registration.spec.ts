@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { TournamentCreationService } from './tournament-creation.service';
+import { TournamentStore } from './tournament.store';
 
 describe('Draft player registration', () => {
   beforeEach(() => {
@@ -37,6 +38,7 @@ describe('Draft player registration', () => {
 
   it('imports atomically and merges with players added while reading', async () => {
     const creation = TestBed.inject(TournamentCreationService);
+    creation.creationStep.set('players');
     creation.newPlayerName = 'Alice';
     creation.newPlayerLevel = 4;
     creation.addDraftPlayer();
@@ -90,5 +92,92 @@ describe('Draft player registration', () => {
     expect(creation.importingPlayers()).toBe(false);
     expect(consoleError).toHaveBeenCalled();
     consoleError.mockRestore();
+  });
+
+  it('requires a name before participants and preserves the chosen format', () => {
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.goToPlayers();
+    expect(creation.creationStep()).toBe('details');
+    expect(creation.message()).toContain('nom');
+    creation.newName = 'Tournoi';
+    creation.newFormat = 'pools';
+    creation.goToPlayers();
+    expect(creation.creationStep()).toBe('players');
+    expect(creation.newFormat).toBe('pools');
+  });
+
+  it('creates existing pairs during the wizard and imports others with player levels', async () => {
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi';
+    creation.newMode = 'double';
+    creation.newDraw = 'manual';
+    creation.goToPlayers();
+    creation.newPlayerGroup = 'Alice\nBob\nRéserve';
+    creation.newGroupLevel = 3;
+    creation.addDraftGroup();
+    creation.groupPlayers = ['Alice', 'Bob'];
+    creation.addDraftTeam();
+    creation.removeDraftPlayer('Alice');
+    expect(creation.draftPlayers).toContain('Alice');
+    expect(creation.message()).toContain('Retirez');
+
+    await creation.importDraftPairs({
+      text: async () => 'équipe;joueur;niveau\nVolants;Camille;5\nVolants;Lou;',
+    } as File);
+    expect(creation.draftGroups.map((group) => group.name)).toEqual(['Alice / Bob', 'Volants']);
+    expect(creation.draftPlayerLevel('Camille')).toBe(5);
+    expect(creation.draftPlayerLevel('Lou')).toBeNull();
+    expect(creation.draftEntryCount).toBe(2);
+    creation.goToTournamentConfiguration();
+    expect(creation.creationStep()).toBe('configuration');
+    creation.createTournament();
+    const tournament = TestBed.inject(TournamentStore).tournament()!;
+    expect(tournament.entries.map((entry) => [entry.name, entry.members])).toEqual([
+      ['Alice / Bob', ['Alice', 'Bob']],
+      ['Volants', ['Camille', 'Lou']],
+    ]);
+    expect(tournament.unassignedPlayers).toEqual(['Réserve']);
+    expect(tournament.playerLevels).toContainEqual({ name: 'Camille', level: 5 });
+    expect(creation.creationStep()).toBe('details');
+  });
+
+  it('rejects conflicting pair imports without changing the roster or its levels', async () => {
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newMode = 'double';
+    creation.newDraw = 'manual';
+    creation.newPlayerGroup = 'Alice\nBob';
+    creation.addDraftGroup();
+    creation.groupPlayers = ['Alice', 'Bob'];
+    creation.addDraftTeam();
+    await creation.importDraftPairs({
+      text: async () => 'A;alice;5\nA;Lou;2',
+    } as File);
+    expect(creation.message()).toContain('Aucune paire ajoutée');
+    expect(creation.draftPlayers).toEqual(['Alice', 'Bob']);
+    expect(creation.draftPlayerLevel('Alice')).toBeNull();
+    expect(creation.draftGroups).toHaveLength(1);
+  });
+
+  it('builds teams with more than two players before preparing the tournament', () => {
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Interclubs';
+    creation.newMode = 'team';
+    creation.newDraw = 'manual';
+    creation.newPlayerGroup = 'Alice\nBob\nCamille\nLou';
+    creation.addDraftGroup();
+    creation.groupName = 'Les Volants';
+    creation.groupPlayers = ['Alice', 'Bob', 'Camille'];
+    creation.addDraftTeam();
+    creation.groupName = 'Les Plumes';
+    creation.groupPlayers = ['Lou'];
+    creation.addDraftTeam();
+    creation.goToTournamentConfiguration();
+    expect(creation.creationStep()).toBe('configuration');
+    creation.createTournament();
+    expect(TestBed.inject(TournamentStore).tournament()?.entries.map((entry) => entry.members)).toEqual([
+      ['Alice', 'Bob', 'Camille'], ['Lou'],
+    ]);
   });
 });

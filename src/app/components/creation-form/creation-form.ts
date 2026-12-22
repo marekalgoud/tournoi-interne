@@ -19,4 +19,10 @@ export class CreationFormComponent {
     input.value = '';
     if (file) void this.vm.importDraftPlayers(file);
   }
+
+  importPairs(input: HTMLInputElement): void {
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) void this.vm.importDraftPairs(file);
+  }
 }

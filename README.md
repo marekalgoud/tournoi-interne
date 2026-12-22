@@ -19,9 +19,10 @@ Le résultat est généré dans `dist/tournoi-badminton/browser`. La PWA et le m
 
 ## Fonctionnalités
 
-- Création en deux étapes : inscription individuelle, par groupe ou par import CSV, puis configuration de la formule, des terrains et du format des matchs. Un niveau facultatif peut être choisi lors de chaque ajout. Les joueurs inscrits peuvent être supprimés individuellement ou par sélection, et la liste est sauvegardée localement dès sa modification.
+- Création en trois étapes : nom, formule et discipline ; inscription des participants et constitution éventuelle des paires ou équipes ; puis configuration des terrains et des rencontres. Un niveau facultatif peut être choisi lors de chaque ajout. Les joueurs inscrits peuvent être supprimés individuellement ou par sélection, et la liste est sauvegardée localement dès sa modification. Les groupes constitués sont enregistrés à la préparation du tournoi.
 - Niveaux facultatifs de 1 (débutant) à 5 (expérimenté) : sélectionnez plusieurs joueurs pour leur attribuer ou retirer un niveau en une fois, avant le lancement. Le tirage des doubles et équipes cherche à équilibrer le total des niveaux ; un joueur sans niveau compte provisoirement comme niveau 3 pour le calcul, sans recevoir de niveau enregistré.
 - Tournois en simple, double ou par équipes, en ronde suisse ou en poules.
+- Les formats salade (doubles recomposés à chaque ronde), poules avec tableau final et élimination directe sont indiqués comme à venir et ne peuvent pas encore être créés.
 - Paires tirées au sort ou créées manuellement à partir des joueurs disponibles ; équipes automatiques ou manuelles avec noms modifiables jusqu’à la fin du tournoi et types de rencontres configurables.
 - Les joueurs en surnombre restent tirés au sort comme réservistes ; relancer le tirage des doubles conserve les réservistes et utilise les niveaux actualisés.
 - Avant le lancement, ajout et suppression de joueurs, retrait d’un joueur d’une paire ou équipe et affectation aux groupes existants ou nouveaux. Les groupes devenus vides restent visibles et peuvent être supprimés. Une paire doit compter exactement deux joueurs et une équipe au moins un joueur pour démarrer.
@@ -53,6 +54,20 @@ Alice;4
 ```
 
 Les noms déjà inscrits ou répétés sont ignorés sans modifier leur niveau existant. Si une ligne est invalide, aucun joueur du fichier n'est ajouté et les lignes concernées sont indiquées.
+
+### Importer des paires existantes
+
+Pour un tournoi en double avec paires existantes, un fichier CSV UTF-8 peut contenir les colonnes `équipe`, `joueur` et `niveau`, séparées par une virgule ou un point-virgule. L'en-tête est facultatif ; indiquez deux lignes par paire et un niveau vide ou compris entre 1 et 5 :
+
+```csv
+équipe;joueur;niveau
+Les Volants;Alice;4
+Les Volants;Camille;
+Les Plumes;Morgan;2
+Les Plumes;Sacha;3
+```
+
+Les joueurs déjà inscrits conservent leur niveau. Chaque joueur ne peut appartenir qu'à une paire et les noms de paires doivent être distincts. En cas d'erreur ou de conflit, aucune paire du fichier n'est ajoutée. Les équipes de plus de deux joueurs sont constituées manuellement.
 
 ## Vérification
 

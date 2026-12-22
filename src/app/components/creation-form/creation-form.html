@@ -52,33 +52,108 @@
       >
       <div>
         <h2 class="mt-0 mx-0 mb-1 text-ink-900 text-[17px]">
-          {{ vm.creationStep() === 'players' ? '1. Les participants' : '2. Configuration' }}
+          {{ vm.creationStep() === 'details' ? '1. Votre tournoi' : vm.creationStep() === 'players' ? '2. Les participants' : '3. Configuration' }}
         </h2>
         <p class="m-0 text-ink-300 text-[11px]">
           {{
-            vm.creationStep() === 'players'
-              ? 'Commencez par inscrire les joueurs présents.'
-              : 'Choisissez la formule adaptée à votre journée.'
+            vm.creationStep() === 'details'
+              ? 'Nommez votre tournoi et choisissez sa formule.'
+              : vm.creationStep() === 'players'
+                ? 'Inscrivez les joueurs et constituez les paires ou équipes si nécessaire.'
+                : 'Réglez les terrains et le format des rencontres.'
           }}
         </p>
       </div>
     </div>
     <div
-      class="creation-steps grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-1 -mt-1 mx-0 mb-4 p-1 rounded-[9px] bg-line-subtle"
+      class="creation-steps grid [grid-template-columns:repeat(3,_minmax(0,_1fr))] gap-1 -mt-1 mx-0 mb-4 p-1 rounded-[9px] bg-line-subtle"
       aria-label="Étapes de création"
     >
       <span
         class="py-2 px-1.5 rounded-[7px] text-ink-300 text-[10px] font-bold text-center [&.active]:bg-surface [&.active]:text-brand [&.active]:[box-shadow:0_1px_5px_var(--color-shadow-control)]"
+        [class.active]="vm.creationStep() === 'details'"
+        >1 · Tournoi</span
+      >
+      <span
+        class="py-2 px-1.5 rounded-[7px] text-ink-300 text-[10px] font-bold text-center [&.active]:bg-surface [&.active]:text-brand [&.active]:[box-shadow:0_1px_5px_var(--color-shadow-control)]"
         [class.active]="vm.creationStep() === 'players'"
-        >1 · Participants</span
+        >2 · Participants</span
       >
       <span
         class="py-2 px-1.5 rounded-[7px] text-ink-300 text-[10px] font-bold text-center [&.active]:bg-surface [&.active]:text-brand [&.active]:[box-shadow:0_1px_5px_var(--color-shadow-control)]"
         [class.active]="vm.creationStep() === 'configuration'"
-        >2 · Configuration</span
+        >3 · Configuration</span
       >
     </div>
-    @if (vm.creationStep() === 'players') {
+    @if (vm.creationStep() === 'details') {
+      <div class="grid gap-3.5">
+        <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
+          Nom du tournoi
+          <input
+            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+            type="text"
+            [(ngModel)]="vm.newName"
+            name="tournamentName"
+            placeholder="Ex. Tournoi de rentrée"
+          />
+        </label>
+        <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
+          Type de tournoi
+          <select
+            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium"
+            [(ngModel)]="vm.newFormat"
+            name="format"
+          >
+            <option value="pools">Poules</option>
+            <option value="swiss">Ronde suisse</option>
+            <option disabled>Tournoi salade · bientôt disponible</option>
+            <option disabled>Poules avec tableau final · bientôt disponible</option>
+            <option disabled>Élimination directe · bientôt disponible</option>
+          </select>
+        </label>
+        <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
+          Discipline
+          <select
+            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium"
+            [(ngModel)]="vm.newMode"
+            name="mode"
+          >
+            <option value="simple">Simple</option>
+            <option value="double">Double</option>
+            <option value="team">Par équipes</option>
+          </select>
+        </label>
+        @if (vm.newMode !== 'simple') {
+          <fieldset class="m-0 p-0 [border:0]">
+            <legend class="mb-2 text-ink-600 text-[10px] font-[750]">
+              Les {{ vm.newMode === 'double' ? 'paires' : 'équipes' }} existent-elles déjà ?
+            </legend>
+            <div class="flex flex-col gap-2 text-ink-700 text-[12px]">
+              <label class="flex items-center gap-2">
+                <input type="radio" name="draw" value="manual" [(ngModel)]="vm.newDraw" />
+                Oui, elles sont déjà constituées
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="radio" name="draw" value="random" [(ngModel)]="vm.newDraw" />
+                Non, les tirer au sort
+              </label>
+            </div>
+            @if (vm.newDraw === 'random') {
+              <p class="mt-2 mx-0 mb-0 text-ink-500 text-[10px] leading-[1.5]">
+                Le tirage cherche à équilibrer le niveau global des équipes. Sans niveau renseigné, un joueur compte provisoirement comme niveau 3.
+              </p>
+            }
+          </fieldset>
+        }
+      </div>
+      <button
+        class="button button-primary inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer text-on-brand bg-brand w-full mt-4.5 [&:hover]:bg-brand-hover"
+        type="button"
+        (click)="vm.goToPlayers()"
+      >
+        Continuer vers les participants <span aria-hidden="true">→</span>
+      </button>
+    } @else if (vm.creationStep() === 'players') {
       <label
         class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]"
         for="newPlayerName"
@@ -178,27 +253,109 @@
           (removePlayers)="vm.removeDraftPlayers($event)"
         />
       }
-      <button
-        class="button button-primary create-button inline-flex items-center justify-center gap-2.5 min-h-[45px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-on-brand bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] w-full mt-4.5 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
-        type="button"
-        [disabled]="vm.importingPlayers()"
-        (click)="vm.goToTournamentConfiguration()"
-      >
-        Configurer le tournoi <span aria-hidden="true">→</span>
-      </button>
+      @if (vm.newMode !== 'simple' && vm.newDraw === 'manual') {
+        <section class="my-3.5 mx-0 p-3.5 [border:1px_solid_var(--color-line-strong)] rounded-[12px] bg-surface-soft" aria-labelledby="draft-groups-heading">
+          <h3 id="draft-groups-heading" class="mt-0 mx-0 mb-1.5 text-ink-800 text-[13px]">
+            {{ vm.newMode === 'double' ? 'Paires existantes' : 'Équipes existantes' }}
+          </h3>
+          <p class="mt-0 mx-0 mb-2 text-ink-500 text-[11px]">
+            Choisissez les joueurs inscrits pour constituer au moins deux {{ vm.newMode === 'double' ? 'paires' : 'équipes' }}.
+            Les joueurs non affectés restent en réserve. Les groupes sont enregistrés lors de la préparation du tournoi.
+          </p>
+          @for (group of vm.draftGroups; track $index; let i = $index) {
+            <div class="flex items-center justify-between gap-2 py-2 px-0 text-ink-700 text-[11px]">
+              <span><strong>{{ group.name }}</strong> · {{ group.members.join(' / ') }}</span>
+              <button
+                class="p-1 [border:0] bg-transparent text-danger text-[11px] font-bold cursor-pointer"
+                type="button"
+                [attr.aria-label]="'Retirer ' + group.name"
+                (click)="vm.removeDraftTeam(i)"
+              >Retirer</button>
+            </div>
+          }
+          @if (vm.newMode === 'team') {
+            <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] mt-2">
+              Nom de l’équipe (facultatif)
+              <input
+                class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px]"
+                type="text"
+                [(ngModel)]="vm.groupName"
+                name="groupName"
+              />
+            </label>
+          }
+          <div class="flex flex-wrap gap-2 mt-2">
+            @for (selected of vm.groupPlayers; track $index; let i = $index) {
+              <div class="flex items-end gap-1.5">
+                <label class="flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
+                  Joueur {{ i + 1 }}
+                  <select
+                    class="max-w-[170px] min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px]"
+                    [(ngModel)]="vm.groupPlayers[i]"
+                    [name]="'draftGroupPlayer' + i"
+                  >
+                    <option value="">Choisir un joueur</option>
+                    @for (player of vm.availableGroupPlayers(i); track player) {
+                      <option [value]="player">{{ player }}</option>
+                    }
+                  </select>
+                </label>
+                @if (vm.groupPlayers.length > (vm.newMode === 'double' ? 2 : 1)) {
+                  <button
+                    class="p-1 [border:0] bg-transparent text-danger text-[11px] font-bold cursor-pointer"
+                    type="button"
+                    [attr.aria-label]="'Retirer le joueur ' + (i + 1)"
+                    (click)="vm.removeGroupPlayerSlot(i)"
+                  >Retirer</button>
+                }
+              </div>
+            }
+          </div>
+          @if (vm.newMode === 'team' || vm.groupPlayers.length < 2) {
+            <button
+              class="p-1 [border:0] bg-transparent text-brand text-[11px] font-bold cursor-pointer mt-2"
+              type="button"
+              (click)="vm.addGroupPlayerSlot()"
+            >＋ Autre joueur</button>
+          }
+          <button
+            class="inline-flex items-center justify-center min-h-[39px] py-0 px-3 [border:1px_solid_var(--color-line-strong)] rounded-[8px] bg-surface text-ink-700 text-[11px] font-bold cursor-pointer mt-2"
+            type="button"
+            (click)="vm.addDraftTeam()"
+          >＋ Ajouter {{ vm.newMode === 'double' ? 'la paire' : 'l’équipe' }}</button>
+          @if (vm.newMode === 'double') {
+            <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] mt-3.5">
+              Importer des paires (CSV)
+              <input
+                #pairCsvInput
+                class="w-full text-ink-800 text-[11px]"
+                type="file"
+                accept=".csv,text/csv"
+                [disabled]="vm.importingPlayers()"
+                (change)="importPairs(pairCsvInput)"
+              />
+              <small class="text-ink-300 text-[9px] font-medium leading-[1.45]">
+                Trois colonnes : équipe, joueur et niveau facultatif (1 à 5). Deux lignes par paire.
+              </small>
+            </label>
+          }
+        </section>
+      }
+      <div class="flex flex-wrap gap-2.5 mt-4.5">
+        <button
+          class="inline-flex items-center justify-center min-h-[42px] py-0 px-4 [border:1px_solid_var(--color-line-strong)] rounded-[10px] bg-surface text-ink-700 text-[12px] font-bold cursor-pointer"
+          type="button"
+          (click)="vm.creationStep.set('details'); vm.message.set('')"
+        >← Modifier le tournoi</button>
+        <button
+          class="button button-primary create-button inline-flex items-center justify-center gap-2.5 min-h-[45px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer text-on-brand bg-brand flex-1 [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+          type="button"
+          [disabled]="vm.importingPlayers()"
+          (click)="vm.goToTournamentConfiguration()"
+        >Configurer le tournoi <span aria-hidden="true">→</span></button>
+      </div>
     } @else {
       <div class="form-grid grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-3.5">
-        <label
-          class="field field-wide flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] [&.field-wide]:[grid-column:1/-1]"
-          >Nom du tournoi
-          <input
-            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
-            type="text"
-            [(ngModel)]="vm.newName"
-            name="tournamentName"
-            placeholder="Ex. Tournoi de rentrée"
-          />
-        </label>
         <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]"
           >Nombre de terrains
           <input
@@ -209,29 +366,6 @@
             [(ngModel)]="vm.newCourts"
             name="courtCount"
           />
-        </label>
-        <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]"
-          >Discipline
-          <select
-            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
-            [(ngModel)]="vm.newMode"
-            name="mode"
-          >
-            <option value="simple">Simple</option>
-            <option value="double">Double</option>
-            <option value="team">Par équipes</option>
-          </select>
-        </label>
-        <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]"
-          >Formule
-          <select
-            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
-            [(ngModel)]="vm.newFormat"
-            name="format"
-          >
-            <option value="swiss">Ronde suisse</option>
-            <option value="pools">Poules</option>
-          </select>
         </label>
         <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
           Format des matchs
@@ -285,37 +419,6 @@
           {{ vm.minPoolSize }} à {{ vm.maxPoolSize }} joueurs ou équipes par poule.
         </div>
       }
-      @if (vm.newMode !== 'simple') {
-        <div class="draw-choice mt-3.5">
-          <span class="field-label block mb-2 text-ink-600 text-[10px] font-[750]"
-            >Constitution</span
-          >
-          <div class="segmented-control flex p-1 rounded-[9px] bg-line-subtle">
-            <button
-              class="flex-1 min-h-[32px] [border:0] rounded-[7px] bg-transparent text-ink-300 text-[10px] font-bold cursor-pointer [&.selected]:bg-surface [&.selected]:text-brand [&.selected]:[box-shadow:0_1px_5px_var(--color-shadow-control)]"
-              type="button"
-              [class.selected]="vm.newDraw === 'random'"
-              (click)="vm.newDraw = 'random'"
-            >
-              Tirage aléatoire
-            </button>
-            <button
-              class="flex-1 min-h-[32px] [border:0] rounded-[7px] bg-transparent text-ink-300 text-[10px] font-bold cursor-pointer [&.selected]:bg-surface [&.selected]:text-brand [&.selected]:[box-shadow:0_1px_5px_var(--color-shadow-control)]"
-              type="button"
-              [class.selected]="vm.newDraw === 'manual'"
-              (click)="vm.newDraw = 'manual'"
-            >
-              Manuelle
-            </button>
-          </div>
-          @if (vm.newDraw === 'random') {
-            <p class="mt-2 mx-0 mb-0 text-ink-500 text-[10px] leading-[1.5]">
-              Le tirage cherche à équilibrer le niveau global des équipes. Sans niveau renseigné, un
-              joueur compte provisoirement comme niveau 3.
-            </p>
-          }
-        </div>
-      }
       @if (vm.newMode === 'team') {
         <div
           class="form-grid team-config grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-3.5 mt-3.5"
@@ -348,14 +451,6 @@
               >Un type par ligne. Tous les matchs sont joués.</small
             >
           </label>
-        </div>
-      }
-      @if (vm.newMode !== 'simple' && vm.newDraw === 'manual') {
-        <div
-          class="pool-formula-note mt-2.5 py-2.5 px-3 rounded-[8px] bg-accent-pale text-ink-500 text-[10px] leading-[1.5]"
-        >
-          Après la préparation, choisissez les joueurs disponibles pour créer vos
-          {{ vm.newMode === 'double' ? 'paires' : 'équipes' }}.
         </div>
       }
       @if (vm.draftEstimatedMatchCount !== null && vm.draftEstimatedDurationMinutes !== null) {

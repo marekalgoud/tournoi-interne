@@ -23,6 +23,8 @@ describe('Player levels', () => {
 
   it('assigns levels to selected draft players and restores the result', async () => {
     const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi';
+    creation.goToPlayers();
     const fixture = TestBed.createComponent(CreationFormComponent);
     creation.newPlayerName = 'Alice';
     creation.addDraftPlayer();
@@ -68,6 +70,8 @@ describe('Player levels', () => {
 
   it('prunes removed players from the selection', async () => {
     const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi';
+    creation.goToPlayers();
     creation.updateDraftRoster('Alice\nBob\nLou');
     const fixture = TestBed.createComponent(CreationFormComponent);
     fixture.detectChanges();
@@ -86,6 +90,8 @@ describe('Player levels', () => {
 
   it('removes selected draft players only after confirmation and saves the result', async () => {
     const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi';
+    creation.goToPlayers();
     creation.updateDraftRoster('Alice\nBob\nLou');
     creation.setDraftPlayerLevel('Alice', 5);
     creation.setDraftPlayerLevel('Bob', 2);

@@ -2,7 +2,7 @@ export type TournamentMode = 'simple' | 'double' | 'team';
 export type CompetitionFormat = 'swiss' | 'pools';
 export type ScoringMode = 'one-set' | 'sets' | 'time';
 export type MatchStatus = 'waiting' | 'playing' | 'done';
-export type CreationStep = 'players' | 'configuration';
+export type CreationStep = 'details' | 'players' | 'configuration';
 export type ParticipantTab = 'players' | 'pools';
 export type PlayerLevel = 1 | 2 | 3 | 4 | 5;
 
