@@ -24,7 +24,7 @@ describe('CreationFormComponent - planned Swiss rounds', () => {
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
     const format = element.querySelector('select[name="format"]') as HTMLSelectElement;
-    expect([...format.options].filter((option) => option.disabled)).toHaveLength(3);
+    expect([...format.options].filter((option) => option.disabled)).toHaveLength(2);
     expect(element.querySelector('input[name="draw"]')).toBeNull();
     expect(element.querySelector('#newPlayerName')).toBeNull();
 
@@ -75,6 +75,28 @@ describe('CreationFormComponent - planned Swiss rounds', () => {
     await fixture.whenStable();
     expect(creation.groupPlayers).toHaveLength(2);
     expect(element.textContent).toContain('Joueur 2');
+  });
+
+  it('shows fixed doubles and timed scoring for the salad format', async () => {
+    const creation = TestBed.inject(TournamentCreationService);
+    const fixture = TestBed.createComponent(CreationFormComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const format = element.querySelector('select[name="format"]') as HTMLSelectElement;
+    format.value = 'salad';
+    format.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(element.querySelector('select[name="mode"]')).toBeNull();
+    expect(element.textContent).toContain('Double au temps');
+    creation.newName = 'Salade';
+    creation.newRoster = 'Alice\nBob\nCamille\nLou';
+    creation.goToTournamentConfiguration();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(element.querySelector('select[name="scoring"]')).toBeNull();
+    expect(element.querySelector('input[name="timedMinutes"]')).not.toBeNull();
   });
 
   it('lets the organizer clear and type a round count, then saves that count', async () => {

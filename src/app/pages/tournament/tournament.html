@@ -25,7 +25,7 @@
               : 'Par équipes'
         }}
         <span class="dot-separator py-0 px-2 text-ink-100">·</span>
-        {{ current.format === 'swiss' ? 'Ronde suisse' : current.poolCount + ' poules' }}
+        {{ current.format === 'salad' ? 'Tournoi salade' : current.format === 'swiss' ? 'Ronde suisse' : current.poolCount + ' poules' }}
         <span class="dot-separator py-0 px-2 text-ink-100">·</span>
         {{ current.courts }} terrains
       </p>

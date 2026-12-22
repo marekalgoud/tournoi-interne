@@ -177,7 +177,7 @@ export class TournamentRepository {
       !Array.isArray(candidate.byeIds) ||
       !candidate.byeIds.every((id) => typeof id === 'string') ||
       !['simple', 'double', 'team'].includes(candidate.mode ?? '') ||
-      !['swiss', 'pools'].includes(candidate.format ?? '') ||
+      !['swiss', 'pools', 'salad'].includes(candidate.format ?? '') ||
       !['one-set', 'sets', 'time'].includes(candidate.scoring ?? '') ||
       (candidate.matchDurationMinutes !== undefined &&
         (!Number.isInteger(candidate.matchDurationMinutes) ||
@@ -194,6 +194,17 @@ export class TournamentRepository {
     const entryIds = new Set(candidate.entries.map((entry) => entry.id));
     if (candidate.matches.some((match) => !entryIds.has(match.a) || !entryIds.has(match.b))) {
       throw new Error('Une rencontre référence un participant inconnu.');
+    }
+    if (candidate.format === 'salad') {
+      if (candidate.mode !== 'double' || candidate.scoring !== 'time' ||
+          candidate.entries.some((entry) => entry.members.length !== 1) ||
+          candidate.matches.some((match) =>
+            !match.partnerA || !match.partnerB ||
+            !entryIds.has(match.partnerA) || !entryIds.has(match.partnerB) ||
+            new Set([match.a, match.b, match.partnerA, match.partnerB]).size !== 4
+          ) || candidate.byeIds.some((id) => !entryIds.has(id))) {
+        throw new Error('Tournoi salade invalide.');
+      }
     }
     const unassignedPlayers = candidate.unassignedPlayers ?? [];
     const unassignedNames = unassignedPlayers.map((player) => player.trim().toLocaleLowerCase());

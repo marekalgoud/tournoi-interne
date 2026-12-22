@@ -13,7 +13,7 @@
           class="flex items-center gap-2.5 mt-1.5 mx-0 mb-0 text-[22px] tracking-[-0.4px] text-ink-900 max-[640px]:text-[19px]"
         >
           {{
-            current.format === 'swiss' && current.status === 'running'
+            current.format !== 'pools' && current.status === 'running'
               ? 'Ronde ' + current.round
               : 'Rencontres'
           }}
@@ -43,7 +43,7 @@
         <div class="setup-copy flex-1 max-[640px]:min-w-[calc(100%_-_58px)]">
           <h3 class="mt-0 mx-0 mb-1 text-[14px] text-ink-900">Les participants sont prêts ?</h3>
           <p class="m-0 text-[12px] text-ink-400">
-            Vérifiez les affectations (4 à 6 par poule), puis lancez le tournoi.
+            Vérifiez les participants, puis lancez le tournoi.
           </p>
         </div>
         <button
@@ -91,7 +91,7 @@
         </button>
       </div>
     } @else {
-      @if (current.format === 'swiss' && vm.canGenerateNextRound) {
+      @if (current.format !== 'pools' && vm.canGenerateNextRound) {
         <div
           class="round-callout flex items-center gap-4 py-4.5 px-5 bg-accent-pale [border:1px_solid_var(--color-line)] rounded-[13px] justify-between [border-color:var(--color-ocean-100)] mb-4 max-[640px]:items-start max-[640px]:flex-wrap max-[640px]:p-3.5"
         >
@@ -108,6 +108,14 @@
             Générer la ronde {{ current.round + 1 }} <span aria-hidden="true">→</span>
           </button>
         </div>
+      }
+
+      @if (current.format === 'salad' && vm.restingPlayers.length) {
+        <p class="mb-4 text-ink-500 text-[11px]">Au repos pour cette ronde :
+          @for (player of vm.restingPlayers; track player.id; let last = $last) {
+            {{ player.name }}{{ last ? '' : ', ' }}
+          }
+        </p>
       }
 
       @if (current.format === 'pools') {
@@ -136,7 +144,7 @@
             <app-match-card [match]="match" [tournament]="current" />
           }
         </div>
-      } @else if (current.format === 'swiss' && !vm.canGenerateNextRound) {
+      } @else if (current.format !== 'pools' && !vm.canGenerateNextRound) {
         <div
           class="empty-state compact min-h-[142px] flex flex-col items-center justify-center text-center [border:1px_dashed_var(--color-line-strong)] rounded-[14px] bg-surface-soft text-ink-400 mt-4"
         >

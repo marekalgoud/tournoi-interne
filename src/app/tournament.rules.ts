@@ -98,6 +98,25 @@ export class TournamentRules {
     return matches;
   }
 
+  createSaladRound(tournament: Tournament, round: number): { matches: Match[]; rested: string[] } {
+    const restCounts = new Map<string, number>();
+    for (const id of tournament.byeIds) restCounts.set(id, (restCounts.get(id) ?? 0) + 1);
+    const ordered = this.shuffle(tournament.entries).sort(
+      (a, b) => (restCounts.get(b.id) ?? 0) - (restCounts.get(a.id) ?? 0),
+    );
+    const playingCount = Math.floor(ordered.length / 4) * 4;
+    const playing = this.shuffle(ordered.slice(0, playingCount));
+    const matches: Match[] = [];
+    for (let index = 0; index < playing.length; index += 4) {
+      matches.push({
+        id: this.id(), round, a: playing[index].id, partnerA: playing[index + 1].id,
+        b: playing[index + 2].id, partnerB: playing[index + 3].id,
+        pool: 1, status: 'waiting', sets: [{ a: null, b: null }],
+      });
+    }
+    return { matches, rested: ordered.slice(playingCount).map((entry) => entry.id) };
+  }
+
   pairSwiss(entries: Competitor[], played: Set<string>): { a: Competitor; b: Competitor }[] {
     const remaining = [...entries];
     const pairs: { a: Competitor; b: Competitor }[] = [];
@@ -285,6 +304,7 @@ export class TournamentRules {
           entry,
           played: 0,
           wins: 0,
+          draws: 0,
           losses: 0,
           byes: tournament.byeIds.filter((id) => id === entry.id).length,
           sets: 0,
@@ -296,6 +316,23 @@ export class TournamentRules {
     );
     for (const match of tournament.matches) {
       if (match.status !== 'done') continue;
+      if (tournament.format === 'salad') {
+        const winner = this.matchWinner(match, tournament.scoring);
+        for (const [ids, side] of [
+          [[match.a, match.partnerA], 'a'],
+          [[match.b, match.partnerB], 'b'],
+        ] as const) {
+          for (const id of ids) {
+            const row = id ? rows.get(id) : undefined;
+            if (!row) continue;
+            row.played++;
+            if (winner === side) row.wins++;
+            else if (winner === null) row.draws++;
+            else row.losses++;
+          }
+        }
+        continue;
+      }
       const a = rows.get(match.a);
       const b = rows.get(match.b);
       if (!a || !b) continue;
@@ -324,6 +361,12 @@ export class TournamentRules {
           a.setsAgainst++;
         }
       }
+    }
+    if (tournament.format === 'salad') {
+      return [...rows.values()].sort(
+        (a, b) => (b.wins * 3 + b.draws) - (a.wins * 3 + a.draws) ||
+          a.entry.name.localeCompare(b.entry.name, 'fr'),
+      );
     }
     return [...rows.values()].sort(
       (a, b) =>

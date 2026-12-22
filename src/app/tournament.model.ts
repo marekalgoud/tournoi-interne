@@ -1,5 +1,5 @@
 export type TournamentMode = 'simple' | 'double' | 'team';
-export type CompetitionFormat = 'swiss' | 'pools';
+export type CompetitionFormat = 'swiss' | 'pools' | 'salad';
 export type ScoringMode = 'one-set' | 'sets' | 'time';
 export type MatchStatus = 'waiting' | 'playing' | 'done';
 export type CreationStep = 'details' | 'players' | 'configuration';
@@ -33,6 +33,8 @@ export interface Match {
   round: number;
   a: string;
   b: string;
+  partnerA?: string;
+  partnerB?: string;
   pool: number;
   eventType?: string;
   status: MatchStatus;
@@ -64,6 +66,7 @@ export interface Standing {
   entry: Competitor;
   played: number;
   wins: number;
+  draws: number;
   losses: number;
   byes: number;
   sets: number;

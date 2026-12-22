@@ -95,6 +95,7 @@ export class TournamentCreationService {
 
   get draftEntryCount(): number | null {
     const roster = this.rules.uniqueNames(this.newRoster);
+    if (this.newFormat === 'salad') return roster.length;
     if (this.newMode === 'simple') return roster.length;
     if (this.newMode === 'double') {
       if (this.newDraw === 'random') {
@@ -178,8 +179,8 @@ export class TournamentCreationService {
   }
 
   get draftMatchDurationMinutes(): number | null {
-    if (this.newScoring === 'one-set') return 8;
-    if (this.newScoring === 'sets') return 20;
+    if (this.newFormat !== 'salad' && this.newScoring === 'one-set') return 8;
+    if (this.newFormat !== 'salad' && this.newScoring === 'sets') return 20;
     const minutes = Math.floor(Number(this.newTimedMinutes));
     return minutes >= 1 && minutes <= 180 ? minutes : null;
   }
@@ -187,8 +188,9 @@ export class TournamentCreationService {
   get draftEstimatedMatchCount(): number | null {
     const entryCount = this.draftEntryCount;
     const eventCount =
-      this.newMode === 'team' ? this.rules.uniqueNames(this.teamEventsText).length : 1;
-    if (entryCount === null || entryCount < 2 || eventCount < 1) return null;
+      this.newFormat !== 'salad' && this.newMode === 'team' ? this.rules.uniqueNames(this.teamEventsText).length : 1;
+    if (entryCount === null || entryCount < (this.newFormat === 'salad' ? 4 : 2) || eventCount < 1) return null;
+    if (this.newFormat === 'salad') return Math.floor(entryCount / 4) * this.draftRoundCount;
     if (this.newFormat === 'swiss') {
       return Math.floor(entryCount / 2) * this.draftRoundCount * eventCount;
     }
@@ -209,9 +211,11 @@ export class TournamentCreationService {
     const duration = this.draftMatchDurationMinutes;
     if (matches === null || duration === null) return null;
     const eventCount =
-      this.newMode === 'team' ? this.rules.uniqueNames(this.teamEventsText).length : 1;
+      this.newFormat !== 'salad' && this.newMode === 'team' ? this.rules.uniqueNames(this.teamEventsText).length : 1;
     const waves =
-      this.newFormat === 'swiss'
+      this.newFormat === 'salad'
+        ? Math.ceil(Math.floor((this.draftEntryCount ?? 0) / 4) / this.draftCourtCount) * this.draftRoundCount
+        : this.newFormat === 'swiss'
         ? this.rules.estimateSwissWaves(
             this.draftEntryCount ?? 0,
             eventCount,
@@ -260,7 +264,11 @@ export class TournamentCreationService {
       this.message.set('Ajoutez au moins deux participants pour continuer.');
       return;
     }
-    if (this.newMode !== 'simple' && this.newDraw === 'manual') {
+    if (this.newFormat === 'salad' && this.draftPlayerCount < 4) {
+      this.message.set('Ajoutez au moins quatre joueurs pour un tournoi salade.');
+      return;
+    }
+    if (this.newFormat !== 'salad' && this.newMode !== 'simple' && this.newDraw === 'manual') {
       if ((this.newMode === 'team' && this.groupName.trim()) || this.groupPlayers.some(Boolean)) {
         this.message.set('Ajoutez ou effacez la paire ou l’équipe en cours de saisie.');
         return;
@@ -357,7 +365,7 @@ export class TournamentCreationService {
     const result = parsePairCsv(text);
     if (result.error) {
       this.message.set(result.error);
-    } else if (this.newMode !== 'double' || this.newDraw !== 'manual') {
+    } else if (this.newFormat === 'salad' || this.newMode !== 'double' || this.newDraw !== 'manual') {
       this.message.set('L’import de paires est réservé aux doubles avec paires existantes.');
     } else {
       const groups = new Set(this.draftGroups.map((group) => group.name.toLocaleLowerCase()));
@@ -460,7 +468,7 @@ export class TournamentCreationService {
     const affectedGroups = this.draftGroups.filter((group) =>
       group.members.some((name) => selected.has(name)),
     );
-    if (affectedGroups.length && this.newMode !== 'simple' && this.newDraw === 'manual') {
+    if (affectedGroups.length && this.newFormat !== 'salad' && this.newMode !== 'simple' && this.newDraw === 'manual') {
       this.message.set('Retirez d’abord la paire ou l’équipe contenant ces joueurs.');
       return;
     }
@@ -520,6 +528,8 @@ export class TournamentCreationService {
     );
     const matchDuration = this.draftMatchDurationMinutes;
     if (!name) return this.message.set('Donnez un nom au tournoi.');
+    if (this.newFormat === 'salad' && roster.length < 4)
+      return this.message.set('Ajoutez au moins quatre joueurs pour un tournoi salade.');
     if (roster.length < 2) return this.message.set('Ajoutez au moins deux participants.');
     if (matchDuration === null) {
       return this.message.set('Indiquez une durée de rencontre comprise entre 1 et 180 minutes.');
@@ -527,7 +537,7 @@ export class TournamentCreationService {
 
     let entries: Competitor[] = [];
     let unassignedPlayers: string[] = [];
-    if (this.newMode === 'simple') {
+    if (this.newFormat === 'salad' || this.newMode === 'simple') {
       entries = roster.map((player) => this.rules.makeEntry(player, [player], 1));
     } else if (this.newMode === 'double') {
       if (this.newDraw === 'random') {
@@ -559,13 +569,13 @@ export class TournamentCreationService {
       }
     }
 
-    if (this.newMode !== 'simple' && this.newDraw === 'manual') {
+    if (this.newFormat !== 'salad' && this.newMode !== 'simple' && this.newDraw === 'manual') {
       entries = this.draftGroups.map((group) => this.rules.makeEntry(group.name, [...group.members], 1));
       const assigned = new Set(this.draftGroups.flatMap((group) => group.members));
       unassignedPlayers = roster.filter((player) => !assigned.has(player));
     }
 
-    const manualGroups = this.newMode !== 'simple' && this.newDraw === 'manual';
+    const manualGroups = this.newFormat !== 'salad' && this.newMode !== 'simple' && this.newDraw === 'manual';
     if (!manualGroups && entries.length < 2)
       return this.message.set('Il faut au moins deux paires ou équipes.');
     const poolCount =
@@ -586,13 +596,13 @@ export class TournamentCreationService {
       id: this.rules.id(),
       name,
       courts: Number.isFinite(courts) ? Math.max(1, Math.min(30, courts)) : 1,
-      mode: this.newMode,
+      mode: this.newFormat === 'salad' ? 'double' : this.newMode,
       format: this.newFormat,
-      scoring: this.newScoring,
+      scoring: this.newFormat === 'salad' ? 'time' : this.newScoring,
       matchDurationMinutes: matchDuration,
       plannedRounds: this.draftRoundCount,
       poolCount,
-      teamEvents: this.newMode === 'team' ? this.rules.uniqueNames(this.teamEventsText) : [],
+      teamEvents: this.newFormat !== 'salad' && this.newMode === 'team' ? this.rules.uniqueNames(this.teamEventsText) : [],
       entries: preparedEntries,
       unassignedPlayers,
       playerLevels,

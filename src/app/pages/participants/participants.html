@@ -116,7 +116,7 @@
           <small class="block mt-1.5 text-ink-300 text-[9px] leading-[1.5]"
             >Estimation indicative, sans pauses ni temps de rotation.</small
           >
-          @if (current.format === 'swiss') {
+          @if (current.format !== 'pools') {
             <small class="block mt-1.5 text-ink-300 text-[9px] leading-[1.5]">
               Estimation sur {{ current.plannedRounds }} rondes prévues ; vous pourrez terminer le
               tournoi plus tôt.

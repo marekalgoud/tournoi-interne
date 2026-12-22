@@ -21,17 +21,18 @@ Le résultat est généré dans `dist/tournoi-badminton/browser`. La PWA et le m
 
 - Création en trois étapes : nom, formule et discipline ; inscription des participants et constitution éventuelle des paires ou équipes ; puis configuration des terrains et des rencontres. Un niveau facultatif peut être choisi lors de chaque ajout. Les joueurs inscrits peuvent être supprimés individuellement ou par sélection, et la liste est sauvegardée localement dès sa modification. Les groupes constitués sont enregistrés à la préparation du tournoi.
 - Niveaux facultatifs de 1 (débutant) à 5 (expérimenté) : sélectionnez plusieurs joueurs pour leur attribuer ou retirer un niveau en une fois, avant le lancement. Le tirage des doubles et équipes cherche à équilibrer le total des niveaux ; un joueur sans niveau compte provisoirement comme niveau 3 pour le calcul, sans recevoir de niveau enregistré.
-- Tournois en simple, double ou par équipes, en ronde suisse ou en poules.
-- Les formats salade (doubles recomposés à chaque ronde), poules avec tableau final et élimination directe sont indiqués comme à venir et ne peuvent pas encore être créés.
+- Tournois en simple, double ou par équipes, en ronde suisse ou en poules. La formule salade se joue obligatoirement en double au temps, avec des paires tirées au sort à chaque ronde.
+- Les formats poules avec tableau final et élimination directe sont indiqués comme à venir et ne peuvent pas encore être créés.
 - Paires tirées au sort ou créées manuellement à partir des joueurs disponibles ; équipes automatiques ou manuelles avec noms modifiables jusqu’à la fin du tournoi et types de rencontres configurables.
 - Les joueurs en surnombre restent tirés au sort comme réservistes ; relancer le tirage des doubles conserve les réservistes et utilise les niveaux actualisés.
 - Avant le lancement, ajout et suppression de joueurs, retrait d’un joueur d’une paire ou équipe et affectation aux groupes existants ou nouveaux. Les groupes devenus vides restent visibles et peuvent être supprimés. Une paire doit compter exactement deux joueurs et une équipe au moins un joueur pour démarrer.
 - Les joueurs sans paire ou équipe restent disponibles, y compris si un tirage laisse des joueurs de côté. Le tournoi peut démarrer sans eux : ils restent visibles comme réservistes, sans participer aux rencontres.
 - Nombre de poules calculé automatiquement ; avant le lancement, la liste des participants et la répartition des poules sont accessibles dans deux onglets. La répartition initiale équilibrée est ajustable par glisser-déposer ou avec les boutons de déplacement. Chaque poule doit compter de 4 à 6 participants.
 - Attribution automatique du prochain match à un terrain libre, sans rejouer un participant déjà sur le terrain. Les matchs en cours apparaissent en premier, suivis d’un ordre prévisionnel recalculé selon les terrains disponibles et la fin des rencontres.
-- Scores en un set, en deux sets gagnants, ou au temps avec point décisif en cas d’égalité.
+- Scores en un set, en deux sets gagnants, ou au temps avec point décisif en cas d’égalité, sauf en salade où les matchs nuls sont possibles.
 - Estimation de la durée totale selon le nombre de rencontres, les terrains et le format : 8 min par match en un set, 20 min en deux sets gagnants, ou une durée personnalisée au temps. En ronde suisse, l’organisateur indique le nombre de rondes prévu pour l’estimation ; cela ne limite pas le tournoi.
 - Classement recalculé immédiatement : victoires, puis différence de sets et de points. En ronde suisse, un exempt compte comme une victoire.
+- En salade, le classement est individuel : victoire 3 points, nul 1 point, défaite 0 point. Les joueurs à égalité restent ex æquo ; s'ils ne peuvent pas tous jouer, les repos sont répartis équitablement et ne rapportent aucun point. Il faut au moins quatre joueurs.
 - Plusieurs tournois conservés sur le même appareil, accessibles individuellement depuis l’accueil avec leur état et une suppression après confirmation.
 - Sauvegarde locale automatique et import/export d’un tournoi au format JSON. L’import ajoute le tournoi ou propose de remplacer sa version existante.
 - Retour à l’accueil par le logo sans perte de données ; les tournois sauvegardés y restent accessibles et un nouveau tournoi peut y être créé.

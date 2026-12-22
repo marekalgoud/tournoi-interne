@@ -12,7 +12,7 @@
         <h2
           class="flex items-center gap-2.5 mt-1.5 mx-0 mb-0 text-[22px] tracking-[-0.4px] text-ink-900 max-[640px]:text-[19px]"
         >
-          {{ current.format === 'swiss' ? 'Classement général' : 'Classement des poules' }}
+          {{ current.format !== 'pools' ? 'Classement général' : 'Classement des poules' }}
         </h2>
       </div>
       <span
@@ -24,11 +24,15 @@
       >
     </div>
     <p class="ranking-explainer -mt-2 mx-0 mb-4.5 text-ink-300 text-[11px]">
+      @if (current.format === 'salad') {
+        Classement individuel : victoire 3 points, nul 1 point, défaite ou repos 0 point. Les égalités restent ex æquo.
+      } @else {
       Tri par victoires, puis différence de sets et différence de points.{{
         current.mode === 'team'
           ? ' En équipes, chaque rencontre individuelle gagnée compte pour le classement.'
           : ''
       }}
+      }
     </p>
     @for (group of vm.standingsByPool; track group.pool) {
       @if (current.format === 'pools') {
@@ -63,12 +67,12 @@
               <th
                 class="h-[39px] bg-page text-ink-300 text-[9px] tracking-[0.7px] font-extrabold py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5"
               >
-                Sets
+                {{ current.format === 'salad' ? 'N' : 'Sets' }}
               </th>
               <th
                 class="h-[39px] bg-page text-ink-300 text-[9px] tracking-[0.7px] font-extrabold py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5"
               >
-                Diff.
+                {{ current.format === 'salad' ? 'Pts' : 'Diff.' }}
               </th>
             </tr>
           </thead>
@@ -76,15 +80,15 @@
             @for (row of group.rows; track row.entry.id; let index = $index) {
               <tr
                 class="[&.top-rank_td]:bg-warning-pale"
-                [class.top-rank]="index === 0 && row.wins + row.byes > 0"
+                [class.top-rank]="current.format === 'salad' ? saladRank(group.rows, row) === 1 && row.wins * 3 + row.draws > 0 : index === 0 && row.wins + row.byes > 0"
               >
                 <td
                   class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5 max-[640px]:h-[45px]"
                 >
                   <span
                     class="rank-number text-ink-300 font-[750] text-[10px] [&.rank-gold]:inline-grid [&.rank-gold]:w-[24px] [&.rank-gold]:h-[24px] [&.rank-gold]:place-items-center [&.rank-gold]:rounded-[50%] [&.rank-gold]:bg-warning-soft [&.rank-gold]:text-warning-accent"
-                    [class.rank-gold]="index === 0 && row.wins + row.byes > 0"
-                    >{{ (index + 1).toString().padStart(2, '0') }}</span
+                    [class.rank-gold]="current.format === 'salad' ? saladRank(group.rows, row) === 1 && row.wins * 3 + row.draws > 0 : index === 0 && row.wins + row.byes > 0"
+                    >{{ (current.format === 'salad' ? saladRank(group.rows, row) : index + 1).toString().padStart(2, '0') }}</span
                   >
                 </td>
                 <td
@@ -95,7 +99,7 @@
                   }}</strong>
                   @if (row.byes) {
                     <small class="bye-note text-ink-200 text-[10px]">
-                      · {{ row.byes }} exempt</small
+                      · {{ row.byes }} {{ current.format === 'salad' ? 'repos' : 'exempt' }}</small
                     >
                   }
                 </td>
@@ -109,19 +113,23 @@
                 >
                   <span
                     class="wins-cell inline-grid min-w-[21px] h-[21px] place-items-center py-0 px-1.5 rounded-[6px] bg-success-soft text-success font-extrabold"
-                    >{{ row.wins + row.byes }}</span
+                    >{{ row.wins + (current.format === 'salad' ? 0 : row.byes) }}</span
                   >
                 </td>
                 <td
                   class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5 max-[640px]:h-[45px]"
                 >
-                  {{ row.sets }}–{{ row.setsAgainst }}
+                  {{ current.format === 'salad' ? row.draws : row.sets + '–' + row.setsAgainst }}
                 </td>
                 <td
                   class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5 max-[640px]:h-[45px] [&.positive-diff]:text-success [&.positive-diff]:font-[750]"
-                  [class.positive-diff]="row.sets - row.setsAgainst > 0"
+                  [class.positive-diff]="current.format !== 'salad' && row.sets - row.setsAgainst > 0"
                 >
-                  {{ row.sets - row.setsAgainst > 0 ? '+' : '' }}{{ row.sets - row.setsAgainst }}
+                  @if (current.format === 'salad') {
+                    {{ row.wins * 3 + row.draws }}
+                  } @else {
+                    {{ row.sets - row.setsAgainst > 0 ? '+' : '' }}{{ row.sets - row.setsAgainst }}
+                  }
                 </td>
               </tr>
             }
@@ -129,7 +137,7 @@
         </table>
       </div>
     }
-    @if (current.status === 'running' && current.format === 'swiss') {
+    @if (current.status === 'running' && current.format !== 'pools') {
       <div
         class="finish-tournament-row flex items-center justify-between gap-3 mt-5 py-4 px-4.5 rounded-[11px] bg-accent-pale max-[640px]:items-start max-[640px]:flex-col"
       >

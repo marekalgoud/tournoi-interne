@@ -106,11 +106,12 @@
           >
             <option value="pools">Poules</option>
             <option value="swiss">Ronde suisse</option>
-            <option disabled>Tournoi salade · bientôt disponible</option>
+            <option value="salad">Tournoi salade</option>
             <option disabled>Poules avec tableau final · bientôt disponible</option>
             <option disabled>Élimination directe · bientôt disponible</option>
           </select>
         </label>
+        @if (vm.newFormat !== 'salad') {
         <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
           Discipline
           <select
@@ -144,6 +145,9 @@
               </p>
             }
           </fieldset>
+        }
+        } @else {
+          <p class="m-0 text-ink-500 text-[11px]">Double au temps : les paires sont tirées au sort à chaque ronde et le classement est individuel.</p>
         }
       </div>
       <button
@@ -253,7 +257,7 @@
           (removePlayers)="vm.removeDraftPlayers($event)"
         />
       }
-      @if (vm.newMode !== 'simple' && vm.newDraw === 'manual') {
+      @if (vm.newFormat !== 'salad' && vm.newMode !== 'simple' && vm.newDraw === 'manual') {
         <section class="my-3.5 mx-0 p-3.5 [border:1px_solid_var(--color-line-strong)] rounded-[12px] bg-surface-soft" aria-labelledby="draft-groups-heading">
           <h3 id="draft-groups-heading" class="mt-0 mx-0 mb-1.5 text-ink-800 text-[13px]">
             {{ vm.newMode === 'double' ? 'Paires existantes' : 'Équipes existantes' }}
@@ -367,6 +371,7 @@
             name="courtCount"
           />
         </label>
+        @if (vm.newFormat !== 'salad') {
         <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
           Format des matchs
           <select
@@ -379,7 +384,10 @@
             <option value="time">Au temps</option>
           </select>
         </label>
-        @if (vm.newScoring === 'time') {
+        } @else {
+          <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">Format des matchs <span class="text-ink-800 text-[12px]">Au temps</span></div>
+        }
+        @if (vm.newFormat === 'salad' || vm.newScoring === 'time') {
           <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
             Durée par rencontre (minutes)
             <input
@@ -392,7 +400,7 @@
             />
           </label>
         }
-        @if (vm.newFormat === 'swiss') {
+        @if (vm.newFormat !== 'pools') {
           <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
             Rondes prévues pour l’estimation
             <input
@@ -419,7 +427,7 @@
           {{ vm.minPoolSize }} à {{ vm.maxPoolSize }} joueurs ou équipes par poule.
         </div>
       }
-      @if (vm.newMode === 'team') {
+      @if (vm.newFormat !== 'salad' && vm.newMode === 'team') {
         <div
           class="form-grid team-config grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-3.5 mt-3.5"
         >
@@ -476,7 +484,7 @@
           </p>
           <small class="block mt-1.5 text-ink-300 text-[9px] leading-[1.5]">
             Estimation indicative, sans pauses ni temps de rotation, avec les terrains en parallèle.
-            @if (vm.newFormat === 'swiss') {
+            @if (vm.newFormat !== 'pools') {
               Elle porte sur {{ vm.draftRoundCount }} rondes prévues.
             }
           </small>

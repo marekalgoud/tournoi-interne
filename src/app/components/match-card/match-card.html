@@ -6,7 +6,7 @@
 >
   <div class="match-meta flex justify-between items-center gap-2.5 mb-4">
     <span class="match-label text-ink-400 text-[9px] tracking-[1.05px] font-extrabold">
-      @if (current.format === 'swiss') {
+      @if (current.format !== 'pools') {
         RONDE {{ match.round }}
       } @else {
         POULE {{ match.pool }}
@@ -33,9 +33,9 @@
     <div class="match-side flex flex-col gap-1 min-w-0">
       <span
         class="side-name overflow-hidden text-ellipsis whitespace-nowrap text-[14px] font-extrabold text-ink-800 max-[640px]:text-[13px]"
-        >{{ vm.getEntry(match.a)?.name }}</span
+        >{{ vm.matchSideName(match, 'a') }}</span
       >
-      @if (current.mode !== 'simple' && vm.getEntry(match.a)?.members?.length) {
+      @if (current.format !== 'salad' && current.mode !== 'simple' && vm.getEntry(match.a)?.members?.length) {
         <span
           class="side-members overflow-hidden text-ellipsis whitespace-nowrap text-ink-300 text-[10px]"
           >{{ vm.getEntry(match.a)?.members?.join(' · ') }}</span
@@ -48,9 +48,9 @@
     <div class="match-side match-side-right flex flex-col gap-1 min-w-0 text-right">
       <span
         class="side-name overflow-hidden text-ellipsis whitespace-nowrap text-[14px] font-extrabold text-ink-800 max-[640px]:text-[13px]"
-        >{{ vm.getEntry(match.b)?.name }}</span
+        >{{ vm.matchSideName(match, 'b') }}</span
       >
-      @if (current.mode !== 'simple' && vm.getEntry(match.b)?.members?.length) {
+      @if (current.format !== 'salad' && current.mode !== 'simple' && vm.getEntry(match.b)?.members?.length) {
         <span
           class="side-members overflow-hidden text-ellipsis whitespace-nowrap text-ink-300 text-[10px]"
           >{{ vm.getEntry(match.b)?.members?.join(' · ') }}</span
@@ -72,7 +72,7 @@
             step="1"
             inputmode="numeric"
             [value]="set.a ?? ''"
-            [attr.aria-label]="'Score ' + vm.getEntry(match.a)?.name + ', set ' + (setIndex + 1)"
+            [attr.aria-label]="'Score ' + vm.matchSideName(match, 'a') + ', set ' + (setIndex + 1)"
             (input)="vm.updateScoreFromInput($event, match.id, setIndex, 'a')"
           />
           <span class="score-separator text-ink-200">–</span>
@@ -83,7 +83,7 @@
             step="1"
             inputmode="numeric"
             [value]="set.b ?? ''"
-            [attr.aria-label]="'Score ' + vm.getEntry(match.b)?.name + ', set ' + (setIndex + 1)"
+            [attr.aria-label]="'Score ' + vm.matchSideName(match, 'b') + ', set ' + (setIndex + 1)"
             (input)="vm.updateScoreFromInput($event, match.id, setIndex, 'b')"
           />
         </div>
@@ -121,7 +121,7 @@
       <button
         class="button button-primary finish-match-button inline-flex items-center justify-center gap-2.5 min-h-[36px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[11px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-on-brand bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] w-full mt-1.5 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
         type="button"
-        [disabled]="!vm.matchWinner(match)"
+        [disabled]="current.format === 'salad' ? match.sets[0].a === null || match.sets[0].b === null : !vm.matchWinner(match)"
         (click)="vm.finishMatch(match.id)"
       >
         Valider le résultat

@@ -48,13 +48,13 @@ export class TournamentStore {
     const tournament = this.tournament();
     if (!tournament) return [];
     const currentMatches =
-      tournament.format === 'swiss'
+      tournament.format !== 'pools'
         ? tournament.matches.filter((match) => match.round === tournament.round)
         : tournament.matches;
     const playing = tournament.matches.filter((match) => match.status === 'playing');
     const ordered = currentMatches.filter((match) => match.status === 'playing');
     let remaining = currentMatches.filter((match) => match.status === 'waiting');
-    let busyEntries = new Set(playing.flatMap((match) => [match.a, match.b]));
+    let busyEntries = new Set(playing.flatMap((match) => this.matchParticipants(match)));
     let occupiedCourts = playing.length;
 
     while (remaining.length) {
@@ -62,13 +62,11 @@ export class TournamentStore {
       for (const match of remaining) {
         if (
           occupiedCourts < tournament.courts &&
-          !busyEntries.has(match.a) &&
-          !busyEntries.has(match.b)
+          this.matchParticipants(match).every((id) => !busyEntries.has(id))
         ) {
           ordered.push(match);
           occupiedCourts++;
-          busyEntries.add(match.a);
-          busyEntries.add(match.b);
+          for (const id of this.matchParticipants(match)) busyEntries.add(id);
         } else {
           next.push(match);
         }
@@ -113,7 +111,7 @@ export class TournamentStore {
   get currentRoundMatches(): Match[] {
     const tournament = this.tournament();
     if (!tournament) return [];
-    return tournament.format === 'swiss'
+    return tournament.format !== 'pools'
       ? tournament.matches.filter((match) => match.round === tournament.round)
       : tournament.matches;
   }
@@ -128,7 +126,7 @@ export class TournamentStore {
     return Boolean(
       tournament &&
       tournament.status === 'running' &&
-      tournament.format === 'swiss' &&
+      tournament.format !== 'pools' &&
       this.currentRoundComplete,
     );
   }
@@ -158,7 +156,7 @@ export class TournamentStore {
   get standingsByPool(): { pool: number; rows: Standing[] }[] {
     const tournament = this.tournament();
     if (!tournament) return [];
-    if (tournament.format === 'swiss') {
+    if (tournament.format !== 'pools') {
       return [{ pool: 0, rows: this.rules.calculateStandings(tournament, tournament.entries) }];
     }
     return Array.from({ length: tournament.poolCount }, (_, index) => {
@@ -186,6 +184,9 @@ export class TournamentStore {
     const tournament = this.tournament();
     if (!tournament) return 0;
     const eventCount = tournament.mode === 'team' ? tournament.teamEvents.length : 1;
+    if (tournament.format === 'salad') {
+      return Math.floor(tournament.entries.length / 4) * tournament.plannedRounds;
+    }
     if (tournament.format === 'swiss') {
       return Math.floor(tournament.entries.length / 2) * tournament.plannedRounds * eventCount;
     }
@@ -201,7 +202,9 @@ export class TournamentStore {
     if (!tournament) return 0;
     const eventCount = tournament.mode === 'team' ? tournament.teamEvents.length : 1;
     const waves =
-      tournament.format === 'swiss'
+      tournament.format === 'salad'
+        ? Math.ceil(Math.floor(tournament.entries.length / 4) / tournament.courts) * tournament.plannedRounds
+        : tournament.format === 'swiss'
         ? this.rules.estimateSwissWaves(tournament.entries.length, eventCount, tournament.courts) *
           tournament.plannedRounds
         : this.rules.estimatePoolWaves(
@@ -246,6 +249,11 @@ export class TournamentStore {
       this.message.set('Ajoutez ou effacez le joueur en cours de saisie avant le lancement.');
       return;
     }
+    if (tournament.format === 'salad' && tournament.entries.length < 4) {
+      this.participantTab.set('players');
+      this.message.set('Il faut au moins quatre joueurs pour lancer un tournoi salade.');
+      return;
+    }
     if (tournament.entries.length < 2) {
       this.participantTab.set('players');
       this.message.set(
@@ -254,7 +262,7 @@ export class TournamentStore {
       return;
     }
     if (
-      tournament.mode === 'double' &&
+      tournament.format !== 'salad' && tournament.mode === 'double' &&
       tournament.entries.some((entry) => entry.members.length !== 2)
     ) {
       this.participantTab.set('players');
@@ -282,7 +290,9 @@ export class TournamentStore {
       }
     }
     const matches =
-      tournament.format === 'swiss'
+      tournament.format === 'salad'
+        ? this.createSaladRound(tournament, 1)
+        : tournament.format === 'swiss'
         ? this.createSwissRound(tournament, 1)
         : this.rules.createPoolMatches(tournament);
     const latest = this.tournament() ?? tournament;
@@ -387,7 +397,7 @@ export class TournamentStore {
       this.message.set('Ce participant existe déjà.');
       return;
     }
-    if (tournament.mode === 'simple') {
+    if (tournament.mode === 'simple' || tournament.format === 'salad') {
       this.updateTournament((current) => ({
         ...current,
         ...this.rules.withPoolDistribution(current, [
@@ -454,7 +464,7 @@ export class TournamentStore {
     }
     this.updateTournament((current) => {
       const entries =
-        current.mode === 'simple'
+        current.mode === 'simple' || current.format === 'salad'
           ? current.entries.filter((item) => item.id !== entryId)
           : current.entries.map((item) =>
               item.id === entryId
@@ -468,12 +478,12 @@ export class TournamentStore {
       return {
         ...current,
         playerLevels:
-          current.mode === 'simple'
+          current.mode === 'simple' || current.format === 'salad'
             ? this.rules.withPlayerLevel(current.playerLevels ?? [], player, null)
             : current.playerLevels,
         ...this.rules.withPoolDistribution(current, entries),
         unassignedPlayers:
-          current.mode === 'simple'
+          current.mode === 'simple' || current.format === 'salad'
             ? current.unassignedPlayers
             : [...current.unassignedPlayers, player],
       };
@@ -625,7 +635,7 @@ export class TournamentStore {
 
   redrawDoubles(): void {
     const tournament = this.tournament();
-    if (!tournament || tournament.status !== 'setup' || tournament.mode !== 'double') return;
+    if (!tournament || tournament.status !== 'setup' || tournament.mode !== 'double' || tournament.format === 'salad') return;
     if (tournament.entries.some((entry) => entry.members.length !== 2)) {
       this.message.set('Complétez chaque paire avant de relancer le tirage.');
       return;
@@ -649,7 +659,9 @@ export class TournamentStore {
     const tournament = this.tournament();
     if (!tournament || !this.canGenerateNextRound) return;
     const nextRound = tournament.round + 1;
-    const matches = this.createSwissRound(tournament, nextRound);
+    const matches = tournament.format === 'salad'
+      ? this.createSaladRound(tournament, nextRound)
+      : this.createSwissRound(tournament, nextRound);
     if (!matches.length) {
       this.message.set('Impossible de former la prochaine ronde.');
       return;
@@ -739,7 +751,7 @@ export class TournamentStore {
       ) {
         return this.message.set('Saisissez le score du set avant de terminer le match.');
       }
-      if (score.a === score.b) {
+      if (score.a === score.b && tournament.format !== 'salad') {
         return this.message.set('En cas d’égalité, attribuez le point décisif avant de terminer.');
       }
     } else if (tournament.scoring === 'one-set') {
@@ -767,7 +779,7 @@ export class TournamentStore {
     const tournament = this.tournament();
     const match = tournament?.matches.find((item) => item.id === matchId);
     const score = match?.sets[0];
-    if (!tournament || tournament.scoring !== 'time' || !match || match.status !== 'playing')
+    if (!tournament || tournament.scoring !== 'time' || tournament.format === 'salad' || !match || match.status !== 'playing')
       return;
     if (
       score?.a === null ||
@@ -886,6 +898,21 @@ export class TournamentStore {
     return this.tournament()?.entries.find((entry) => entry.id === id);
   }
 
+  matchSideName(match: Match, side: 'a' | 'b'): string {
+    const id = match[side];
+    const partner = side === 'a' ? match.partnerA : match.partnerB;
+    return [this.getEntry(id)?.name, partner ? this.getEntry(partner)?.name : undefined]
+      .filter(Boolean).join(' / ');
+  }
+
+  get restingPlayers(): Competitor[] {
+    const tournament = this.tournament();
+    if (!tournament || tournament.format !== 'salad' || tournament.round < 1) return [];
+    const playing = new Set(this.currentRoundMatches.flatMap((match) =>
+      [match.a, match.b, match.partnerA, match.partnerB]));
+    return tournament.entries.filter((entry) => !playing.has(entry.id));
+  }
+
   matchWinner(match: Match): 'a' | 'b' | null {
     const tournament = this.tournament();
     return tournament ? this.rules.matchWinner(match, tournament.scoring) : null;
@@ -894,7 +921,7 @@ export class TournamentStore {
   canShowDecidingPoint(match: Match): boolean {
     const score = match.sets[0];
     return Boolean(
-      this.tournament()?.scoring === 'time' &&
+      this.tournament()?.scoring === 'time' && this.tournament()?.format !== 'salad' &&
       match.status === 'playing' &&
       score?.a !== null &&
       score?.a !== undefined &&
@@ -909,8 +936,14 @@ export class TournamentStore {
     if (!tournament || tournament.status !== 'running' || match.status !== 'waiting') return false;
     const playing = tournament.matches.filter((item) => item.status === 'playing');
     if (playing.length >= tournament.courts) return false;
-    const busyEntries = new Set(playing.flatMap((item) => [item.a, item.b]));
-    return !busyEntries.has(match.a) && !busyEntries.has(match.b);
+    const busyEntries = new Set(playing.flatMap((item) => this.matchParticipants(item)));
+    return this.matchParticipants(match).every((id) => !busyEntries.has(id));
+  }
+
+  private matchParticipants(match: Match): string[] {
+    return [match.a, match.b, match.partnerA, match.partnerB].filter(
+      (id): id is string => id !== undefined,
+    );
   }
 
   private createSwissRound(tournament: Tournament, round: number): Match[] {
@@ -939,6 +972,14 @@ export class TournamentStore {
     const pairs = this.rules.pairSwiss(ordered, this.rules.priorMeetingKeys(tournament.matches));
     const matches = this.rules.expandPairs(tournament, pairs, round);
     this.tournament.update((current) => (current ? { ...current, byeIds } : current));
+    return matches;
+  }
+
+  private createSaladRound(tournament: Tournament, round: number): Match[] {
+    const { matches, rested } = this.rules.createSaladRound(tournament, round);
+    this.tournament.update((current) => current
+      ? { ...current, byeIds: [...current.byeIds, ...rested] }
+      : current);
     return matches;
   }
 

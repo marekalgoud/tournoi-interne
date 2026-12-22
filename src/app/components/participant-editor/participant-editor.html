@@ -5,7 +5,7 @@
       (assignLevels)="vm.setPlayerLevels($event.names, $event.level)"
     />
   }
-  @if (current.mode !== 'simple') {
+  @if (current.format !== 'salad' && current.mode !== 'simple') {
     <section
       class="unassigned-players my-3.5 mx-0 p-3.5 [border:1px_solid_var(--color-line-strong)] rounded-[12px] bg-surface-soft"
       aria-labelledby="unassigned-heading"
@@ -70,12 +70,12 @@
               entry.name
             }}</strong>
           }
-          @if (current.mode === 'simple' && entry.members[0]; as player) {
+          @if ((current.mode === 'simple' || current.format === 'salad') && entry.members[0]; as player) {
             @if (vm.playerLevel(player); as level) {
               <span class="text-ink-300 text-[10px]">Niveau {{ level }}</span>
             }
           }
-          @if (current.mode !== 'simple' && current.status === 'setup') {
+          @if (current.format !== 'salad' && current.mode !== 'simple' && current.status === 'setup') {
             @for (member of entry.members; track member) {
               <div
                 class="member-row flex items-center flex-wrap gap-2 py-1 px-0 text-ink-600 text-[11px]"
@@ -124,7 +124,7 @@
                 </button>
               </div>
             }
-          } @else if (entry.members.length && current.mode !== 'simple') {
+          } @else if (entry.members.length && current.mode !== 'simple' && current.format !== 'salad') {
             <span class="text-ink-300 text-[10px]">
               @for (member of entry.members; track member; let last = $last) {
                 {{ member }}
@@ -144,7 +144,7 @@
             >Poule {{ entry.pool }}</span
           >
         }
-        @if (current.status === 'setup' && current.mode === 'simple') {
+        @if (current.status === 'setup' && (current.mode === 'simple' || current.format === 'salad')) {
           <button
             class="text-button remove-player-button p-1 [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
             type="button"
@@ -170,7 +170,7 @@
     }
   </div>
   @if (current.status === 'setup') {
-    @if (current.mode !== 'simple') {
+    @if (current.format !== 'salad' && current.mode !== 'simple') {
       <div
         class="group-creation my-3.5 mx-0 p-3.5 [border:1px_solid_var(--color-line-strong)] rounded-[12px] bg-surface-soft flex flex-wrap items-end gap-2.5"
       >
@@ -249,7 +249,7 @@
       </button>
     </div>
   }
-  @if (current.status === 'setup' && current.mode === 'double') {
+  @if (current.status === 'setup' && current.mode === 'double' && current.format !== 'salad') {
     <div
       class="add-player-row draw-actions flex gap-2.5 mt-3.5 items-center justify-between text-ink-300 text-[11px] max-[640px]:flex-wrap"
     >
@@ -270,7 +270,9 @@
       <span class="draw-icon text-[18px] text-brand">⤨</span>
       <span>
         {{
-          current.mode === 'double'
+          current.format === 'salad'
+            ? 'Les paires seront tirées au sort à chaque ronde.'
+            : current.mode === 'double'
             ? 'Les paires peuvent être modifiées avant le lancement.'
             : current.mode === 'team'
               ? 'Les équipes peuvent être modifiées avant le lancement.'
