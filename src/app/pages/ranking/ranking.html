@@ -1,29 +1,29 @@
 @if (vm.tournament(); as current) {
-  <section class="page-section pt-[26px] max-[640px]:pt-[20px]">
+  <section class="page-section pt-6.5 max-[640px]:pt-5">
     <div
-      class="section-heading flex items-center justify-between gap-[16px] mb-[19px] max-[640px]:items-start max-[640px]:mb-[15px]"
+      class="section-heading flex items-center justify-between gap-4 mb-5 max-[640px]:items-start max-[640px]:mb-4"
     >
       <div>
         <div
-          class="eyebrow flex items-center gap-[8px] text-[10px] tracking-[1.5px] font-extrabold text-ink-400"
+          class="eyebrow flex items-center gap-2 text-[10px] tracking-[1.5px] font-extrabold text-ink-400"
         >
           LES RÉSULTATS
         </div>
         <h2
-          class="flex items-center gap-[9px] m-[5px_0_0] text-[22px] tracking-[-0.4px] text-ink-900 max-[640px]:text-[19px]"
+          class="flex items-center gap-2.5 mt-1.5 mx-0 mb-0 text-[22px] tracking-[-0.4px] text-ink-900 max-[640px]:text-[19px]"
         >
           {{ current.format === 'swiss' ? 'Classement général' : 'Classement des poules' }}
         </h2>
       </div>
       <span
-        class="ranking-live flex items-center gap-[8px] text-success text-[10px] font-bold max-[640px]:text-[9px] max-[640px]:whitespace-nowrap"
+        class="ranking-live flex items-center gap-2 text-success text-[10px] font-bold max-[640px]:text-[9px] max-[640px]:whitespace-nowrap"
         ><span
           class="status-dot w-[7px] h-[7px] inline-block rounded-[50%] bg-success-bright [box-shadow:0_0_0_3px_var(--color-success-soft)]"
         ></span>
         Mis à jour en direct</span
       >
     </div>
-    <p class="ranking-explainer m-[-7px_0_18px] text-ink-300 text-[11px]">
+    <p class="ranking-explainer -mt-2 mx-0 mb-4.5 text-ink-300 text-[11px]">
       Tri par victoires, puis différence de sets et différence de points.{{
         current.mode === 'team'
           ? ' En équipes, chaque rencontre individuelle gagnée compte pour le classement.'
@@ -32,7 +32,7 @@
     </p>
     @for (group of vm.standingsByPool; track group.pool) {
       @if (current.format === 'pools') {
-        <h3 class="pool-title m-[24px_0_10px] text-ocean-700 text-[14px]">
+        <h3 class="pool-title mt-6 mx-0 mb-2.5 text-ocean-700 text-[14px]">
           Poule {{ group.pool }}
         </h3>
       }
@@ -41,32 +41,32 @@
           <thead>
             <tr>
               <th
-                class="rank-col h-[39px] bg-page text-ink-300 text-[9px] tracking-[0.7px] font-extrabold p-[0_13px] w-[47px] text-center max-[640px]:p-[0_9px]"
+                class="rank-col h-[39px] bg-page text-ink-300 text-[9px] tracking-[0.7px] font-extrabold py-0 px-3.5 w-[47px] text-center max-[640px]:py-0 max-[640px]:px-2.5"
               >
                 #
               </th>
               <th
-                class="h-[39px] bg-page text-ink-300 text-[9px] tracking-[0.7px] font-extrabold p-[0_13px] max-[640px]:p-[0_9px]"
+                class="h-[39px] bg-page text-ink-300 text-[9px] tracking-[0.7px] font-extrabold py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5"
               >
                 Participant
               </th>
               <th
-                class="h-[39px] bg-page text-ink-300 text-[9px] tracking-[0.7px] font-extrabold p-[0_13px] max-[640px]:p-[0_9px]"
+                class="h-[39px] bg-page text-ink-300 text-[9px] tracking-[0.7px] font-extrabold py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5"
               >
                 J
               </th>
               <th
-                class="h-[39px] bg-page text-ink-300 text-[9px] tracking-[0.7px] font-extrabold p-[0_13px] max-[640px]:p-[0_9px]"
+                class="h-[39px] bg-page text-ink-300 text-[9px] tracking-[0.7px] font-extrabold py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5"
               >
                 V
               </th>
               <th
-                class="h-[39px] bg-page text-ink-300 text-[9px] tracking-[0.7px] font-extrabold p-[0_13px] max-[640px]:p-[0_9px]"
+                class="h-[39px] bg-page text-ink-300 text-[9px] tracking-[0.7px] font-extrabold py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5"
               >
                 Sets
               </th>
               <th
-                class="h-[39px] bg-page text-ink-300 text-[9px] tracking-[0.7px] font-extrabold p-[0_13px] max-[640px]:p-[0_9px]"
+                class="h-[39px] bg-page text-ink-300 text-[9px] tracking-[0.7px] font-extrabold py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5"
               >
                 Diff.
               </th>
@@ -79,7 +79,7 @@
                 [class.top-rank]="index === 0 && row.wins + row.byes > 0"
               >
                 <td
-                  class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] p-[0_13px] max-[640px]:p-[0_9px] max-[640px]:h-[45px]"
+                  class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5 max-[640px]:h-[45px]"
                 >
                   <span
                     class="rank-number text-ink-300 font-[750] text-[10px] [&.rank-gold]:inline-grid [&.rank-gold]:w-[24px] [&.rank-gold]:h-[24px] [&.rank-gold]:place-items-center [&.rank-gold]:rounded-[50%] [&.rank-gold]:bg-warning-soft [&.rank-gold]:text-warning-accent"
@@ -88,7 +88,7 @@
                   >
                 </td>
                 <td
-                  class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] p-[0_13px] max-[640px]:p-[0_9px] max-[640px]:h-[45px]"
+                  class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5 max-[640px]:h-[45px]"
                 >
                   <strong class="text-ink-800 text-[12px] max-[640px]:text-[11px]">{{
                     row.entry.name
@@ -100,25 +100,25 @@
                   }
                 </td>
                 <td
-                  class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] p-[0_13px] max-[640px]:p-[0_9px] max-[640px]:h-[45px]"
+                  class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5 max-[640px]:h-[45px]"
                 >
                   {{ row.played }}
                 </td>
                 <td
-                  class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] p-[0_13px] max-[640px]:p-[0_9px] max-[640px]:h-[45px]"
+                  class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5 max-[640px]:h-[45px]"
                 >
                   <span
-                    class="wins-cell inline-grid min-w-[21px] h-[21px] place-items-center p-[0_5px] rounded-[6px] bg-success-soft text-success font-extrabold"
+                    class="wins-cell inline-grid min-w-[21px] h-[21px] place-items-center py-0 px-1.5 rounded-[6px] bg-success-soft text-success font-extrabold"
                     >{{ row.wins + row.byes }}</span
                   >
                 </td>
                 <td
-                  class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] p-[0_13px] max-[640px]:p-[0_9px] max-[640px]:h-[45px]"
+                  class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5 max-[640px]:h-[45px]"
                 >
                   {{ row.sets }}–{{ row.setsAgainst }}
                 </td>
                 <td
-                  class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] p-[0_13px] max-[640px]:p-[0_9px] max-[640px]:h-[45px] [&.positive-diff]:text-success [&.positive-diff]:font-[750]"
+                  class="h-[49px] [border-top:1px_solid_var(--color-line-subtle)] text-ink-600 text-[11px] py-0 px-3.5 max-[640px]:py-0 max-[640px]:px-2.5 max-[640px]:h-[45px] [&.positive-diff]:text-success [&.positive-diff]:font-[750]"
                   [class.positive-diff]="row.sets - row.setsAgainst > 0"
                 >
                   {{ row.sets - row.setsAgainst > 0 ? '+' : '' }}{{ row.sets - row.setsAgainst }}
@@ -131,13 +131,13 @@
     }
     @if (current.status === 'running' && current.format === 'swiss') {
       <div
-        class="finish-tournament-row flex items-center justify-between gap-[12px] mt-[20px] p-[15px_17px] rounded-[11px] bg-accent-pale max-[640px]:items-start max-[640px]:flex-col"
+        class="finish-tournament-row flex items-center justify-between gap-3 mt-5 py-4 px-4.5 rounded-[11px] bg-accent-pale max-[640px]:items-start max-[640px]:flex-col"
       >
         <p class="m-0 text-ink-500 text-[12px]">
           Vous pouvez arrêter le tournoi à la fin de n’importe quelle ronde.
         </p>
         <button
-          class="button button-outline inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
+          class="button button-outline inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
           type="button"
           [disabled]="!vm.currentRoundComplete"
           (click)="vm.finishTournament()"

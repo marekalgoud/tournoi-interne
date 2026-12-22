@@ -1,16 +1,16 @@
 @if (vm.tournament(); as current) {
   <section
-    class="event-heading flex items-end justify-between m-[9px_0_23px] max-[640px]:items-start max-[640px]:gap-[12px] max-[640px]:m-[7px_0_17px]"
+    class="event-heading flex items-end justify-between mt-2.5 mx-0 mb-6 max-[640px]:items-start max-[640px]:gap-3 max-[640px]:mt-2 max-[640px]:mx-0 max-[640px]:mb-4.5"
   >
     <div>
       <div
-        class="eyebrow flex items-center gap-[8px] text-[10px] tracking-[1.5px] font-extrabold text-ink-400"
+        class="eyebrow flex items-center gap-2 text-[10px] tracking-[1.5px] font-extrabold text-ink-400"
       >
         <span class="eyebrow-mark h-[8px] w-[8px] rounded-[2px] bg-warning-light"></span> JOURNÉE CLUB ·
         BAD’ A CHAZ’
       </div>
       <h1
-        class="text-[31px] tracking-[-0.8px] m-[9px_0_5px] text-ink-900 max-[640px]:text-[25px]"
+        class="text-[31px] tracking-[-0.8px] mt-2.5 mx-0 mb-1.5 text-ink-900 max-[640px]:text-[25px]"
       >
         {{ current.name }}
       </h1>
@@ -24,14 +24,14 @@
               ? 'Double'
               : 'Par équipes'
         }}
-        <span class="dot-separator p-[0_7px] text-ink-100">·</span>
+        <span class="dot-separator py-0 px-2 text-ink-100">·</span>
         {{ current.format === 'swiss' ? 'Ronde suisse' : current.poolCount + ' poules' }}
-        <span class="dot-separator p-[0_7px] text-ink-100">·</span>
+        <span class="dot-separator py-0 px-2 text-ink-100">·</span>
         {{ current.courts }} terrains
       </p>
     </div>
     <span
-      class="tournament-status flex items-center gap-[9px] bg-line-subtle p-[9px_13px] rounded-[20px] text-[11px] font-bold text-ink-500 max-[640px]:p-[7px_9px] max-[640px]:text-[9px] max-[640px]:whitespace-nowrap [&.status-live]:text-success [&.status-live]:bg-success-soft [&.status-finished]:text-ink-600"
+      class="tournament-status flex items-center gap-2.5 bg-line-subtle py-2.5 px-3.5 rounded-[20px] text-[11px] font-bold text-ink-500 max-[640px]:py-2 max-[640px]:px-2.5 max-[640px]:text-[9px] max-[640px]:whitespace-nowrap [&.status-live]:text-success [&.status-live]:bg-success-soft [&.status-finished]:text-ink-600"
       [class.status-live]="current.status === 'running'"
       [class.status-finished]="current.status === 'finished'"
     >
@@ -49,11 +49,11 @@
   </section>
 
   <section
-    class="summary-grid grid [grid-template-columns:repeat(3,_minmax(0,_1fr))] gap-[14px] mb-[24px] max-[640px]:gap-[7px] max-[640px]:mb-[17px]"
+    class="summary-grid grid [grid-template-columns:repeat(3,_minmax(0,_1fr))] gap-3.5 mb-6 max-[640px]:gap-2 max-[640px]:mb-4.5"
     aria-label="Résumé du tournoi"
   >
     <article
-      class="summary-card flex items-center gap-[13px] p-[17px_19px] bg-surface [border:1px_solid_var(--color-line)] rounded-[14px] [box-shadow:0_3px_12px_var(--color-shadow-subtle)] max-[640px]:gap-[8px] max-[640px]:p-[11px_9px] max-[640px]:rounded-[11px] max-[380px]:flex-col max-[380px]:items-start"
+      class="summary-card flex items-center gap-3.5 py-4.5 px-5 bg-surface [border:1px_solid_var(--color-line)] rounded-[14px] [box-shadow:0_3px_12px_var(--color-shadow-subtle)] max-[640px]:gap-2 max-[640px]:py-3 max-[640px]:px-2.5 max-[640px]:rounded-[11px] max-[380px]:flex-col max-[380px]:items-start"
     >
       <div
         class="summary-icon icon-players w-[40px] h-[40px] grid place-items-center rounded-[12px] text-[18px] font-bold bg-accent-soft text-brand min-[381px]:max-[640px]:w-[31px] min-[381px]:max-[640px]:h-[31px] max-[640px]:text-[15px] max-[640px]:rounded-[9px] max-[380px]:w-[28px] max-[380px]:h-[28px]"
@@ -64,13 +64,13 @@
         <span
           class="summary-value block text-[21px] font-extrabold leading-[1.15] tracking-[-0.5px] text-ink-900 min-[381px]:max-[640px]:text-[17px] max-[380px]:text-[16px]"
           >{{ current.entries.length }}</span><span
-          class="summary-label block mt-[3px] text-[11px] text-ink-400 min-[381px]:max-[640px]:text-[9px] max-[380px]:text-[8px]"
+          class="summary-label block mt-1 text-[11px] text-ink-400 min-[381px]:max-[640px]:text-[9px] max-[380px]:text-[8px]"
           >Participants</span
         >
       </div>
     </article>
     <article
-      class="summary-card flex items-center gap-[13px] p-[17px_19px] bg-surface [border:1px_solid_var(--color-line)] rounded-[14px] [box-shadow:0_3px_12px_var(--color-shadow-subtle)] max-[640px]:gap-[8px] max-[640px]:p-[11px_9px] max-[640px]:rounded-[11px] max-[380px]:flex-col max-[380px]:items-start"
+      class="summary-card flex items-center gap-3.5 py-4.5 px-5 bg-surface [border:1px_solid_var(--color-line)] rounded-[14px] [box-shadow:0_3px_12px_var(--color-shadow-subtle)] max-[640px]:gap-2 max-[640px]:py-3 max-[640px]:px-2.5 max-[640px]:rounded-[11px] max-[380px]:flex-col max-[380px]:items-start"
     >
       <div
         class="summary-icon icon-play w-[40px] h-[40px] grid place-items-center rounded-[12px] text-[18px] font-bold bg-warning-soft text-warning-bright min-[381px]:max-[640px]:w-[31px] min-[381px]:max-[640px]:h-[31px] max-[640px]:text-[15px] max-[640px]:rounded-[9px] max-[380px]:w-[28px] max-[380px]:h-[28px]"
@@ -85,13 +85,13 @@
             / {{ vm.stats.total }}</small
           ></span
         ><span
-          class="summary-label block mt-[3px] text-[11px] text-ink-400 min-[381px]:max-[640px]:text-[9px] max-[380px]:text-[8px]"
+          class="summary-label block mt-1 text-[11px] text-ink-400 min-[381px]:max-[640px]:text-[9px] max-[380px]:text-[8px]"
           >Matchs joués</span
         >
       </div>
     </article>
     <article
-      class="summary-card flex items-center gap-[13px] p-[17px_19px] bg-surface [border:1px_solid_var(--color-line)] rounded-[14px] [box-shadow:0_3px_12px_var(--color-shadow-subtle)] max-[640px]:gap-[8px] max-[640px]:p-[11px_9px] max-[640px]:rounded-[11px] max-[380px]:flex-col max-[380px]:items-start"
+      class="summary-card flex items-center gap-3.5 py-4.5 px-5 bg-surface [border:1px_solid_var(--color-line)] rounded-[14px] [box-shadow:0_3px_12px_var(--color-shadow-subtle)] max-[640px]:gap-2 max-[640px]:py-3 max-[640px]:px-2.5 max-[640px]:rounded-[11px] max-[380px]:flex-col max-[380px]:items-start"
     >
       <div
         class="summary-icon icon-court w-[40px] h-[40px] grid place-items-center rounded-[12px] text-[18px] font-bold bg-info-soft text-info min-[381px]:max-[640px]:w-[31px] min-[381px]:max-[640px]:h-[31px] max-[640px]:text-[15px] max-[640px]:rounded-[9px] max-[380px]:w-[28px] max-[380px]:h-[28px]"
@@ -106,7 +106,7 @@
             / {{ current.courts }}</small
           ></span
         ><span
-          class="summary-label block mt-[3px] text-[11px] text-ink-400 min-[381px]:max-[640px]:text-[9px] max-[380px]:text-[8px]"
+          class="summary-label block mt-1 text-[11px] text-ink-400 min-[381px]:max-[640px]:text-[9px] max-[380px]:text-[8px]"
           >Terrains occupés</span
         >
       </div>
@@ -114,26 +114,26 @@
   </section>
 
   <nav
-    class="tabs flex items-center gap-[7px] p-[0_0_11px] [border-bottom:1px_solid_var(--color-line-strong)] max-[640px]:gap-[3px] max-[640px]:justify-between"
+    class="tabs flex items-center gap-2 pt-0 px-0 pb-3 [border-bottom:1px_solid_var(--color-line-strong)] max-[640px]:gap-1 max-[640px]:justify-between"
     aria-label="Sections du tournoi"
   >
     <a
-      class="[border:0] bg-transparent text-ink-400 p-[11px_15px] rounded-[9px] text-[13px] font-bold cursor-pointer no-underline [&:hover]:bg-line-subtle [&:hover]:text-ocean-700 [&.active]:bg-accent-soft [&.active]:text-brand-hover"
+      class="[border:0] bg-transparent text-ink-400 py-3 px-4 rounded-[9px] text-[13px] font-bold cursor-pointer no-underline [&:hover]:bg-line-subtle [&:hover]:text-ocean-700 [&.active]:bg-accent-soft [&.active]:text-brand-hover"
       routerLink="rencontres"
       routerLinkActive="active"
-      ><span class="text-[15px] mr-[6px] [vertical-align:-1px]">◷</span> Rencontres</a
+      ><span class="text-[15px] mr-1.5 [vertical-align:-1px]">◷</span> Rencontres</a
     >
     <a
-      class="[border:0] bg-transparent text-ink-400 p-[11px_15px] rounded-[9px] text-[13px] font-bold cursor-pointer no-underline [&:hover]:bg-line-subtle [&:hover]:text-ocean-700 [&.active]:bg-accent-soft [&.active]:text-brand-hover"
+      class="[border:0] bg-transparent text-ink-400 py-3 px-4 rounded-[9px] text-[13px] font-bold cursor-pointer no-underline [&:hover]:bg-line-subtle [&:hover]:text-ocean-700 [&.active]:bg-accent-soft [&.active]:text-brand-hover"
       routerLink="participants"
       routerLinkActive="active"
-      ><span class="text-[15px] mr-[6px] [vertical-align:-1px]">♟</span> Participants</a
+      ><span class="text-[15px] mr-1.5 [vertical-align:-1px]">♟</span> Participants</a
     >
     <a
-      class="[border:0] bg-transparent text-ink-400 p-[11px_15px] rounded-[9px] text-[13px] font-bold cursor-pointer no-underline [&:hover]:bg-line-subtle [&:hover]:text-ocean-700 [&.active]:bg-accent-soft [&.active]:text-brand-hover"
+      class="[border:0] bg-transparent text-ink-400 py-3 px-4 rounded-[9px] text-[13px] font-bold cursor-pointer no-underline [&:hover]:bg-line-subtle [&:hover]:text-ocean-700 [&.active]:bg-accent-soft [&.active]:text-brand-hover"
       routerLink="classement"
       routerLinkActive="active"
-      ><span class="text-[15px] mr-[6px] [vertical-align:-1px]">▤</span> Classement</a
+      ><span class="text-[15px] mr-1.5 [vertical-align:-1px]">▤</span> Classement</a
     >
   </nav>
   <router-outlet />

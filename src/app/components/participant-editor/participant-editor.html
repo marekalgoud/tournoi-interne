@@ -7,20 +7,20 @@
   }
   @if (current.mode !== 'simple') {
     <section
-      class="unassigned-players m-[14px_0] p-[14px] [border:1px_solid_var(--color-line-strong)] rounded-[12px] bg-surface-soft"
+      class="unassigned-players my-3.5 mx-0 p-3.5 [border:1px_solid_var(--color-line-strong)] rounded-[12px] bg-surface-soft"
       aria-labelledby="unassigned-heading"
     >
-      <h3 class="m-[0_0_6px] text-ink-800 text-[13px]" id="unassigned-heading">
+      <h3 class="mt-0 mx-0 mb-1.5 text-ink-800 text-[13px]" id="unassigned-heading">
         Joueurs sans {{ current.mode === 'double' ? 'paire' : 'équipe' }} ({{
           current.unassignedPlayers.length
         }})
       </h3>
-      <p class="m-[0_0_8px] text-ink-500 text-[11px]">
+      <p class="mt-0 mx-0 mb-2 text-ink-500 text-[11px]">
         Ces joueurs restent en réserve et ne participent pas aux rencontres.
       </p>
       @for (player of current.unassignedPlayers; track player) {
         <div
-          class="member-row flex items-center flex-wrap gap-[7px] p-[3px_0] text-ink-600 text-[11px]"
+          class="member-row flex items-center flex-wrap gap-2 py-1 px-0 text-ink-600 text-[11px]"
         >
           <span class="min-w-[90px] [overflow-wrap:anywhere]">{{ player }}</span>
           @if (vm.playerLevel(player); as level) {
@@ -28,7 +28,7 @@
           }
           @if (current.status === 'setup') {
             <button
-              class="text-button remove-player-button p-[4px] [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
+              class="text-button remove-player-button p-1 [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
               type="button"
               [attr.aria-label]="'Supprimer ' + player + ' du tournoi'"
               (click)="vm.removeUnassignedPlayer(player)"
@@ -38,25 +38,25 @@
           }
         </div>
       } @empty {
-        <p class="m-[0_0_8px] text-ink-500 text-[11px]">Aucun joueur disponible.</p>
+        <p class="mt-0 mx-0 mb-2 text-ink-500 text-[11px]">Aucun joueur disponible.</p>
       }
     </section>
   }
   <div class="participants-list overflow-hidden [border:1px_solid_var(--color-line)] rounded-[13px] bg-surface">
     @for (entry of current.entries; track entry.id; let i = $index) {
       <article
-        class="participant-row flex items-center gap-[14px] min-h-[62px] p-[10px_17px] [border-bottom:1px_solid_var(--color-line-subtle)] [&:last-child]:[border-bottom:0] max-[640px]:gap-[9px] max-[640px]:p-[9px_10px] max-[640px]:flex-wrap"
+        class="participant-row flex items-center gap-3.5 min-h-[62px] py-2.5 px-4.5 [border-bottom:1px_solid_var(--color-line-subtle)] [&:last-child]:[border-bottom:0] max-[640px]:gap-2.5 max-[640px]:py-2.5 max-[640px]:px-2.5 max-[640px]:flex-wrap"
       >
         <span
           class="participant-number w-[29px] h-[29px] grid place-items-center flex-none rounded-[9px] bg-line-subtle text-ink-300 text-[10px] font-extrabold"
           >{{ (i + 1).toString().padStart(2, '0') }}</span
         >
         <div
-          class="participant-details flex flex-1 flex-col gap-[3px] min-w-0 max-[640px]:[flex-basis:calc(100%_-_40px)]"
+          class="participant-details flex flex-1 flex-col gap-1 min-w-0 max-[640px]:[flex-basis:calc(100%_-_40px)]"
         >
           @if (current.mode === 'team' && current.status !== 'finished') {
             <input
-              class="team-name-input w-full max-w-[240px] p-[6px_8px] [border:1px_solid_var(--color-input-border)] rounded-[7px] bg-surface-soft text-ink-800 text-[12px] font-[750] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[outline:2px_solid_var(--color-brand-focus)]"
+              class="team-name-input w-full max-w-[240px] py-1.5 px-2 [border:1px_solid_var(--color-input-border)] rounded-[7px] bg-surface-soft text-ink-800 text-[12px] font-[750] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[outline:2px_solid_var(--color-brand-focus)]"
               type="text"
               [ngModel]="vm.entryNameDrafts[entry.id] ?? entry.name"
               [name]="'teamName-' + entry.id"
@@ -78,14 +78,14 @@
           @if (current.mode !== 'simple' && current.status === 'setup') {
             @for (member of entry.members; track member) {
               <div
-                class="member-row flex items-center flex-wrap gap-[7px] p-[3px_0] text-ink-600 text-[11px]"
+                class="member-row flex items-center flex-wrap gap-2 py-1 px-0 text-ink-600 text-[11px]"
               >
                 <span class="min-w-[90px] [overflow-wrap:anywhere]">{{ member }}</span>
                 @if (vm.playerLevel(member); as level) {
                   <span class="text-ink-300 text-[10px]">Niveau {{ level }}</span>
                 }
                 <button
-                  class="text-button remove-player-button p-[4px] [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
+                  class="text-button remove-player-button p-1 [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
                   type="button"
                   [attr.aria-label]="'Retirer ' + member + ' de ' + entry.name"
                   (click)="vm.removePlayer(entry.id, member)"
@@ -101,12 +101,12 @@
               (current.mode === 'team' || entry.members.length < 2)
             ) {
               <div
-                class="member-row flex items-center flex-wrap gap-[7px] p-[3px_0] text-ink-600 text-[11px]"
+                class="member-row flex items-center flex-wrap gap-2 py-1 px-0 text-ink-600 text-[11px]"
               >
                 <label>
                   <span class="sr-only">Joueur disponible pour {{ entry.name }}</span>
                   <select
-                    class="max-w-[170px] min-h-[34px] p-[6px_8px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-700 text-[10px]"
+                    class="max-w-[170px] min-h-[34px] py-1.5 px-2 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-700 text-[10px]"
                     [(ngModel)]="vm.assignmentDrafts[entry.id]"
                   >
                     <option value="">Choisir un joueur</option>
@@ -116,7 +116,7 @@
                   </select>
                 </label>
                 <button
-                  class="text-button p-[4px] [border:0] bg-transparent text-brand text-[12px] font-[750] cursor-pointer [&:hover]:underline"
+                  class="text-button p-1 [border:0] bg-transparent text-brand text-[12px] font-[750] cursor-pointer [&:hover]:underline"
                   type="button"
                   (click)="vm.assignPlayer(entry.id)"
                 >
@@ -140,13 +140,13 @@
         </div>
         @if (current.format === 'pools') {
           <span
-            class="pool-badge p-[6px_9px] rounded-[20px] bg-accent-pale text-ocean-500 text-[10px] font-bold"
+            class="pool-badge py-1.5 px-2.5 rounded-[20px] bg-accent-pale text-ocean-500 text-[10px] font-bold"
             >Poule {{ entry.pool }}</span
           >
         }
         @if (current.status === 'setup' && current.mode === 'simple') {
           <button
-            class="text-button remove-player-button p-[4px] [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
+            class="text-button remove-player-button p-1 [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
             type="button"
             [attr.aria-label]="'Supprimer ' + entry.name"
             (click)="vm.removePlayer(entry.id, entry.members[0])"
@@ -158,7 +158,7 @@
           current.status === 'setup' && current.mode !== 'simple' && entry.members.length === 0
         ) {
           <button
-            class="text-button remove-player-button p-[4px] [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
+            class="text-button remove-player-button p-1 [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
             type="button"
             [attr.aria-label]="'Supprimer ' + entry.name"
             (click)="vm.removeEmptyGroup(entry.id)"
@@ -172,7 +172,7 @@
   @if (current.status === 'setup') {
     @if (current.mode !== 'simple') {
       <div
-        class="group-creation m-[14px_0] p-[14px] [border:1px_solid_var(--color-line-strong)] rounded-[12px] bg-surface-soft flex flex-wrap items-end gap-[10px]"
+        class="group-creation my-3.5 mx-0 p-3.5 [border:1px_solid_var(--color-line-strong)] rounded-[12px] bg-surface-soft flex flex-wrap items-end gap-2.5"
       >
         <h3 class="m-0 text-ink-800 text-[13px] [flex-basis:100%]">
           Créer {{ current.mode === 'double' ? 'une paire' : 'une équipe' }}
@@ -186,11 +186,11 @@
           }
         </p>
         @for (selected of vm.groupDraft; track $index; let i = $index) {
-          <div class="group-slot flex gap-[6px] items-end">
-            <label class="flex gap-[6px] flex-col text-ink-600 text-[11px]">
+          <div class="group-slot flex gap-1.5 items-end">
+            <label class="flex gap-1.5 flex-col text-ink-600 text-[11px]">
               Joueur {{ i + 1 }}
               <select
-                class="max-w-[170px] min-h-[34px] p-[6px_8px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-700 text-[10px]"
+                class="max-w-[170px] min-h-[34px] py-1.5 px-2 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-700 text-[10px]"
                 [ngModel]="selected"
                 (ngModelChange)="vm.setGroupDraftPlayer(i, $event)"
               >
@@ -202,7 +202,7 @@
             </label>
             @if (current.mode === 'team' && vm.groupDraft.length > 1) {
               <button
-                class="text-button remove-player-button p-[4px] [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
+                class="text-button remove-player-button p-1 [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
                 type="button"
                 [attr.aria-label]="'Retirer la sélection du joueur ' + (i + 1)"
                 (click)="vm.removeGroupSlot(i)"
@@ -214,7 +214,7 @@
         }
         @if (current.mode === 'team') {
           <button
-            class="text-button p-[4px] [border:0] bg-transparent text-brand text-[12px] font-[750] cursor-pointer [&:hover]:underline"
+            class="text-button p-1 [border:0] bg-transparent text-brand text-[12px] font-[750] cursor-pointer [&:hover]:underline"
             type="button"
             (click)="vm.addGroupSlot()"
           >
@@ -222,7 +222,7 @@
           </button>
         }
         <button
-          class="button button-outline inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+          class="button button-outline inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
           type="button"
           (click)="vm.createGroup()"
         >
@@ -230,9 +230,9 @@
         </button>
       </div>
     }
-    <div class="add-player-row flex gap-[9px] mt-[14px] max-[640px]:flex-wrap">
+    <div class="add-player-row flex gap-2.5 mt-3.5 max-[640px]:flex-wrap">
       <input
-        class="flex-1 min-w-0 p-[9px_11px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-[12px] w-full min-h-[39px] text-ink-800 font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)] max-[640px]:min-w-[130px]"
+        class="flex-1 min-w-0 py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-[12px] w-full min-h-[39px] text-ink-800 font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)] max-[640px]:min-w-[130px]"
         type="text"
         [(ngModel)]="vm.participantName"
         name="participantName"
@@ -241,7 +241,7 @@
         (keydown.enter)="vm.addParticipant()"
       />
       <button
-        class="button button-outline inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+        class="button button-outline inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
         type="button"
         (click)="vm.addParticipant()"
       >
@@ -251,11 +251,11 @@
   }
   @if (current.status === 'setup' && current.mode === 'double') {
     <div
-      class="add-player-row draw-actions flex gap-[9px] mt-[14px] items-center justify-between text-ink-300 text-[11px] max-[640px]:flex-wrap"
+      class="add-player-row draw-actions flex gap-2.5 mt-3.5 items-center justify-between text-ink-300 text-[11px] max-[640px]:flex-wrap"
     >
       <span>Pas convaincu par le tirage ?</span>
       <button
-        class="button button-outline inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+        class="button button-outline inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
         type="button"
         (click)="vm.redrawDoubles()"
       >
@@ -265,7 +265,7 @@
   }
   @if (current.status === 'setup') {
     <div
-      class="draw-summary flex items-center gap-[10px] mt-[16px] p-[12px_14px] bg-accent-pale rounded-[9px] text-ink-500 text-[11px]"
+      class="draw-summary flex items-center gap-2.5 mt-4 py-3 px-3.5 bg-accent-pale rounded-[9px] text-ink-500 text-[11px]"
     >
       <span class="draw-icon text-[18px] text-brand">⤨</span>
       <span>

@@ -1,57 +1,57 @@
 <section
-  class="welcome-layout grid [grid-template-columns:minmax(0,_1fr)_minmax(370px,_470px)] items-center gap-[8%] max-w-[1070px] m-[26px_auto_0] max-[800px]:[grid-template-columns:minmax(0,_1fr)_minmax(340px,_430px)] min-[641px]:max-[800px]:gap-[4%] max-[640px]:flex max-[640px]:flex-col max-[640px]:items-stretch max-[640px]:gap-[12px] max-[640px]:mt-[8px]"
+  class="welcome-layout grid [grid-template-columns:minmax(0,_1fr)_minmax(370px,_470px)] items-center gap-layout-wide max-w-[1070px] mt-6.5 mx-auto mb-0 max-[800px]:[grid-template-columns:minmax(0,_1fr)_minmax(340px,_430px)] min-[641px]:max-[800px]:gap-layout-compact max-[640px]:flex max-[640px]:flex-col max-[640px]:items-stretch max-[640px]:gap-3 max-[640px]:mt-2"
 >
-  <div class="welcome-copy p-[25px_0] max-[640px]:p-[9px_2px_6px]">
+  <div class="welcome-copy py-6.5 px-0 max-[640px]:pt-2.5 max-[640px]:px-0.5 max-[640px]:pb-1.5">
     <div
-      class="eyebrow flex items-center gap-[8px] text-[10px] tracking-[1.5px] font-extrabold text-ink-400"
+      class="eyebrow flex items-center gap-2 text-[10px] tracking-[1.5px] font-extrabold text-ink-400"
     >
       <span class="eyebrow-mark h-[8px] w-[8px] rounded-[2px] bg-warning-light"></span> BAD’ A CHAZ’ ·
       TOURNOI CLUB
     </div>
     @if (hasTournaments()) {
       <h2
-        class="m-[17px_0_13px] text-ink-900 text-[clamp(30px,_4vw,_44px)] leading-[1.12] tracking-[-1px]"
+        class="mt-4.5 mx-0 mb-3.5 text-ink-900 text-[clamp(30px,_4vw,_44px)] leading-[1.12] tracking-[-1px]"
       >
         Créer un nouveau <span class="text-brand">tournoi.</span>
       </h2>
     } @else {
       <h1
-        class="m-[17px_0_13px] text-ink-900 text-[clamp(36px,_5vw,_53px)] leading-[1.12] tracking-[-2px] min-[641px]:max-[800px]:text-[39px] max-[640px]:text-[37px] max-[640px]:m-[13px_0_9px]"
+        class="mt-4.5 mx-0 mb-3.5 text-ink-900 text-[clamp(36px,_5vw,_53px)] leading-[1.12] tracking-[-2px] min-[641px]:max-[800px]:text-[39px] max-[640px]:text-[37px] max-[640px]:mt-3.5 max-[640px]:mx-0 max-[640px]:mb-2.5"
       >
         La journée de tournoi,<br /><span class="text-brand">bien organisée.</span>
       </h1>
     }
     <p
-      class="max-w-[440px] mb-[21px] text-ink-400 text-[14px] leading-[1.8] max-[640px]:text-[12px] max-[640px]:leading-[1.65] max-[640px]:mb-[12px]"
+      class="max-w-[440px] mb-5.5 text-ink-400 text-[14px] leading-[1.8] max-[640px]:text-[12px] max-[640px]:leading-[1.65] max-[640px]:mb-3"
     >
       Composez vos poules, lancez les matchs et suivez le classement. Tout reste sur cet appareil,
       même hors connexion.
     </p>
     <div
-      class="welcome-perks flex flex-wrap gap-[9px] text-success-muted text-[10px] font-bold max-[640px]:gap-[6px]"
+      class="welcome-perks flex flex-wrap gap-2.5 text-success-muted text-[10px] font-bold max-[640px]:gap-1.5"
     >
       <span
-        class="p-[8px_10px] rounded-[20px] bg-success-soft max-[640px]:p-[7px_8px] max-[640px]:text-[9px]"
+        class="py-2 px-2.5 rounded-[20px] bg-success-soft max-[640px]:py-2 max-[640px]:px-2 max-[640px]:text-[9px]"
         >✓ Sans compte</span
       ><span
-        class="p-[8px_10px] rounded-[20px] bg-success-soft max-[640px]:p-[7px_8px] max-[640px]:text-[9px]"
+        class="py-2 px-2.5 rounded-[20px] bg-success-soft max-[640px]:py-2 max-[640px]:px-2 max-[640px]:text-[9px]"
         >✓ Fonctionne hors ligne</span
       ><span
-        class="p-[8px_10px] rounded-[20px] bg-success-soft max-[640px]:p-[7px_8px] max-[640px]:text-[9px]"
+        class="py-2 px-2.5 rounded-[20px] bg-success-soft max-[640px]:py-2 max-[640px]:px-2 max-[640px]:text-[9px]"
         >✓ Sauvegarde locale</span
       >
     </div>
   </div>
   <div
-    class="create-card p-[25px] bg-surface [border:1px_solid_var(--color-line)] rounded-[17px] [box-shadow:0_12px_35px_var(--color-shadow-card)] max-[640px]:p-[18px_16px] max-[640px]:rounded-[14px]"
+    class="create-card p-6.5 bg-surface [border:1px_solid_var(--color-line)] rounded-[17px] [box-shadow:0_12px_35px_var(--color-shadow-card)] max-[640px]:py-4.5 max-[640px]:px-4 max-[640px]:rounded-[14px]"
   >
-    <div class="create-card-header flex items-center gap-[13px] mb-[20px] max-[640px]:mb-[16px]">
+    <div class="create-card-header flex items-center gap-3.5 mb-5 max-[640px]:mb-4">
       <span
         class="card-icon w-[42px] h-[42px] grid place-items-center rounded-[12px] bg-accent-soft text-brand text-[23px]"
         >＋</span
       >
       <div>
-        <h2 class="m-[0_0_3px] text-ink-900 text-[17px]">
+        <h2 class="mt-0 mx-0 mb-1 text-ink-900 text-[17px]">
           {{ vm.creationStep() === 'players' ? '1. Les participants' : '2. Configuration' }}
         </h2>
         <p class="m-0 text-ink-300 text-[11px]">
@@ -64,29 +64,29 @@
       </div>
     </div>
     <div
-      class="creation-steps grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-[4px] m-[-4px_0_16px] p-[4px] rounded-[9px] bg-line-subtle"
+      class="creation-steps grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-1 -mt-1 mx-0 mb-4 p-1 rounded-[9px] bg-line-subtle"
       aria-label="Étapes de création"
     >
       <span
-        class="p-[8px_6px] rounded-[7px] text-ink-300 text-[10px] font-bold text-center [&.active]:bg-surface [&.active]:text-brand [&.active]:[box-shadow:0_1px_5px_var(--color-shadow-control)]"
+        class="py-2 px-1.5 rounded-[7px] text-ink-300 text-[10px] font-bold text-center [&.active]:bg-surface [&.active]:text-brand [&.active]:[box-shadow:0_1px_5px_var(--color-shadow-control)]"
         [class.active]="vm.creationStep() === 'players'"
         >1 · Participants</span
       >
       <span
-        class="p-[8px_6px] rounded-[7px] text-ink-300 text-[10px] font-bold text-center [&.active]:bg-surface [&.active]:text-brand [&.active]:[box-shadow:0_1px_5px_var(--color-shadow-control)]"
+        class="py-2 px-1.5 rounded-[7px] text-ink-300 text-[10px] font-bold text-center [&.active]:bg-surface [&.active]:text-brand [&.active]:[box-shadow:0_1px_5px_var(--color-shadow-control)]"
         [class.active]="vm.creationStep() === 'configuration'"
         >2 · Configuration</span
       >
     </div>
     @if (vm.creationStep() === 'players') {
       <label
-        class="field flex flex-col gap-[6px] text-ink-600 text-[10px] font-[750]"
+        class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]"
         for="newPlayerName"
         >Ajouter un joueur</label
       >
-      <div class="add-player-row flex gap-[9px] mt-[14px] max-[640px]:flex-wrap">
+      <div class="add-player-row flex gap-2.5 mt-3.5 max-[640px]:flex-wrap">
         <input
-          class="flex-1 min-w-0 p-[9px_11px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-[12px] w-full min-h-[39px] text-ink-800 font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)] max-[640px]:min-w-[130px]"
+          class="flex-1 min-w-0 py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-[12px] w-full min-h-[39px] text-ink-800 font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)] max-[640px]:min-w-[130px]"
           id="newPlayerName"
           type="text"
           [(ngModel)]="vm.newPlayerName"
@@ -95,7 +95,7 @@
           (keydown.enter)="vm.addDraftPlayer()"
         />
         <select
-          class="min-h-[39px] p-[9px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px]"
+          class="min-h-[39px] p-2.5 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px]"
           [(ngModel)]="vm.newPlayerLevel"
           name="newPlayerLevel"
           aria-label="Niveau du joueur"
@@ -106,26 +106,26 @@
           }
         </select>
         <button
-          class="button button-outline inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+          class="button button-outline inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
           type="button"
           (click)="vm.addDraftPlayer()"
         >
           ＋ Ajouter
         </button>
       </div>
-      <label class="field flex flex-col gap-[6px] text-ink-600 text-[10px] font-[750] mt-[14px]">
+      <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] mt-3.5">
         Ajouter un groupe (un joueur par ligne)
         <textarea
-          class="w-full min-h-[77px] p-[9px_11px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [resize:vertical] leading-[1.55] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+          class="w-full min-h-[120px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [resize:vertical] leading-[1.55] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
           [(ngModel)]="vm.newPlayerGroup"
           name="playerGroup"
           rows="3"
           placeholder="Alice&#10;Camille&#10;Morgan&#10;Sacha"
         ></textarea>
       </label>
-      <div class="flex flex-wrap gap-[9px] mt-[8px]">
+      <div class="flex flex-wrap gap-2.5 mt-2">
         <select
-          class="min-h-[39px] p-[9px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px]"
+          class="min-h-[39px] p-2.5 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px]"
           [(ngModel)]="vm.newGroupLevel"
           name="newGroupLevel"
           aria-label="Niveau du groupe"
@@ -136,14 +136,14 @@
           }
         </select>
         <button
-          class="min-h-[42px] p-[0_16px] [border:1px_solid_var(--color-line-strong)] rounded-[10px] bg-surface text-ink-700 text-[12px] font-bold cursor-pointer"
+          class="min-h-[42px] py-0 px-4 [border:1px_solid_var(--color-line-strong)] rounded-[10px] bg-surface text-ink-700 text-[12px] font-bold cursor-pointer"
           type="button"
           (click)="vm.addDraftGroup()"
         >
           ＋ Ajouter le groupe
         </button>
       </div>
-      <label class="field flex flex-col gap-[6px] text-ink-600 text-[10px] font-[750] mt-[14px]">
+      <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] mt-3.5">
         Importer des joueurs (CSV)
         <input
           #csvInput
@@ -158,7 +158,7 @@
           point-virgule.
         </small>
       </label>
-      <p class="mt-[14px] mb-0 text-ink-600 text-[11px]" aria-live="polite">
+      <p class="mt-3.5 mb-0 text-ink-600 text-[11px]" aria-live="polite">
         {{ vm.draftPlayerCount }} joueur{{ vm.draftPlayerCount === 1 ? '' : 's' }} inscrit{{
           vm.draftPlayerCount === 1 ? '' : 's'
         }}. Liste enregistrée sur cet appareil.
@@ -179,7 +179,7 @@
         />
       }
       <button
-        class="button button-primary create-button inline-flex items-center justify-center gap-[10px] min-h-[45px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-surface bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] w-full mt-[17px] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+        class="button button-primary create-button inline-flex items-center justify-center gap-2.5 min-h-[45px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-on-brand bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] w-full mt-4.5 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
         type="button"
         [disabled]="vm.importingPlayers()"
         (click)="vm.goToTournamentConfiguration()"
@@ -187,22 +187,22 @@
         Configurer le tournoi <span aria-hidden="true">→</span>
       </button>
     } @else {
-      <div class="form-grid grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-[13px]">
+      <div class="form-grid grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-3.5">
         <label
-          class="field field-wide flex flex-col gap-[6px] text-ink-600 text-[10px] font-[750] [&.field-wide]:[grid-column:1/-1]"
+          class="field field-wide flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] [&.field-wide]:[grid-column:1/-1]"
           >Nom du tournoi
           <input
-            class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
             type="text"
             [(ngModel)]="vm.newName"
             name="tournamentName"
             placeholder="Ex. Tournoi de rentrée"
           />
         </label>
-        <label class="field flex flex-col gap-[6px] text-ink-600 text-[10px] font-[750]"
+        <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]"
           >Nombre de terrains
           <input
-            class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
             type="number"
             min="1"
             max="30"
@@ -210,10 +210,10 @@
             name="courtCount"
           />
         </label>
-        <label class="field flex flex-col gap-[6px] text-ink-600 text-[10px] font-[750]"
+        <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]"
           >Discipline
           <select
-            class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
             [(ngModel)]="vm.newMode"
             name="mode"
           >
@@ -222,10 +222,10 @@
             <option value="team">Par équipes</option>
           </select>
         </label>
-        <label class="field flex flex-col gap-[6px] text-ink-600 text-[10px] font-[750]"
+        <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]"
           >Formule
           <select
-            class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
             [(ngModel)]="vm.newFormat"
             name="format"
           >
@@ -233,10 +233,10 @@
             <option value="pools">Poules</option>
           </select>
         </label>
-        <label class="field flex flex-col gap-[6px] text-ink-600 text-[10px] font-[750]">
+        <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
           Format des matchs
           <select
-            class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
             [(ngModel)]="vm.newScoring"
             name="scoring"
           >
@@ -246,10 +246,10 @@
           </select>
         </label>
         @if (vm.newScoring === 'time') {
-          <label class="field flex flex-col gap-[6px] text-ink-600 text-[10px] font-[750]">
+          <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
             Durée par rencontre (minutes)
             <input
-              class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+              class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
               type="number"
               min="1"
               max="180"
@@ -259,10 +259,10 @@
           </label>
         }
         @if (vm.newFormat === 'swiss') {
-          <label class="field flex flex-col gap-[6px] text-ink-600 text-[10px] font-[750]">
+          <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
             Rondes prévues pour l’estimation
             <input
-              class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+              class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
               type="number"
               min="1"
               max="30"
@@ -279,18 +279,18 @@
       </div>
       @if (vm.newFormat === 'pools') {
         <div
-          class="pool-formula-note mt-[10px] p-[10px_12px] rounded-[8px] bg-accent-pale text-ink-500 text-[10px] leading-[1.5]"
+          class="pool-formula-note mt-2.5 py-2.5 px-3 rounded-[8px] bg-accent-pale text-ink-500 text-[10px] leading-[1.5]"
         >
           Le nombre de poules sera calculé automatiquement selon les participants, avec
           {{ vm.minPoolSize }} à {{ vm.maxPoolSize }} joueurs ou équipes par poule.
         </div>
       }
       @if (vm.newMode !== 'simple') {
-        <div class="draw-choice mt-[14px]">
-          <span class="field-label block mb-[7px] text-ink-600 text-[10px] font-[750]"
+        <div class="draw-choice mt-3.5">
+          <span class="field-label block mb-2 text-ink-600 text-[10px] font-[750]"
             >Constitution</span
           >
-          <div class="segmented-control flex p-[3px] rounded-[9px] bg-line-subtle">
+          <div class="segmented-control flex p-1 rounded-[9px] bg-line-subtle">
             <button
               class="flex-1 min-h-[32px] [border:0] rounded-[7px] bg-transparent text-ink-300 text-[10px] font-bold cursor-pointer [&.selected]:bg-surface [&.selected]:text-brand [&.selected]:[box-shadow:0_1px_5px_var(--color-shadow-control)]"
               type="button"
@@ -309,7 +309,7 @@
             </button>
           </div>
           @if (vm.newDraw === 'random') {
-            <p class="m-[8px_0_0] text-ink-500 text-[10px] leading-[1.5]">
+            <p class="mt-2 mx-0 mb-0 text-ink-500 text-[10px] leading-[1.5]">
               Le tirage cherche à équilibrer le niveau global des équipes. Sans niveau renseigné, un
               joueur compte provisoirement comme niveau 3.
             </p>
@@ -318,13 +318,13 @@
       }
       @if (vm.newMode === 'team') {
         <div
-          class="form-grid team-config grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-[13px] mt-[13px]"
+          class="form-grid team-config grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-3.5 mt-3.5"
         >
           @if (vm.newDraw === 'random') {
-            <label class="field flex flex-col gap-[6px] text-ink-600 text-[10px] font-[750]"
+            <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]"
               >Joueurs par équipe
               <input
-                class="w-full min-h-[39px] p-[9px_11px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+                class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
                 type="number"
                 min="2"
                 max="12"
@@ -334,11 +334,11 @@
             </label>
           }
           <label
-            class="field flex flex-col gap-[6px] text-ink-600 text-[10px] font-[750] [&.field-wide]:[grid-column:1/-1]"
+            class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] [&.field-wide]:[grid-column:1/-1]"
             [class.field-wide]="vm.newDraw === 'manual'"
             >Rencontres par équipe
             <textarea
-              class="w-full min-h-[77px] p-[9px_11px] [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [resize:vertical] leading-[1.55] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+              class="w-full min-h-[120px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [resize:vertical] leading-[1.55] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
               [(ngModel)]="vm.teamEventsText"
               name="teamEvents"
               rows="3"
@@ -352,7 +352,7 @@
       }
       @if (vm.newMode !== 'simple' && vm.newDraw === 'manual') {
         <div
-          class="pool-formula-note mt-[10px] p-[10px_12px] rounded-[8px] bg-accent-pale text-ink-500 text-[10px] leading-[1.5]"
+          class="pool-formula-note mt-2.5 py-2.5 px-3 rounded-[8px] bg-accent-pale text-ink-500 text-[10px] leading-[1.5]"
         >
           Après la préparation, choisissez les joueurs disponibles pour créer vos
           {{ vm.newMode === 'double' ? 'paires' : 'équipes' }}.
@@ -360,10 +360,10 @@
       }
       @if (vm.draftEstimatedMatchCount !== null && vm.draftEstimatedDurationMinutes !== null) {
         <aside
-          class="duration-estimate mt-[14px] p-[13px_14px] [border:1px_solid_var(--color-accent-soft)] rounded-[10px] bg-accent-pale"
+          class="duration-estimate mt-3.5 py-3.5 px-3.5 [border:1px_solid_var(--color-accent-soft)] rounded-[10px] bg-accent-pale"
         >
           <div
-            class="duration-estimate-title flex items-center gap-[7px] mb-[5px] text-ink-600 text-[10px] font-[750]"
+            class="duration-estimate-title flex items-center gap-2 mb-1.5 text-ink-600 text-[10px] font-[750]"
           >
             <span class="[&:first-child]:text-brand [&:first-child]:text-[14px]" aria-hidden="true"
               >◷</span
@@ -375,11 +375,11 @@
           <strong class="block text-ocean-800 text-[19px] leading-[1.35]"
             >Environ {{ vm.formatDuration(vm.draftEstimatedDurationMinutes) }}</strong
           >
-          <p class="m-[4px_0_0] text-ink-500 text-[10px] leading-[1.5]">
+          <p class="mt-1 mx-0 mb-0 text-ink-500 text-[10px] leading-[1.5]">
             {{ vm.draftEstimatedMatchCount }} rencontres · {{ vm.draftCourtCount }} terrains ·
             {{ vm.draftMatchDurationMinutes }} min par rencontre
           </p>
-          <small class="block mt-[5px] text-ink-300 text-[9px] leading-[1.5]">
+          <small class="block mt-1.5 text-ink-300 text-[9px] leading-[1.5]">
             Estimation indicative, sans pauses ni temps de rotation, avec les terrains en parallèle.
             @if (vm.newFormat === 'swiss') {
               Elle porte sur {{ vm.draftRoundCount }} rondes prévues.
@@ -388,23 +388,23 @@
         </aside>
       } @else {
         <div
-          class="pool-formula-note mt-[10px] p-[10px_12px] rounded-[8px] bg-accent-pale text-ink-500 text-[10px] leading-[1.5]"
+          class="pool-formula-note mt-2.5 py-2.5 px-3 rounded-[8px] bg-accent-pale text-ink-500 text-[10px] leading-[1.5]"
         >
           Complétez les paires, équipes ou participants pour calculer une estimation fiable.
         </div>
       }
       <div
-        class="creation-actions flex items-center gap-[9px] mt-[17px] max-[640px]:items-stretch max-[640px]:flex-col"
+        class="creation-actions flex items-center gap-2.5 mt-4.5 max-[640px]:items-stretch max-[640px]:flex-col"
       >
         <button
-          class="button button-outline inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+          class="button button-outline inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
           type="button"
           (click)="vm.creationStep.set('players'); vm.message.set('')"
         >
           ← Modifier les participants
         </button>
         <button
-          class="button button-primary create-button inline-flex items-center justify-center gap-[10px] min-h-[42px] p-[0_16px] [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-surface bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] w-[auto] flex-1 mt-[0] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
+          class="button button-primary create-button inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-on-brand bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] w-[auto] flex-1 mt-0 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
           type="button"
           (click)="vm.createTournament()"
         >
@@ -413,7 +413,7 @@
       </div>
     }
     <p
-      class="privacy-note flex items-center justify-center gap-[7px] m-[12px_0_0] text-ink-300 text-[9px]"
+      class="privacy-note flex items-center justify-center gap-2 mt-3 mx-0 mb-0 text-ink-300 text-[9px]"
     >
       <span class="text-[12px] text-brand" aria-hidden="true">▣</span> Vos données restent dans
       ce navigateur. Pensez à exporter une sauvegarde.

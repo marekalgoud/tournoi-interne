@@ -1,8 +1,8 @@
 @if (vm.tournament(); as current) {
   <div
-    class="pool-filter-note pool-setup-note flex items-center gap-[9px] mb-[16px] p-[11px_13px] rounded-[9px] bg-accent-pale text-ink-500 text-[11px] flex-wrap justify-between"
+    class="pool-filter-note pool-setup-note flex items-center gap-2.5 mb-4 py-3 px-3.5 rounded-[9px] bg-accent-pale text-ink-500 text-[11px] flex-wrap justify-between"
   >
-    <div class="pool-setup-copy flex flex-1 items-center gap-[9px]">
+    <div class="pool-setup-copy flex flex-1 items-center gap-2.5">
       <span
         class="note-icon w-[18px] h-[18px] grid place-items-center flex-none [border:1px_solid_var(--color-ocean-200)] rounded-[50%] text-[11px] font-bold text-ocean-500"
         >i</span
@@ -14,10 +14,10 @@
         recalculée.
       </span>
     </div>
-    <div class="pool-summary flex flex-wrap gap-[6px]">
+    <div class="pool-summary flex flex-wrap gap-1.5">
       @for (pool of vm.poolSummaries; track pool.number) {
         <span
-          class="pool-summary-chip inline-flex items-center gap-[5px] p-[5px_8px] rounded-[20px] bg-warning-soft text-warning text-[9px] whitespace-nowrap [&.pool-count-valid]:text-success [&.pool-count-valid]:bg-success-soft"
+          class="pool-summary-chip inline-flex items-center gap-1.5 py-1.5 px-2 rounded-[20px] bg-warning-soft text-warning text-[9px] whitespace-nowrap [&.pool-count-valid]:text-success [&.pool-count-valid]:bg-success-soft"
           [class.pool-count-valid]="pool.count >= vm.minPoolSize && pool.count <= vm.maxPoolSize"
           [class.pool-count-invalid]="pool.count < vm.minPoolSize || pool.count > vm.maxPoolSize"
         >
@@ -29,8 +29,8 @@
       }
     </div>
   </div>
-  <section class="pool-board m-[16px_0]" aria-label="Répartition des poules">
-    <p class="pool-board-hint m-[0_0_10px] text-ink-500 text-[11px]">
+  <section class="pool-board my-4 mx-0" aria-label="Répartition des poules">
+    <p class="pool-board-hint mt-0 mx-0 mb-2.5 text-ink-500 text-[11px]">
       @if (current.poolCount > 1) {
         Glissez la poignée d’un participant vers une poule, ou utilisez les boutons de déplacement.
       } @else {
@@ -38,16 +38,16 @@
       }
     </p>
     <div
-      class="pool-board-grid grid [grid-template-columns:repeat(auto-fit,_minmax(min(100%,_240px),_1fr))] gap-[12px]"
+      class="pool-board-grid grid [grid-template-columns:repeat(auto-fit,_minmax(min(100%,_240px),_1fr))] gap-3"
     >
       @for (pool of vm.poolSummaries; track pool.number) {
         <section
-          class="pool-card min-w-0 p-[12px] [border:2px_solid_var(--color-line-strong)] rounded-[12px] bg-surface-soft [&.pool-card-target]:[border-color:var(--color-brand)] [&.pool-card-target]:bg-accent-pale"
+          class="pool-card min-w-0 p-3 [border:2px_solid_var(--color-line-strong)] rounded-[12px] bg-surface-soft [&.pool-card-target]:[border-color:var(--color-brand)] [&.pool-card-target]:bg-accent-pale"
           [class.pool-card-target]="poolDragTarget() === pool.number"
           [attr.data-pool-number]="pool.number"
           [attr.aria-label]="'Poule ' + pool.number"
         >
-          <h3 class="flex justify-between gap-[8px] m-[0_0_10px] text-ink-800 text-[13px]">
+          <h3 class="flex justify-between gap-2 mt-0 mx-0 mb-2.5 text-ink-800 text-[13px]">
             Poule {{ pool.number }}
             <span
               class="text-danger text-[11px] [&.pool-count-valid]:text-success"
@@ -61,10 +61,10 @@
               {{ pool.count }}/{{ vm.minPoolSize }}–{{ vm.maxPoolSize }}
             </span>
           </h3>
-          <div class="pool-card-entries grid gap-[6px] min-h-[48px]">
+          <div class="pool-card-entries grid gap-1.5 min-h-[48px]">
             @for (entry of pool.entries; track entry.id) {
               <div
-                class="pool-entry flex items-center gap-[6px] min-w-0 p-[6px] [border:1px_solid_var(--color-line)] rounded-[8px] bg-surface [&.pool-entry-dragging]:opacity-40"
+                class="pool-entry flex items-center gap-1.5 min-w-0 p-1.5 [border:1px_solid_var(--color-line)] rounded-[8px] bg-surface [&.pool-entry-dragging]:opacity-40"
                 [class.pool-entry-dragging]="poolDragEntryId() === entry.id"
               >
                 @if (current.poolCount > 1) {
@@ -84,7 +84,7 @@
                   >{{ entry.name }}</span
                 >
                 @if (current.poolCount > 1) {
-                  <div class="pool-move-actions flex gap-[3px]">
+                  <div class="pool-move-actions flex gap-1">
                     @if (pool.number > 1) {
                       <button
                         class="w-[34px] h-[36px] [border:1px_solid_var(--color-line-strong)] rounded-[7px] bg-surface text-brand font-extrabold cursor-pointer [&:focus-visible]:[outline:2px_solid_var(--color-brand)] [&:focus-visible]:[outline-offset:2px]"
@@ -117,7 +117,7 @@
                 }
               </div>
             } @empty {
-              <p class="pool-card-empty m-[10px_0] text-ink-300 text-[11px]">
+              <p class="pool-card-empty my-2.5 mx-0 text-ink-300 text-[11px]">
                 Glissez ici un participant.
               </p>
             }
@@ -129,7 +129,7 @@
   </section>
   @if (poolDragEntryId(); as draggedId) {
     <div
-      class="pool-drag-ghost fixed z-[1000] max-w-[220px] p-[9px_12px] [border:1px_solid_var(--color-brand)] rounded-[8px] bg-surface [box-shadow:0_5px_16px_var(--color-shadow-strong)] text-ink-800 text-[12px] font-bold pointer-events-none [transform:translate(12px,_12px)]"
+      class="pool-drag-ghost fixed z-[1000] max-w-[220px] py-2.5 px-3 [border:1px_solid_var(--color-brand)] rounded-[8px] bg-surface [box-shadow:0_5px_16px_var(--color-shadow-strong)] text-ink-800 text-[12px] font-bold pointer-events-none [transform:translate(12px,_12px)]"
       aria-hidden="true"
       [style.left.px]="poolDragPosition().x"
       [style.top.px]="poolDragPosition().y"

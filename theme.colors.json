@@ -1,6 +1,7 @@
 {
   "brand": "#1689a2",
   "brand-hover": "#11788e",
+  "on-brand": "#ffffff",
   "page": "#f5f7f8",
   "surface": "#ffffff",
   "ink-950": "#18272e",

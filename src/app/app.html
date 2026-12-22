@@ -4,7 +4,7 @@
       class="topbar-inner max-w-screen-xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between"
     >
       <a
-        class="brand flex items-center gap-[14px] no-underline text-[inherit] max-[640px]:gap-[10px]"
+        class="brand flex items-center gap-3.5 no-underline text-[inherit] max-[640px]:gap-2.5"
         href="/"
         (click)="$event.preventDefault(); creation.goHome()"
       >
@@ -22,10 +22,10 @@
           ></span
         >
       </a>
-      <div class="topbar-actions flex items-center gap-[10px] max-[380px]:gap-[6px]">
+      <div class="topbar-actions flex items-center gap-2.5 max-[380px]:gap-1.5">
         @if (vm.tournament(); as current) {
           <span
-            class="saved-state flex items-center gap-[8px] text-ink-500 text-[12px] font-semibold max-[640px]:hidden"
+            class="saved-state flex items-center gap-2 text-ink-500 text-[12px] font-semibold max-[640px]:hidden"
             ><span
               class="status-dot w-[8px] h-[8px] inline-block rounded-[50%] bg-success-bright [box-shadow:0_0_0_3px_var(--color-success-soft)]"
             ></span>
@@ -42,7 +42,7 @@
           </button>
         } @else {
           <span
-            class="offline-label flex items-center gap-[8px] text-ink-500 text-[12px] font-semibold"
+            class="offline-label flex items-center gap-2 text-ink-500 text-[12px] font-semibold"
             ><span class="text-[10px] text-success-bright" aria-hidden="true">●</span> Hors ligne
             prêt</span
           >
@@ -64,11 +64,11 @@
     </div>
   </header>
   <main
-    class="main-content max-w-screen-xl mx-auto px-4 sm:px-6 min-h-[calc(100vh_-_140px)] pt-[32px] pb-[48px] max-[640px]:pt-[23px] max-[640px]:pb-[34px]"
+    class="main-content max-w-screen-xl mx-auto px-4 sm:px-6 min-h-[calc(100vh_-_140px)] pt-8 pb-12 max-[640px]:pt-6 max-[640px]:pb-8.5"
   >
     @if (vm.storageWarning()) {
       <div
-        class="notice notice-warning flex items-center justify-between gap-[12px] mb-[14px] p-[11px_13px] rounded-[9px] text-[11px] bg-warning-soft text-warning"
+        class="notice notice-warning flex items-center justify-between gap-3 mb-3.5 py-3 px-3.5 rounded-[9px] text-[11px] bg-warning-soft text-warning"
         role="status"
       >
         Le tournoi n’a pas pu être sauvegardé. Exportez-le pour conserver vos données.
@@ -76,7 +76,7 @@
     }
     @if (vm.rosterStorageWarning()) {
       <div
-        class="notice notice-warning flex items-center justify-between gap-[12px] mb-[14px] p-[11px_13px] rounded-[9px] text-[11px] bg-warning-soft text-warning"
+        class="notice notice-warning flex items-center justify-between gap-3 mb-3.5 py-3 px-3.5 rounded-[9px] text-[11px] bg-warning-soft text-warning"
         role="status"
       >
         La liste des joueurs n’a pas pu être sauvegardée ou restaurée sur cet appareil.
@@ -84,7 +84,7 @@
     }
     @if (vm.message()) {
       <div
-        class="notice notice-error flex items-center justify-between gap-[12px] mb-[14px] p-[11px_13px] rounded-[9px] text-[11px] bg-danger-soft text-danger"
+        class="notice notice-error flex items-center justify-between gap-3 mb-3.5 py-3 px-3.5 rounded-[9px] text-[11px] bg-danger-soft text-danger"
         role="alert"
       >
         <span>{{ vm.message() }}</span>
@@ -101,11 +101,11 @@
     <router-outlet />
   </main>
   <footer
-    class="app-footer max-w-screen-xl mx-auto px-4 sm:px-6 min-h-[64px] flex items-center justify-between [border-top:1px_solid_var(--color-line)] text-ink-300 text-[9px] tracking-[0.55px] max-[640px]:min-h-[59px] max-[640px]:gap-[9px]"
+    class="app-footer max-w-screen-xl mx-auto px-4 sm:px-6 min-h-[64px] flex items-center justify-between [border-top:1px_solid_var(--color-line)] text-ink-300 text-[9px] tracking-[0.55px] max-[640px]:min-h-[59px] max-[640px]:gap-2.5"
   >
     <span
       class="[&:last-child]:tracking-[0] [&:last-child]:text-[10px] max-[640px]:[&:first-child]:text-[8px] max-[640px]:[&:last-child]:text-right max-[640px]:[&:last-child]:text-[9px]"
-      >BAD’ A CHAZ’ <span class="footer-dot p-[0_5px] text-warning-muted">·</span> TOURNOI INTERNE</span
+      >BAD’ A CHAZ’ <span class="footer-dot py-0 px-1.5 text-warning-muted">·</span> TOURNOI INTERNE</span
     >
     <span
       class="[&:last-child]:tracking-[0] [&:last-child]:text-[10px] max-[640px]:[&:first-child]:text-[8px] max-[640px]:[&:last-child]:text-right max-[640px]:[&:last-child]:text-[9px]"
