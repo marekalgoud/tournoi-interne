@@ -20,7 +20,7 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "index": {
-              "input": ".angular/theme/index.html",
+              "input": "src/index.html",
               "output": "index.html"
             },
             "assets": [
@@ -30,7 +30,7 @@
               },
               {
                 "glob": "manifest.webmanifest",
-                "input": ".angular/theme"
+                "input": "src"
               }
             ],
             "styles": ["src/styles.css"],

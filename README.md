@@ -69,7 +69,7 @@ npm test -- --watch=false
 - `tournament.store.ts` gère l'état et les commandes du tournoi ; `tournament-creation.service.ts` gère le formulaire de création.
 - `tournament.rules.ts` contient les calculs métier, `tournament.repository.ts` la validation et la persistance locale, et `tournament.model.ts` les modèles partagés.
 - Les styles des pages et composants utilisent les classes utilitaires UnoCSS avec le preset Wind4, configuré dans `uno.config.ts`. `src/styles.css` conserve uniquement les styles globaux et d'accessibilité.
-- Les couleurs du thème UnoCSS sont définies dans `theme.colors.json`, par familles (textes, bordures, marque et états). Les champs utilisent `input-border`, distinct des bordures décoratives ; les ombres de marque sont dérivées de `brand`. Les commandes npm génèrent aussi, à partir de cette palette, les couleurs du manifeste PWA et de la barre du navigateur ; après une modification de ces dernières, redémarrez le serveur de développement. Utilisez `npm run ng -- ...` plutôt que `npx ng ...` pour lancer les commandes Angular et générer ces fichiers au préalable.
+- Les couleurs du thème UnoCSS sont définies dans `theme.colors.json`, par familles (textes, bordures, marque et états). Les champs utilisent `input-border`, distinct des bordures décoratives ; les ombres de marque sont dérivées de `brand`. Le manifeste PWA et la barre du navigateur utilisent les couleurs de cette palette ; `npm run test:theme` vérifie qu'elles restent synchronisées.
 
 Les routes `/tournoi/rencontres`, `/tournoi/participants` et `/tournoi/classement` sont chargées à la demande. Sans tournoi sauvegardé, elles redirigent vers l'accueil. L'hébergement doit servir `index.html` pour ces URL afin de permettre leur rechargement direct.
 

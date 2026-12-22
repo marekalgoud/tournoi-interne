@@ -1,28 +1,18 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync, execSync } = require('node:child_process');
 const test = require('node:test');
 
 const root = path.join(__dirname, '..');
 
-test('les commandes npm génèrent le thème sur le shell courant', () => {
-  for (const hook of ['preng', 'prestart', 'prebuild', 'prewatch', 'pretest']) {
-    execSync(`npm run ${hook}`, { cwd: root, stdio: 'pipe' });
-  }
-});
-
-test('génère les couleurs PWA à partir du thème UnoCSS', () => {
-  execFileSync(process.execPath, [path.join(root, 'scripts', 'generate-theme.cjs')]);
+test('les couleurs PWA et la barre du navigateur suivent le thème UnoCSS', () => {
   const colors = require('../theme.colors.json');
-  const output = path.join(root, '.angular', 'theme');
-  const manifest = JSON.parse(fs.readFileSync(path.join(output, 'manifest.webmanifest'), 'utf8'));
-  const index = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'src', 'manifest.webmanifest'), 'utf8'));
+  const index = fs.readFileSync(path.join(root, 'src', 'index.html'), 'utf8');
 
   assert.equal(manifest.background_color, colors.page);
   assert.equal(manifest.theme_color, colors.brand);
   assert.ok(index.includes(`<meta name="theme-color" content="${colors.brand}" />`));
-  assert.ok(!index.includes('__THEME_COLOR__'));
 });
 
 test('expose les couleurs aux utilitaires et aux propriétés CSS personnalisées', async () => {

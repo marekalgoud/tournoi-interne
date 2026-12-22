@@ -3,17 +3,12 @@
   "version": "0.3.2",
   "scripts": {
     "ng": "ng",
-    "preng": "cd scripts && node generate-theme.cjs",
-    "prestart": "cd scripts && node generate-theme.cjs",
     "start": "ng serve",
-    "prebuild": "cd scripts && node generate-theme.cjs",
     "build": "ng build",
     "release": "cd scripts && node release.cjs",
     "test:release": "cd scripts && node --test release.test.cjs",
-    "test:theme": "cd scripts && node --test generate-theme.test.cjs",
-    "prewatch": "cd scripts && node generate-theme.cjs",
+    "test:theme": "cd scripts && node --test theme.test.cjs",
     "watch": "ng build --watch --configuration development",
-    "pretest": "cd scripts && node generate-theme.cjs",
     "test": "ng test"
   },
   "private": true,
