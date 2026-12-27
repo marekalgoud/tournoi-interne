@@ -1,12 +1,14 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TournamentCreationService } from '../../tournament-creation.service';
 import { PLAYER_LEVELS } from '../../tournament.model';
 import { PlayerLevelEditorComponent } from '../player-level-editor/player-level-editor';
+import { SelectValuePipe, WaNumberValueAccessor, WaSelectValueAccessor } from '../../webawesome-form-controls';
 
 @Component({
   selector: 'app-creation-form',
-  imports: [FormsModule, PlayerLevelEditorComponent],
+  imports: [FormsModule, PlayerLevelEditorComponent, SelectValuePipe, WaNumberValueAccessor, WaSelectValueAccessor],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './creation-form.html',
 })
 export class CreationFormComponent {

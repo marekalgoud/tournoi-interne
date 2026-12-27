@@ -3,6 +3,11 @@ import { provideRouter, Router } from '@angular/router';
 import { TournamentCreationService } from '../../tournament-creation.service';
 import { TournamentStore } from '../../tournament.store';
 import { CreationFormComponent } from './creation-form';
+import type WaInput from '@awesome.me/webawesome/dist/components/input/input.js';
+import type WaSelect from '@awesome.me/webawesome/dist/components/select/select.js';
+import type WaRadioGroup from '@awesome.me/webawesome/dist/components/radio-group/radio-group.js';
+import type WaIcon from '@awesome.me/webawesome/dist/components/icon/icon.js';
+import { selectValue } from '../../webawesome-form-controls';
 
 describe('CreationFormComponent - planned Swiss rounds', () => {
   beforeEach(async () => {
@@ -23,27 +28,28 @@ describe('CreationFormComponent - planned Swiss rounds', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    const format = element.querySelector('select[name="format"]') as HTMLSelectElement;
-    expect([...format.options].filter((option) => option.disabled)).toHaveLength(2);
-    expect(element.querySelector('input[name="draw"]')).toBeNull();
+    const format = element.querySelector('wa-select[name="format"]') as WaSelect;
+    expect(format.querySelectorAll('wa-option[disabled]')).toHaveLength(2);
+    expect(element.querySelector('wa-radio-group[name="draw"]')).toBeNull();
     expect(element.querySelector('#newPlayerName')).toBeNull();
 
-    const mode = element.querySelector('select[name="mode"]') as HTMLSelectElement;
-    mode.value = 'double';
-    mode.dispatchEvent(new Event('change'));
+    const mode = element.querySelector('wa-select[name="mode"]') as WaSelect;
+    mode.value = 'vdouble';
+    mode.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     await fixture.whenStable();
-    const manual = element.querySelector('input[name="draw"][value="manual"]') as HTMLInputElement;
-    expect(manual).not.toBeNull();
-    manual.click();
-    const name = element.querySelector('input[name="tournamentName"]') as HTMLInputElement;
+    const draw = element.querySelector('wa-radio-group[name="draw"]') as WaRadioGroup;
+    expect(draw).not.toBeNull();
+    draw.value = 'manual';
+    draw.dispatchEvent(new Event('input'));
+    const name = element.querySelector('wa-input[name="tournamentName"]') as WaInput;
     name.value = 'Tournoi';
     name.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     await fixture.whenStable();
-    const next = [...element.querySelectorAll('button')]
+    const next = [...element.querySelectorAll('wa-button')]
       .find((button) => button.textContent?.includes('Continuer vers les participants'))!;
-    next.click();
+    next.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
     await fixture.whenStable();
     expect(creation.newDraw).toBe('manual');
@@ -68,13 +74,41 @@ describe('CreationFormComponent - planned Swiss rounds', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    const addSlot = [...element.querySelectorAll('button')]
+    const addSlot = [...element.querySelectorAll('wa-button')]
       .find((button) => button.textContent?.includes('Autre joueur'))!;
-    addSlot.click();
+    addSlot.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
     await fixture.whenStable();
     expect(creation.groupPlayers).toHaveLength(2);
-    expect(element.textContent).toContain('Joueur 2');
+    expect([...element.querySelectorAll('wa-select')].some((select) => (select as WaSelect).label === 'Joueur 2')).toBe(true);
+  });
+
+  it('uses named trash buttons to remove a draft team and a player slot', async () => {
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi';
+    creation.newMode = 'team';
+    creation.newDraw = 'manual';
+    creation.goToPlayers();
+    creation.updateDraftRoster('Alice\nBob');
+    creation.groupName = 'Volants';
+    creation.groupPlayers = ['Alice', ''];
+    creation.addDraftTeam();
+    const fixture = TestBed.createComponent(CreationFormComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const teamButton = element.querySelector('wa-button[aria-label="Retirer Volants"]')!;
+    const slotButton = element.querySelector('wa-button[aria-label="Retirer le joueur 2"]')!;
+    expect(teamButton.querySelector<WaIcon>('wa-icon[name="trash-can"]')?.label).toBe('Retirer Volants');
+    expect(slotButton.querySelector<WaIcon>('wa-icon[name="trash-can"]')?.label).toBe('Retirer le joueur 2');
+
+    slotButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    expect(creation.groupPlayers).toHaveLength(1);
+    teamButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    expect(creation.draftGroups).toEqual([]);
+    expect(creation.draftPlayers).toEqual(['Alice', 'Bob']);
   });
 
   it('shows fixed doubles and timed scoring for the salad format', async () => {
@@ -83,20 +117,54 @@ describe('CreationFormComponent - planned Swiss rounds', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    const format = element.querySelector('select[name="format"]') as HTMLSelectElement;
-    format.value = 'salad';
-    format.dispatchEvent(new Event('change'));
+    const format = element.querySelector('wa-select[name="format"]') as WaSelect;
+    format.value = 'vsalad';
+    format.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(element.querySelector('select[name="mode"]')).toBeNull();
+    expect(element.querySelector('wa-select[name="mode"]')).toBeNull();
     expect(element.textContent).toContain('Double au temps');
     creation.newName = 'Salade';
     creation.newRoster = 'Alice\nBob\nCamille\nLou';
     creation.goToTournamentConfiguration();
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(element.querySelector('select[name="scoring"]')).toBeNull();
-    expect(element.querySelector('input[name="timedMinutes"]')).not.toBeNull();
+    expect(element.querySelector('wa-select[name="scoring"]')).toBeNull();
+    expect(element.querySelector('wa-input[name="timedMinutes"]')).not.toBeNull();
+  });
+
+  it('preserves numeric levels and player names with spaces in selections', async () => {
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi';
+    creation.newMode = 'double';
+    creation.newDraw = 'manual';
+    creation.goToPlayers();
+    creation.updateDraftRoster('Anne Marie\nJean Luc');
+    const fixture = TestBed.createComponent(CreationFormComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    const level = element.querySelector('wa-select[name="newPlayerLevel"]') as WaSelect;
+    level.handleDefaultSlotChange();
+    await Promise.resolve();
+    level.value = selectValue(4);
+    level.dispatchEvent(new Event('input'));
+    expect(creation.newPlayerLevel).toBe(4);
+    level.value = selectValue(null);
+    level.dispatchEvent(new Event('input'));
+    expect(creation.newPlayerLevel).toBeNull();
+
+    const player = [...element.querySelectorAll('wa-select')]
+      .find((select) => (select as WaSelect).label === 'Joueur 1') as WaSelect;
+    player.handleDefaultSlotChange();
+    await Promise.resolve();
+    player.value = selectValue('Anne Marie');
+    player.dispatchEvent(new Event('input'));
+    expect(creation.groupPlayers[0]).toBe('Anne Marie');
+    player.value = selectValue('');
+    player.dispatchEvent(new Event('input'));
+    expect(creation.groupPlayers[0]).toBe('');
   });
 
   it('lets the organizer clear and type a round count, then saves that count', async () => {
@@ -108,8 +176,8 @@ describe('CreationFormComponent - planned Swiss rounds', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const input = fixture.nativeElement.querySelector(
-      'input[name="plannedRounds"]',
-    ) as HTMLInputElement;
+      'wa-input[name="plannedRounds"]',
+    ) as WaInput;
     expect(input.value).toBe('3');
 
     input.value = '';
@@ -141,8 +209,8 @@ describe('CreationFormComponent - planned Swiss rounds', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const input = fixture.nativeElement.querySelector(
-      'input[name="plannedRounds"]',
-    ) as HTMLInputElement;
+      'wa-input[name="plannedRounds"]',
+    ) as WaInput;
 
     input.value = '';
     input.dispatchEvent(new Event('input'));

@@ -20,7 +20,7 @@ describe('App', () => {
     localStorage.removeItem('badachaz.roster-levels.v1');
     await TestBed.configureTestingModule({
       imports: [ParticipantsPage],
-      providers: [provideRouter([])],
+      providers: [provideRouter([{ path: '**', component: ParticipantsPage }])],
     }).compileComponents();
   });
 
@@ -54,7 +54,6 @@ describe('App', () => {
     creation.newName = 'Tournoi';
     creation.newRoster = 'Alice\nCamille';
     creation.createTournament();
-    const confirmation = vi.spyOn(window, 'confirm').mockReturnValue(true);
     const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation((key) => {
       if (key === 'badachaz.tournaments.v1') throw new Error('Stockage indisponible');
     });
@@ -64,7 +63,6 @@ describe('App', () => {
       expect(app.tournament()?.name).toBe('Tournoi');
       expect(app.message()).toContain('Impossible de sauvegarder');
     } finally {
-      confirmation.mockRestore();
       setItem.mockRestore();
       consoleError.mockRestore();
     }
@@ -88,6 +86,25 @@ describe('App', () => {
     app.awardDecidingPoint(match.id, 'b');
     expect(app.tournament()!.matches[0].status).toBe('done');
     expect(app.matchWinner(app.tournament()!.matches[0])).toBe('b');
+  });
+
+  it('updates match scores from Web Awesome input events', () => {
+    const app = TestBed.inject(TournamentStore);
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi';
+    creation.newRoster = 'Alice\nCamille';
+    creation.createTournament();
+    app.startTournament();
+    const match = app.tournament()!.matches[0];
+    app.startMatch(match.id);
+    const input = document.createElement('wa-input');
+    input.addEventListener('input', (event) => app.updateScoreFromInput(event, match.id, 0, 'a'));
+    input.value = '21';
+    input.dispatchEvent(new Event('input'));
+    expect(app.tournament()!.matches[0].sets[0].a).toBe(21);
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    expect(app.tournament()!.matches[0].sets[0].a).toBeNull();
   });
 
   it('estimates pool duration from match count, court count, and scoring format', () => {
@@ -117,6 +134,7 @@ describe('App', () => {
   it('estimates Swiss duration using the planned round count', () => {
     const app = TestBed.inject(TournamentStore);
     const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi';
     creation.newRoster = 'Alice\nCamille\nMorgan\nSacha\nNoa\nLou\nEli\nCharlie\nAlex\nSam';
     creation.newCourts = 4;
     creation.newPlannedRounds = 3;
@@ -131,6 +149,7 @@ describe('App', () => {
   it('finishes a one-set match from a decisive set score', () => {
     const app = TestBed.inject(TournamentStore);
     const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi';
     creation.newScoring = 'one-set';
     creation.newRoster = 'Alice\nCamille';
     creation.createTournament();
@@ -465,18 +484,20 @@ describe('App', () => {
     creation.newRoster = 'Alice\nCamille\nMorgan\nSacha\nNoa\nLou\nEli\nCharlie';
     creation.createTournament();
     fixture.detectChanges();
-    fixture.nativeElement.querySelector('#participant-tab-pools').click();
+    fixture.nativeElement.querySelector('wa-tab-group').dispatchEvent(
+      new CustomEvent('wa-tab-show', { detail: { name: 'pools' } }),
+    );
     fixture.detectChanges();
 
     const entry = app.tournament()!.entries[0];
     const move = fixture.nativeElement.querySelector(
       `[data-entry-id="${entry.id}"][data-pool-move="1"]`,
     ) as HTMLButtonElement;
-    move.click();
+    move.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
     fixture.detectChanges();
     expect(app.getEntry(entry.id)?.pool).toBe(2);
     expect(app.poolSummaries.map((pool) => pool.count)).toEqual([3, 5]);
-    expect(fixture.nativeElement.querySelector('[aria-live]').textContent).toContain('poule 2');
+    expect(fixture.nativeElement.querySelector('app-pool-board [aria-live]').textContent).toContain('poule 2');
     app.participantTab.set('players');
     app.startTournament();
     expect(app.tournament()!.status).toBe('setup');
@@ -487,7 +508,7 @@ describe('App', () => {
     const moveBack = fixture.nativeElement.querySelector(
       `[data-entry-id="${entry.id}"][data-pool-move="-1"]`,
     ) as HTMLButtonElement;
-    moveBack.click();
+    moveBack.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
     fixture.detectChanges();
     expect(app.poolSummaries.map((pool) => pool.count)).toEqual([4, 4]);
     expect(freshStore().getEntry(entry.id)?.pool).toBe(1);
@@ -509,34 +530,24 @@ describe('App', () => {
     const playersTab = fixture.nativeElement.querySelector(
       '#participant-tab-players',
     ) as HTMLElement;
-    const poolsTab = fixture.nativeElement.querySelector('#participant-tab-pools') as HTMLElement;
-    const playersPanel = fixture.nativeElement.querySelector(
-      '#participant-panel-players',
-    ) as HTMLElement;
-    const poolsPanel = fixture.nativeElement.querySelector(
-      '#participant-panel-pools',
-    ) as HTMLElement;
+    const tabs = fixture.nativeElement.querySelector('wa-tab-group') as HTMLElement & { active: string };
     expect(playersTab.textContent).toContain('Paires');
-    expect(playersPanel.hidden).toBe(false);
-    expect(poolsPanel.hidden).toBe(true);
+    expect(tabs.active).toBe('players');
 
     const entry = app.tournament()!.entries[0];
     const removed = entry.members[0];
     app.removePlayer(entry.id, removed);
     app.participantName = 'Nouveau';
     fixture.detectChanges();
-    playersTab.focus();
-    playersTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    tabs.dispatchEvent(new CustomEvent('wa-tab-show', { detail: { name: 'pools' } }));
     fixture.detectChanges();
-    expect(document.activeElement).toBe(poolsTab);
-    expect(playersPanel.hidden).toBe(true);
-    expect(poolsPanel.hidden).toBe(false);
-    expect(poolsTab.getAttribute('aria-selected')).toBe('true');
+    expect(app.participantTab()).toBe('pools');
+    expect(tabs.active).toBe('pools');
 
-    playersTab.click();
+    tabs.dispatchEvent(new CustomEvent('wa-tab-show', { detail: { name: 'players' } }));
     fixture.detectChanges();
-    expect(playersPanel.hidden).toBe(false);
-    expect(poolsPanel.hidden).toBe(true);
+    expect(app.participantTab()).toBe('players');
+    expect(tabs.active).toBe('players');
     expect(app.participantName).toBe('Nouveau');
     expect(app.tournament()!.unassignedPlayers).toContain(removed);
     expect(app.getEntry(entry.id)!.members).not.toContain(removed);

@@ -13,85 +13,20 @@
           class="flex items-center gap-2.5 mt-1.5 mx-0 mb-0 text-[22px] tracking-[-0.4px] text-ink-900 max-[640px]:text-[19px]"
         >
           Participants
-          <span
-            class="heading-count text-[12px] text-ink-400 bg-line rounded-[20px] py-1 px-2.5 tracking-[0]"
-            >{{ current.entries.length }}</span
-          >
+          <wa-badge class="heading-count" variant="neutral" pill>{{ current.entries.length }}</wa-badge>
         </h2>
       </div>
       @if (current.status === 'setup') {
-        <button
-          class="button button-primary inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-on-brand bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:min-h-[37px] max-[640px]:py-0 max-[640px]:px-2.5 max-[640px]:text-[10px]"
+        <wa-button
+          class="button button-primary"
           type="button"
           (click)="vm.startTournament()"
-        >
-          Lancer le tournoi <span aria-hidden="true">→</span>
-        </button>
+         size="s" variant="brand" appearance="filled">
+          Lancer le tournoi <span aria-hidden="true"><wa-icon name="arrow-right"></wa-icon></span>
+        </wa-button>
       }
     </div>
-    @if (current.format === 'pools' && current.status === 'setup') {
-      <div
-        class="tabs participant-setup-tabs flex items-center gap-2 pt-0 px-0 pb-3 [border-bottom:1px_solid_var(--color-line-strong)] mb-4 max-[640px]:gap-1 max-[640px]:justify-between"
-        role="tablist"
-        aria-label="Préparation des participants"
-        (keydown)="vm.onParticipantTabKeydown($event)"
-      >
-        <button
-          class="[border:0] bg-transparent text-ink-400 py-3 px-4 rounded-[9px] text-[13px] font-bold cursor-pointer no-underline [&:hover]:bg-line-subtle [&:hover]:text-ocean-700 [&:focus-visible]:[outline:2px_solid_var(--color-brand)] [&:focus-visible]:[outline-offset:2px] max-[640px]:flex-1 max-[640px]:py-2.5 max-[640px]:px-1.5 max-[640px]:text-[11px] [&.active]:bg-accent-soft [&.active]:text-brand-hover"
-          id="participant-tab-players"
-          type="button"
-          role="tab"
-          aria-controls="participant-panel-players"
-          [attr.aria-selected]="vm.participantTab() === 'players'"
-          [attr.tabindex]="vm.participantTab() === 'players' ? 0 : -1"
-          [class.active]="vm.participantTab() === 'players'"
-          (click)="vm.participantTab.set('players')"
-        >
-          {{
-            current.mode === 'simple' ? 'Joueurs' : current.mode === 'double' ? 'Paires' : 'Équipes'
-          }}
-        </button>
-        <button
-          class="[border:0] bg-transparent text-ink-400 py-3 px-4 rounded-[9px] text-[13px] font-bold cursor-pointer no-underline [&:hover]:bg-line-subtle [&:hover]:text-ocean-700 [&:focus-visible]:[outline:2px_solid_var(--color-brand)] [&:focus-visible]:[outline-offset:2px] max-[640px]:flex-1 max-[640px]:py-2.5 max-[640px]:px-1.5 max-[640px]:text-[11px] [&.active]:bg-accent-soft [&.active]:text-brand-hover"
-          id="participant-tab-pools"
-          type="button"
-          role="tab"
-          aria-controls="participant-panel-pools"
-          [attr.aria-selected]="vm.participantTab() === 'pools'"
-          [attr.tabindex]="vm.participantTab() === 'pools' ? 0 : -1"
-          [class.active]="vm.participantTab() === 'pools'"
-          (click)="vm.participantTab.set('pools')"
-        >
-          Poules
-        </button>
-      </div>
-      <div
-        id="participant-panel-pools"
-        role="tabpanel"
-        aria-labelledby="participant-tab-pools"
-        tabindex="0"
-        [hidden]="vm.participantTab() !== 'pools'"
-      >
-        <app-pool-board />
-      </div>
-    }
-    <div
-      [attr.id]="
-        current.format === 'pools' && current.status === 'setup'
-          ? 'participant-panel-players'
-          : null
-      "
-      [attr.role]="current.format === 'pools' && current.status === 'setup' ? 'tabpanel' : null"
-      [attr.aria-labelledby]="
-        current.format === 'pools' && current.status === 'setup' ? 'participant-tab-players' : null
-      "
-      [attr.tabindex]="current.format === 'pools' && current.status === 'setup' ? 0 : null"
-      [hidden]="
-        current.format === 'pools' &&
-        current.status === 'setup' &&
-        vm.participantTab() !== 'players'
-      "
-    >
+    <ng-template #players>
       @if (current.status === 'setup' && current.entries.length >= 2) {
         <aside
           class="duration-estimate mt-3.5 py-3.5 px-3.5 [border:1px_solid_var(--color-accent-soft)] rounded-[10px] bg-accent-pale"
@@ -100,7 +35,7 @@
             class="duration-estimate-title flex items-center gap-2 mb-1.5 text-ink-600 text-[10px] font-[750]"
           >
             <span class="[&:first-child]:text-brand [&:first-child]:text-[14px]" aria-hidden="true"
-              >◷</span
+              ><wa-icon name="clock"></wa-icon></span
             >
             <span class="[&:first-child]:text-brand [&:first-child]:text-[14px]"
               >Durée prévisionnelle</span
@@ -131,6 +66,27 @@
         </div>
       }
       <app-participant-editor />
-    </div>
+    </ng-template>
+    @if (current.format === 'pools' && current.status === 'setup') {
+      <wa-tab-group
+        class="participant-setup-tabs"
+        aria-label="Préparation des participants"
+        [active]="vm.participantTab()"
+        (wa-tab-show)="onTabShow($event)"
+      >
+        <wa-tab id="participant-tab-players" panel="players">
+          {{ current.mode === 'simple' ? 'Joueurs' : current.mode === 'double' ? 'Paires' : 'Équipes' }}
+        </wa-tab>
+        <wa-tab id="participant-tab-pools" panel="pools">Poules</wa-tab>
+        <wa-tab-panel id="participant-panel-players" name="players">
+          <ng-container [ngTemplateOutlet]="players" />
+        </wa-tab-panel>
+        <wa-tab-panel id="participant-panel-pools" name="pools">
+          <app-pool-board />
+        </wa-tab-panel>
+      </wa-tab-group>
+    } @else {
+      <ng-container [ngTemplateOutlet]="players" />
+    }
   </section>
 }

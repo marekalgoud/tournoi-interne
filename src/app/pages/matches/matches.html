@@ -20,14 +20,14 @@
         </h2>
       </div>
       @if (current.status === 'running') {
-        <button
-          class="button button-primary inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-on-brand bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:min-h-[37px] max-[640px]:py-0 max-[640px]:px-2.5 max-[640px]:text-[10px]"
+        <wa-button
+          class="button button-primary"
           type="button"
           [disabled]="!vm.availableMatch"
           (click)="vm.startNextMatch()"
-        >
-          <span aria-hidden="true">▶</span> Lancer le prochain match
-        </button>
+         size="s" variant="brand" appearance="filled">
+          <span aria-hidden="true"><wa-icon name="play"></wa-icon></span> Lancer le prochain match
+        </wa-button>
       }
     </div>
 
@@ -38,7 +38,7 @@
         <div
           class="setup-icon w-[37px] h-[37px] grid place-items-center flex-none rounded-[50%] bg-success-soft text-success-bright text-[18px] font-extrabold"
         >
-          ✓
+          <wa-icon name="check"></wa-icon>
         </div>
         <div class="setup-copy flex-1 max-[640px]:min-w-[calc(100%_-_58px)]">
           <h3 class="mt-0 mx-0 mb-1 text-[14px] text-ink-900">Les participants sont prêts ?</h3>
@@ -46,26 +46,26 @@
             Vérifiez les participants, puis lancez le tournoi.
           </p>
         </div>
-        <button
-          class="button button-primary inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-on-brand bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
+        <wa-button
+          class="button button-primary max-[640px]:w-full"
           type="button"
           (click)="vm.startTournament()"
-        >
-          Lancer le tournoi <span aria-hidden="true">→</span>
-        </button>
+         size="s" variant="brand" appearance="filled">
+          Lancer le tournoi <span aria-hidden="true"><wa-icon name="arrow-right"></wa-icon></span>
+        </wa-button>
       </div>
       <div
         class="empty-state compact min-h-[142px] flex flex-col items-center justify-center text-center [border:1px_dashed_var(--color-line-strong)] rounded-[14px] bg-surface-soft text-ink-400 mt-4"
       >
-        <span class="empty-icon text-[26px] [opacity:0.5] mb-2 [filter:grayscale(1)]">🏸</span>
+        <span class="empty-icon text-[26px] [opacity:0.5] mb-2 [filter:grayscale(1)]"><wa-icon name="trophy"></wa-icon></span>
         <p class="mt-0 mx-0 mb-2 text-[13px]">Les rencontres apparaîtront ici au lancement.</p>
-        <button
+        <wa-button
           type="button"
-          class="text-button p-1 [border:0] bg-transparent text-brand text-[12px] font-[750] cursor-pointer [&:hover]:underline"
+          class="text-button"
           routerLink="/tournoi/participants"
-        >
+         size="s" variant="brand" appearance="plain">
           Vérifier les participants
-        </button>
+        </wa-button>
       </div>
     } @else if (current.status === 'finished') {
       <div
@@ -74,7 +74,7 @@
         <div
           class="setup-icon w-[37px] h-[37px] grid place-items-center flex-none rounded-[50%] bg-success-soft text-success-bright text-[18px] font-extrabold"
         >
-          ✓
+          <wa-icon name="check"></wa-icon>
         </div>
         <div class="setup-copy flex-1 max-[640px]:min-w-[calc(100%_-_58px)]">
           <h3 class="mt-0 mx-0 mb-1 text-[14px] text-ink-900">Tournoi terminé</h3>
@@ -82,13 +82,13 @@
             Le classement final est disponible dans l’onglet Classement.
           </p>
         </div>
-        <button
-          class="button button-outline inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
+        <wa-button
+          class="button button-outline max-[640px]:w-full"
           type="button"
           routerLink="/tournoi/classement"
-        >
+         size="s" variant="neutral" appearance="outlined">
           Voir le classement
-        </button>
+        </wa-button>
       </div>
     } @else {
       @if (current.format !== 'pools' && vm.canGenerateNextRound) {
@@ -100,13 +100,13 @@
               >La ronde {{ current.round }} est terminée.</strong
             ><span> Tous les résultats sont saisis, la suite est prête.</span>
           </div>
-          <button
-            class="button button-primary inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-on-brand bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
+          <wa-button
+            class="button button-primary max-[640px]:w-full"
             type="button"
             (click)="vm.generateNextRound()"
-          >
-            Générer la ronde {{ current.round + 1 }} <span aria-hidden="true">→</span>
-          </button>
+           size="s" variant="brand" appearance="filled">
+            Générer la ronde {{ current.round + 1 }} <span aria-hidden="true"><wa-icon name="arrow-right"></wa-icon></span>
+          </wa-button>
         </div>
       }
 
@@ -149,7 +149,7 @@
           class="empty-state compact min-h-[142px] flex flex-col items-center justify-center text-center [border:1px_dashed_var(--color-line-strong)] rounded-[14px] bg-surface-soft text-ink-400 mt-4"
         >
           <span class="empty-icon text-[26px] [opacity:0.5] mb-2 [filter:grayscale(1)]"
-            >🏸</span
+            ><wa-icon name="trophy"></wa-icon></span
           >
           <p class="mt-0 mx-0 mb-2 text-[13px]">Aucun match disponible pour cette ronde.</p>
         </div>
@@ -158,7 +158,7 @@
           class="empty-state compact min-h-[142px] flex flex-col items-center justify-center text-center [border:1px_dashed_var(--color-line-strong)] rounded-[14px] bg-surface-soft text-ink-400 mt-4"
         >
           <span class="empty-icon text-[26px] [opacity:0.5] mb-2 [filter:grayscale(1)]"
-            >🏸</span
+            ><wa-icon name="trophy"></wa-icon></span
           >
           <p class="mt-0 mx-0 mb-2 text-[13px]">Toutes les rencontres des poules sont terminées.</p>
         </div>
@@ -169,13 +169,13 @@
           class="finish-tournament-row flex items-center justify-between gap-3 mt-5 py-4 px-4.5 rounded-[11px] bg-accent-pale max-[640px]:items-start max-[640px]:flex-col"
         >
           <p class="m-0 text-ink-500 text-[12px]">Toutes les rencontres sont terminées.</p>
-          <button
-            class="button button-primary inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-on-brand bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
+          <wa-button
+            class="button button-primary max-[640px]:w-full"
             type="button"
             (click)="vm.finishTournament()"
-          >
+           size="s" variant="brand" appearance="filled">
             Terminer le tournoi
-          </button>
+          </wa-button>
         </div>
       }
     }

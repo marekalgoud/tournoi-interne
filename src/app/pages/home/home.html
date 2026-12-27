@@ -17,9 +17,9 @@
           <h2 class="mt-0 mx-0 mb-2.5 text-ink-900 text-[19px] [overflow-wrap:anywhere]">
             {{ tournament.name }}
           </h2>
-          <span
-            class="inline-flex py-2 px-2.5 rounded-[20px] bg-line-subtle text-ink-500 text-[11px] font-bold [&.status-live]:text-success [&.status-live]:bg-success-soft"
-            [class.status-live]="tournament.status === 'running'"
+          <wa-badge
+            pill
+            [variant]="tournament.status === 'running' ? 'success' : 'neutral'"
           >
             {{
               tournament.status === 'setup'
@@ -28,7 +28,7 @@
                   ? 'En cours'
                   : 'Terminé'
             }}
-          </span>
+          </wa-badge>
           <p class="my-3 mx-0 text-ink-400 text-[12px] leading-[1.5]">
             {{ tournament.entries.length }} participant{{
               tournament.entries.length > 1 ? 's' : ''
@@ -42,25 +42,62 @@
           <p class="my-2 mx-0 text-ink-400 text-[12px]">
             {{ vm.completedMatchCount(tournament) }} / {{ tournament.matches.length }} matchs joués
           </p>
-          <button
-            class="inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer text-on-brand bg-brand w-full mt-3 [&:hover]:bg-brand-hover"
+          <wa-button
+            class="w-full mt-3"
             type="button"
             (click)="vm.resumeTournament(tournament.id)"
-          >
+           size="s" variant="brand" appearance="filled">
             {{ tournament.status === 'finished' ? 'Consulter le tournoi' : 'Reprendre le tournoi' }}
-            <span aria-hidden="true">→</span>
-          </button>
-          <button
-            class="inline-flex items-center justify-center min-h-[40px] py-0 px-4 [border:1px_solid_var(--color-danger-line)] rounded-[10px] text-[12px] font-[750] cursor-pointer bg-surface text-danger w-full mt-2 [&:hover]:bg-warning-pale"
+            <span aria-hidden="true"><wa-icon name="arrow-right"></wa-icon></span>
+          </wa-button>
+          <wa-button
+            class="w-full mt-2"
             type="button"
-            (click)="vm.deleteTournament(tournament.id)"
+            (click)="vm.exportTournament(tournament.id)"
+            [attr.aria-label]="'Exporter le tournoi ' + tournament.name"
+           size="s" variant="neutral" appearance="outlined">
+            <wa-icon slot="start" name="arrow-down" aria-hidden="true"></wa-icon>
+            Exporter le tournoi<span class="sr-only"> {{ tournament.name }}</span>
+          </wa-button>
+          <wa-button
+            class="w-full mt-2"
+            type="button"
+            (click)="pendingDeletion.set(tournament)"
             [attr.aria-label]="'Supprimer le tournoi ' + tournament.name"
-          >
-            Supprimer le tournoi
-          </button>
+           size="s" variant="danger" appearance="outlined">
+            Supprimer le tournoi<span class="sr-only"> {{ tournament.name }}</span>
+          </wa-button>
         </article>
       }
     </div>
   </section>
 }
+<wa-dialog
+  label="Confirmer la suppression du tournoi"
+  [open]="pendingDeletion() !== null"
+  (wa-hide)="pendingDeletion.set(null)"
+>
+  @if (pendingDeletion(); as tournament) {
+    <p>Supprimer définitivement « {{ tournament.name }} » et tous ses résultats sur cet appareil ?</p>
+    <p>Exportez-le d’abord si vous souhaitez le conserver.</p>
+  }
+  <wa-button
+    slot="footer"
+    type="button"
+    variant="neutral"
+    appearance="outlined"
+    (click)="pendingDeletion.set(null)"
+  >
+    Annuler
+  </wa-button>
+  <wa-button
+    slot="footer"
+    type="button"
+    variant="danger"
+    appearance="filled"
+    (click)="confirmDeletion()"
+  >
+    Supprimer le tournoi
+  </wa-button>
+</wa-dialog>
 <app-creation-form [hasTournaments]="vm.tournaments().length > 0" />

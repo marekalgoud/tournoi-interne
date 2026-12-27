@@ -144,14 +144,14 @@
         <p class="m-0 text-ink-500 text-[12px]">
           Vous pouvez arrêter le tournoi à la fin de n’importe quelle ronde.
         </p>
-        <button
-          class="button button-outline inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
+        <wa-button
+          class="button button-outline max-[640px]:w-full"
           type="button"
           [disabled]="!vm.currentRoundComplete"
           (click)="vm.finishTournament()"
-        >
+         size="s" variant="neutral" appearance="outlined">
           Terminer le tournoi
-        </button>
+        </wa-button>
       </div>
     }
   </section>

@@ -31,9 +31,14 @@
               {
                 "glob": "manifest.webmanifest",
                 "input": "src"
+              },
+              {
+                "glob": "{arrow-left,arrow-right,arrow-down,arrow-up-from-bracket,plus,check,clock,users,table-cells,trophy,chart-line,floppy-disk,shuffle,play,xmark,grip,circle-info,trash-can}.svg",
+                "input": "node_modules/@fortawesome/fontawesome-free/svgs/solid",
+                "output": "icons/solid"
               }
             ],
-            "styles": ["src/styles.css"],
+            "styles": ["@awesome.me/webawesome/dist/styles/themes/awesome.css", "src/styles.css"],
             "serviceWorker": "ngsw-config.json"
           },
           "configurations": {
@@ -73,7 +78,10 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "setupFiles": ["src/test-setup.ts"]
+          }
         }
       }
     }

@@ -4,6 +4,7 @@ import { TournamentCreationService } from './tournament-creation.service';
 import { Tournament } from './tournament.model';
 import { TournamentRepository } from './tournament.repository';
 import { TournamentStore } from './tournament.store';
+import { HomePage } from './pages/home/home';
 
 const collectionKey = 'badachaz.tournaments.v1';
 const legacyKey = 'badachaz.tournament.v1';
@@ -73,7 +74,6 @@ describe('Multiple tournaments', () => {
     expect(restored.tournament()?.id).toBe(secondId);
     expect(restored.tournaments()[0].matches[0].sets[0].a).toBe(12);
 
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     store.deleteTournament(firstId);
     expect(store.tournaments().map((item) => item.id)).toEqual([secondId]);
     expect(store.tournament()?.id).toBe(secondId);
@@ -81,6 +81,74 @@ describe('Multiple tournaments', () => {
     store.deleteTournament(secondId);
     expect(store.tournament()).toBeNull();
     expect(store.tournaments()).toEqual([]);
+  });
+
+  it('exports the chosen tournament from its card without switching the active tournament', async () => {
+    const store = TestBed.inject(TournamentStore);
+    store.prepareTournament(tournament('Premier'));
+    store.prepareTournament(tournament('Second'));
+    store.setPlayerLevel('Alice', 5);
+    const fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+
+    const blobs: Blob[] = [];
+    const originalCreate = URL.createObjectURL;
+    const originalRevoke = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn((blob: Blob | MediaSource) => {
+      if (blob instanceof Blob) blobs.push(blob);
+      return 'blob:export';
+    });
+
+    URL.revokeObjectURL = vi.fn();
+    const filenames: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      filenames.push(this.download);
+    });
+    try {
+      const buttons = fixture.nativeElement.querySelectorAll('wa-button[aria-label^="Exporter le tournoi "]') as NodeListOf<HTMLElement>;
+      expect(buttons).toHaveLength(2);
+      buttons[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      buttons[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      const readBlob = (blob: Blob) =>
+        new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsText(blob);
+        });
+      expect(JSON.parse(await readBlob(blobs[0]))).toEqual(tournament('Premier'));
+      expect(JSON.parse(await readBlob(blobs[1]))).toEqual(store.tournament());
+      expect(JSON.parse(await readBlob(blobs[1])).playerLevels).toEqual([{ name: 'Alice', level: 5 }]);
+      expect(filenames).toEqual(['premier.json', 'second.json']);
+      expect(store.tournament()?.id).toBe('Second');
+      expect(URL.revokeObjectURL).toHaveBeenCalledTimes(2);
+    } finally {
+      click.mockRestore();
+      URL.createObjectURL = originalCreate;
+      URL.revokeObjectURL = originalRevoke;
+    }
+  });
+
+  it('confirms deletion of the selected tournament without deleting the active one', async () => {
+    const store = TestBed.inject(TournamentStore);
+    store.prepareTournament(tournament('Premier'));
+    store.prepareTournament(tournament('Second'));
+    const fixture = TestBed.createComponent(HomePage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector('wa-button[aria-label="Supprimer le tournoi Premier"]')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await fixture.whenStable();
+    const dialog = root.querySelector('wa-dialog')!;
+    expect(dialog.textContent).toContain('Premier');
+    expect(dialog.textContent).not.toContain('Second');
+    dialog.querySelector('wa-button[variant="danger"]')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await fixture.whenStable();
+    expect(store.tournaments().map((item) => item.id)).toEqual(['Second']);
+    expect(store.tournament()?.id).toBe('Second');
+    expect(JSON.parse(localStorage.getItem(collectionKey)!).tournaments.map((item: Tournament) => item.id))
+      .toEqual(['Second']);
   });
 
   it('migrates the former save and retains it if migration fails', () => {

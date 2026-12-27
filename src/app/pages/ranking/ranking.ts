@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
 import { TournamentStore } from '../../tournament.store';
 import { Standing } from '../../tournament.model';
 
 @Component({
   selector: 'app-ranking-page',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './ranking.html',
 })
 export class RankingPage {

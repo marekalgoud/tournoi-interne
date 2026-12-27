@@ -9,19 +9,19 @@
   </p>
   <div class="flex flex-wrap gap-1.5 mb-2.5" aria-label="Répartition par niveau">
     @for (level of levels; track level) {
-      <span class="py-1.5 px-2 rounded-[7px] bg-accent-pale text-ink-600 text-[10px] font-bold">
+      <wa-badge variant="brand">
         Niveau {{ level }} : {{ countLevel(level) }}
-      </span>
+      </wa-badge>
     }
   </div>
   <div class="flex items-center justify-between gap-2 mb-1.5 text-[11px] text-ink-600">
-    <button
-      class="[border:0] bg-transparent p-1 text-brand font-bold cursor-pointer [&:hover]:underline"
+    <wa-button
+      class=""
       type="button"
       (click)="toggleAll()"
-    >
+     size="s" variant="brand" appearance="plain">
       {{ selectedCount() === players().length ? 'Tout désélectionner' : 'Tout sélectionner' }}
-    </button>
+    </wa-button>
     <span aria-live="polite"
       >{{ selectedCount() }} sélectionné{{ selectedCount() > 1 ? 's' : '' }}</span
     >
@@ -31,29 +31,26 @@
       <div
         class="flex items-center gap-2.5 py-2.5 px-2.5 [border-bottom:1px_solid_var(--color-line-subtle)] [&:last-child]:[border-bottom:0] text-ink-600 text-[11px]"
       >
-        <label class="flex flex-1 min-w-0 items-center gap-2.5 cursor-pointer">
-          <input
-            #checkbox
-            type="checkbox"
-            class="w-[16px] h-[16px] shrink-0"
-            [attr.aria-label]="'Sélectionner ' + player.name"
-            [checked]="selected().has(player.name)"
-            (change)="togglePlayer(player.name, checkbox.checked)"
-          />
-          <span class="min-w-0 [overflow-wrap:anywhere]">{{ player.name }}</span>
-        </label>
+        <wa-checkbox
+          class="flex-1 min-w-0"
+          [checked]="selected().has(player.name)"
+          (change)="togglePlayerFromEvent(player.name, $event)"
+        >{{ player.name }}</wa-checkbox>
         <span class="text-ink-400 whitespace-nowrap">{{
           player.level === null ? 'Sans niveau' : 'Niveau ' + player.level
         }}</span>
         @if (allowRemoval()) {
-          <button
-            class="[border:0] bg-transparent p-1 text-danger-light font-bold cursor-pointer [&:hover]:underline"
+          <wa-button
+            class="remove-player-button"
             type="button"
             [attr.aria-label]="'Supprimer ' + player.name"
-            (click)="removePlayer.emit(player.name)"
+            (click)="requestRemoval([player.name])"
+            size="s"
+            variant="danger"
+            appearance="plain"
           >
-            Supprimer
-          </button>
+            <wa-icon name="trash-can" aria-hidden="true"></wa-icon>
+          </wa-button>
         }
       </div>
     }
@@ -64,33 +61,64 @@
     >
     <div class="flex flex-wrap gap-1.5">
       @for (level of levels; track level) {
-        <button
-          class="min-h-[36px] py-0 px-2.5 [border:1px_solid_var(--color-line-strong)] rounded-[8px] bg-surface text-ink-700 text-[11px] font-bold cursor-pointer [&:hover:not(:disabled)]:bg-accent-pale [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+        <wa-button
+          class=""
           type="button"
           [disabled]="!selectedCount()"
           (click)="assign(level)"
-        >
+         size="s" variant="neutral" appearance="outlined">
           Niveau {{ level }}
-        </button>
+        </wa-button>
       }
-      <button
-        class="min-h-[36px] py-0 px-2.5 [border:1px_solid_var(--color-line-strong)] rounded-[8px] bg-surface text-ink-700 text-[11px] font-bold cursor-pointer [&:hover:not(:disabled)]:bg-accent-pale [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+      <wa-button
+        class=""
         type="button"
         [disabled]="!selectedCount()"
         (click)="assign(null)"
-      >
+       size="s" variant="neutral" appearance="outlined">
         Sans niveau
-      </button>
+      </wa-button>
       @if (allowRemoval()) {
-        <button
-          class="min-h-[36px] py-0 px-2.5 [border:1px_solid_var(--color-danger-line)] rounded-[8px] bg-surface text-danger text-[11px] font-bold cursor-pointer [&:hover:not(:disabled)]:bg-danger-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+        <wa-button
+          class=""
           type="button"
           [disabled]="!selectedCount()"
           (click)="removeSelected()"
-        >
+         size="s" variant="danger" appearance="outlined">
           Supprimer la sélection
-        </button>
+        </wa-button>
       }
     </div>
   </div>
+  <wa-dialog
+    label="Confirmer la suppression"
+    [open]="pendingRemoval() !== null"
+    (wa-hide)="cancelRemoval()"
+  >
+    @if (pendingRemoval(); as names) {
+      @if (names.length === 1) {
+        <p>Supprimer « {{ names[0] }} » de la liste des participants ?</p>
+      } @else {
+        <p>Supprimer les {{ names.length }} joueurs sélectionnés de la liste des participants ?</p>
+      }
+    }
+    <wa-button
+      slot="footer"
+      type="button"
+      variant="neutral"
+      appearance="outlined"
+      (click)="cancelRemoval()"
+    >
+      Annuler
+    </wa-button>
+    <wa-button
+      slot="footer"
+      type="button"
+      variant="danger"
+      appearance="filled"
+      (click)="confirmRemoval()"
+    >
+      Supprimer
+    </wa-button>
+  </wa-dialog>
 </section>

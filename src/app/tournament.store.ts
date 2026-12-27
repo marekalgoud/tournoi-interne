@@ -307,22 +307,6 @@ export class TournamentStore {
     void this.router.navigateByUrl('/tournoi/rencontres');
   }
 
-  onParticipantTabKeydown(event: KeyboardEvent): void {
-    let tab: ParticipantTab;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      tab = this.participantTab() === 'players' ? 'pools' : 'players';
-    } else if (event.key === 'Home') {
-      tab = 'players';
-    } else if (event.key === 'End') {
-      tab = 'pools';
-    } else {
-      return;
-    }
-    event.preventDefault();
-    this.participantTab.set(tab);
-    document.getElementById(`participant-tab-${tab}`)?.focus();
-  }
-
   assignPool(entryId: string, value: string): void {
     const tournament = this.tournament();
     const pool = Number(value);
@@ -488,6 +472,42 @@ export class TournamentStore {
             : [...current.unassignedPlayers, player],
       };
     });
+    this.message.set('');
+  }
+
+  removeParticipant(player: string): void {
+    this.removeParticipants([player]);
+  }
+
+  removeParticipants(players: string[]): void {
+    const tournament = this.tournament();
+    if (!tournament || tournament.status !== 'setup') return;
+    const availablePlayers = new Set(this.levelPlayerRows.map((row) => row.name));
+    const selected = new Set(players.filter((player) => availablePlayers.has(player)));
+    if (!selected.size) return;
+
+    this.updateTournament((current) => {
+      const entries =
+        current.mode === 'simple' || current.format === 'salad'
+          ? current.entries.filter((entry) => !entry.members.some((member) => selected.has(member)))
+          : current.entries.map((entry) =>
+              this.rules.withMembers(
+                current.mode,
+                entry,
+                entry.members.filter((member) => !selected.has(member)),
+              ),
+            );
+      return {
+        ...current,
+        ...this.rules.withPoolDistribution(current, entries),
+        unassignedPlayers: current.unassignedPlayers.filter((name) => !selected.has(name)),
+        playerLevels: [...selected].reduce(
+          (levels, name) => this.rules.withPlayerLevel(levels, name, null),
+          current.playerLevels ?? [],
+        ),
+      };
+    });
+    for (const name of selected) this.clearPlayerDrafts(name);
     this.message.set('');
   }
 
@@ -716,8 +736,8 @@ export class TournamentStore {
   }
 
   updateScoreFromInput(event: Event, matchId: string, setIndex: number, side: 'a' | 'b'): void {
-    if (!(event.target instanceof HTMLInputElement)) return;
-    this.updateScore(matchId, setIndex, side, event.target.value);
+    if (!(event.target instanceof HTMLElement) || event.target.localName !== 'wa-input') return;
+    this.updateScore(matchId, setIndex, side, (event.target as HTMLElement & { value: string }).value);
   }
 
   addSet(matchId: string): void {
@@ -830,15 +850,7 @@ export class TournamentStore {
 
   deleteTournament(id: string): void {
     const tournaments = this.tournaments();
-    const tournament = tournaments.find((item) => item.id === id);
-    if (!tournament) return;
-    if (
-      !confirm(
-        `Supprimer définitivement « ${tournament.name} » et tous ses résultats sur cet appareil ? Exportez-le d’abord si vous souhaitez le conserver.`,
-      )
-    ) {
-      return;
-    }
+    if (!tournaments.some((item) => item.id === id)) return;
     const remaining = tournaments.filter((item) => item.id !== id);
     const active = this.tournament()?.id === id ? null : this.tournament();
     if (!this.persistCollection(remaining, active?.id ?? null)) {
@@ -851,9 +863,12 @@ export class TournamentStore {
     this.storageWarning.set(false);
   }
 
-  exportTournament(): void {
-    const tournament = this.tournament();
-    if (!tournament) return;
+  exportTournament(id: string): void {
+    const tournament = this.tournaments().find((item) => item.id === id);
+    if (!tournament) {
+      this.message.set('Ce tournoi ne peut pas être exporté car il est introuvable.');
+      return;
+    }
     const blob = new Blob([JSON.stringify(tournament, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

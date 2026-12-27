@@ -2,7 +2,10 @@
   @if (current.status === 'setup' && vm.levelPlayerRows.length) {
     <app-player-level-editor
       [players]="vm.levelPlayerRows"
+      [allowRemoval]="true"
       (assignLevels)="vm.setPlayerLevels($event.names, $event.level)"
+      (removePlayer)="vm.removeParticipant($event)"
+      (removePlayers)="vm.removeParticipants($event)"
     />
   }
   @if (current.format !== 'salad' && current.mode !== 'simple') {
@@ -18,157 +21,133 @@
       <p class="mt-0 mx-0 mb-2 text-ink-500 text-[11px]">
         Ces joueurs restent en réserve et ne participent pas aux rencontres.
       </p>
-      @for (player of current.unassignedPlayers; track player) {
-        <div
-          class="member-row flex items-center flex-wrap gap-2 py-1 px-0 text-ink-600 text-[11px]"
-        >
-          <span class="min-w-[90px] [overflow-wrap:anywhere]">{{ player }}</span>
-          @if (vm.playerLevel(player); as level) {
-            <span class="text-ink-300 text-[10px]">Niveau {{ level }}</span>
-          }
-          @if (current.status === 'setup') {
-            <button
-              class="text-button remove-player-button p-1 [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
-              type="button"
-              [attr.aria-label]="'Supprimer ' + player + ' du tournoi'"
-              (click)="vm.removeUnassignedPlayer(player)"
-            >
-              Supprimer du tournoi
-            </button>
-          }
-        </div>
-      } @empty {
-        <p class="mt-0 mx-0 mb-2 text-ink-500 text-[11px]">Aucun joueur disponible.</p>
-      }
-    </section>
-  }
-  <div class="participants-list overflow-hidden [border:1px_solid_var(--color-line)] rounded-[13px] bg-surface">
-    @for (entry of current.entries; track entry.id; let i = $index) {
-      <article
-        class="participant-row flex items-center gap-3.5 min-h-[62px] py-2.5 px-4.5 [border-bottom:1px_solid_var(--color-line-subtle)] [&:last-child]:[border-bottom:0] max-[640px]:gap-2.5 max-[640px]:py-2.5 max-[640px]:px-2.5 max-[640px]:flex-wrap"
-      >
-        <span
-          class="participant-number w-[29px] h-[29px] grid place-items-center flex-none rounded-[9px] bg-line-subtle text-ink-300 text-[10px] font-extrabold"
-          >{{ (i + 1).toString().padStart(2, '0') }}</span
-        >
-        <div
-          class="participant-details flex flex-1 flex-col gap-1 min-w-0 max-[640px]:[flex-basis:calc(100%_-_40px)]"
-        >
-          @if (current.mode === 'team' && current.status !== 'finished') {
-            <input
-              class="team-name-input w-full max-w-[240px] py-1.5 px-2 [border:1px_solid_var(--color-input-border)] rounded-[7px] bg-surface-soft text-ink-800 text-[12px] font-[750] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[outline:2px_solid_var(--color-brand-focus)]"
-              type="text"
-              [ngModel]="vm.entryNameDrafts[entry.id] ?? entry.name"
-              [name]="'teamName-' + entry.id"
-              [attr.aria-label]="'Nom de l’équipe ' + entry.name"
-              (ngModelChange)="vm.updateEntryNameDraft(entry.id, $event)"
-              (blur)="vm.saveTeamName(entry.id)"
-              (keydown.enter)="vm.saveTeamName(entry.id)"
-            />
-          } @else {
-            <strong class="text-ink-800 text-[13px] max-[640px]:text-[12px]">{{
-              entry.name
-            }}</strong>
-          }
-          @if ((current.mode === 'simple' || current.format === 'salad') && entry.members[0]; as player) {
+      <div class="flex flex-wrap gap-2">
+        @for (player of current.unassignedPlayers; track player) {
+          <span class="flex items-center gap-1.5 py-1 px-2 rounded-[8px] bg-surface text-ink-700 text-[12px] [overflow-wrap:anywhere]">
+            {{ player }}
             @if (vm.playerLevel(player); as level) {
-              <span class="text-ink-300 text-[10px]">Niveau {{ level }}</span>
+              <span class="text-ink-400 whitespace-nowrap">Niveau {{ level }}</span>
             }
-          }
-          @if (current.format !== 'salad' && current.mode !== 'simple' && current.status === 'setup') {
+          </span>
+        } @empty {
+          <p class="m-0 text-ink-500 text-[11px]">Aucun joueur disponible.</p>
+        }
+      </div>
+    </section>
+    <div class="groups-grid grid grid-cols-2 gap-3 items-start max-[640px]:grid-cols-1">
+      @for (entry of current.entries; track entry.id) {
+        <wa-card class="group-card">
+          <div slot="header" class="flex items-center gap-2">
+            @if (current.mode === 'team' && current.status !== 'finished') {
+              <wa-input
+                class="flex-1 min-w-0 wa-label-hidden"
+                type="text"
+                size="s"
+                [ngModel]="vm.entryNameDrafts[entry.id] ?? entry.name"
+                [name]="'teamName-' + entry.id"
+                [label]="'Nom de l’équipe ' + entry.name"
+                (ngModelChange)="vm.updateEntryNameDraft(entry.id, $event)"
+                (blur)="vm.saveTeamName(entry.id)"
+                (keydown.enter)="vm.saveTeamName(entry.id)"
+                ngDefaultControl
+              ></wa-input>
+            } @else {
+              <strong class="flex-1 min-w-0 text-ink-800 text-[13px] [overflow-wrap:anywhere]">{{ entry.name }}</strong>
+            }
+            @if (current.format === 'pools') {
+              <wa-badge class="pool-badge" variant="brand" pill>Poule {{ entry.pool }}</wa-badge>
+            }
+          </div>
+          <div class="group-members">
             @for (member of entry.members; track member) {
-              <div
-                class="member-row flex items-center flex-wrap gap-2 py-1 px-0 text-ink-600 text-[11px]"
-              >
-                <span class="min-w-[90px] [overflow-wrap:anywhere]">{{ member }}</span>
+              <div class="member-row flex items-center gap-2 text-ink-700 text-[13px]">
+                <span class="min-w-0 [overflow-wrap:anywhere]">{{ member }}</span>
                 @if (vm.playerLevel(member); as level) {
-                  <span class="text-ink-300 text-[10px]">Niveau {{ level }}</span>
+                  <span class="text-ink-400 text-[11px] whitespace-nowrap">Niveau {{ level }}</span>
                 }
-                <button
-                  class="text-button remove-player-button p-1 [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
-                  type="button"
-                  [attr.aria-label]="'Retirer ' + member + ' de ' + entry.name"
-                  (click)="vm.removePlayer(entry.id, member)"
-                >
-                  Retirer
-                </button>
+                @if (current.status === 'setup') {
+                  <wa-button
+                    class="flex-none ml-auto"
+                    type="button"
+                    size="s"
+                    variant="danger"
+                    appearance="plain"
+                    [attr.title]="'Retirer ' + member + ' de ' + entry.name"
+                    [attr.aria-label]="'Retirer ' + member + ' de ' + entry.name"
+                    (click)="vm.removePlayer(entry.id, member)"
+                  >
+                    <wa-icon name="trash-can" [label]="'Retirer ' + member + ' de ' + entry.name"></wa-icon>
+                  </wa-button>
+                }
               </div>
             } @empty {
-              <span class="text-ink-300 text-[10px]">Aucun joueur affecté</span>
+              <p class="my-2 text-ink-400 text-[12px]">Aucun joueur affecté</p>
             }
-            @if (
-              current.unassignedPlayers.length &&
-              (current.mode === 'team' || entry.members.length < 2)
-            ) {
-              <div
-                class="member-row flex items-center flex-wrap gap-2 py-1 px-0 text-ink-600 text-[11px]"
+          </div>
+          @if (
+            current.status === 'setup' &&
+            current.unassignedPlayers.length &&
+            (current.mode === 'team' || entry.members.length < 2)
+          ) {
+            <div class="flex items-center gap-2 mt-2">
+              <wa-select
+                class="flex-1 min-w-0 wa-label-hidden"
+                size="xs"
+                [label]="'Joueur disponible pour ' + entry.name"
+                [(ngModel)]="vm.assignmentDrafts[entry.id]"
               >
-                <label>
-                  <span class="sr-only">Joueur disponible pour {{ entry.name }}</span>
-                  <select
-                    class="max-w-[170px] min-h-[34px] py-1.5 px-2 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-700 text-[10px]"
-                    [(ngModel)]="vm.assignmentDrafts[entry.id]"
-                  >
-                    <option value="">Choisir un joueur</option>
-                    @for (player of current.unassignedPlayers; track player) {
-                      <option [ngValue]="player">{{ player }}</option>
-                    }
-                  </select>
-                </label>
-                <button
-                  class="text-button p-1 [border:0] bg-transparent text-brand text-[12px] font-[750] cursor-pointer [&:hover]:underline"
-                  type="button"
-                  (click)="vm.assignPlayer(entry.id)"
-                >
-                  Ajouter
-                </button>
-              </div>
-            }
-          } @else if (entry.members.length && current.mode !== 'simple' && current.format !== 'salad') {
-            <span class="text-ink-300 text-[10px]">
-              @for (member of entry.members; track member; let last = $last) {
-                {{ member }}
-                @if (vm.playerLevel(member); as level) {
-                  (niveau {{ level }})
+                <wa-option value="v">Choisir</wa-option>
+                @for (player of current.unassignedPlayers; track player) {
+                  <wa-option [value]="player | selectValue">{{ player }}</wa-option>
                 }
-                @if (!last) {
-                  ·
-                }
-              }
-            </span>
+              </wa-select>
+              <wa-button
+                type="button"
+                size="s"
+                variant="brand"
+                appearance="plain"
+                (click)="vm.assignPlayer(entry.id)"
+              >
+                <wa-icon slot="start" name="plus" aria-hidden="true"></wa-icon>
+                Ajouter<span class="sr-only"> à {{ entry.name }}</span>
+              </wa-button>
+            </div>
           }
-        </div>
-        @if (current.format === 'pools') {
-          <span
-            class="pool-badge py-1.5 px-2.5 rounded-[20px] bg-accent-pale text-ocean-500 text-[10px] font-bold"
-            >Poule {{ entry.pool }}</span
-          >
-        }
-        @if (current.status === 'setup' && (current.mode === 'simple' || current.format === 'salad')) {
-          <button
-            class="text-button remove-player-button p-1 [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
-            type="button"
-            [attr.aria-label]="'Supprimer ' + entry.name"
-            (click)="vm.removePlayer(entry.id, entry.members[0])"
-          >
-            Supprimer
-          </button>
-        }
-        @if (
-          current.status === 'setup' && current.mode !== 'simple' && entry.members.length === 0
-        ) {
-          <button
-            class="text-button remove-player-button p-1 [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
-            type="button"
-            [attr.aria-label]="'Supprimer ' + entry.name"
-            (click)="vm.removeEmptyGroup(entry.id)"
-          >
-            Supprimer
-          </button>
-        }
-      </article>
-    }
-  </div>
+          @if (current.status === 'setup' && entry.members.length === 0) {
+            <wa-button
+              type="button"
+              size="s"
+              variant="danger"
+              appearance="plain"
+              [attr.aria-label]="'Supprimer ' + entry.name"
+              (click)="vm.removeEmptyGroup(entry.id)"
+            >
+              Supprimer<span class="sr-only"> {{ entry.name }}</span>
+            </wa-button>
+          }
+        </wa-card>
+      }
+    </div>
+  } @else {
+    <div class="participants-list overflow-hidden [border:1px_solid_var(--color-line)] rounded-[13px] bg-surface">
+      @for (entry of current.entries; track entry.id; let i = $index) {
+        <article class="participant-row flex items-center gap-3.5 min-h-[62px] py-2.5 px-4.5 [border-bottom:1px_solid_var(--color-line-subtle)] [&:last-child]:[border-bottom:0] max-[640px]:gap-2.5 max-[640px]:py-2.5 max-[640px]:px-2.5 max-[640px]:flex-wrap">
+          <span class="participant-number w-[29px] h-[29px] grid place-items-center flex-none rounded-[9px] bg-line-subtle text-ink-300 text-[10px] font-extrabold">{{ (i + 1).toString().padStart(2, '0') }}</span>
+          <div class="participant-details flex flex-1 flex-col gap-1 min-w-0 max-[640px]:[flex-basis:calc(100%_-_40px)]">
+            <strong class="text-ink-800 text-[13px] max-[640px]:text-[12px]">{{ entry.name }}</strong>
+            @if (entry.members[0]; as player) {
+              @if (vm.playerLevel(player); as level) {
+                <span class="text-ink-300 text-[10px]">Niveau {{ level }}</span>
+              }
+            }
+          </div>
+          @if (current.format === 'pools') {
+            <wa-badge class="pool-badge" variant="brand" pill>Poule {{ entry.pool }}</wa-badge>
+          }
+        </article>
+      }
+    </div>
+  }
   @if (current.status === 'setup') {
     @if (current.format !== 'salad' && current.mode !== 'simple') {
       <div
@@ -187,66 +166,63 @@
         </p>
         @for (selected of vm.groupDraft; track $index; let i = $index) {
           <div class="group-slot flex gap-1.5 items-end">
-            <label class="flex gap-1.5 flex-col text-ink-600 text-[11px]">
-              Joueur {{ i + 1 }}
-              <select
-                class="max-w-[170px] min-h-[34px] py-1.5 px-2 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-700 text-[10px]"
+            <div class="flex gap-1.5 flex-col text-ink-600 text-[11px]">
+          <wa-select size="xs" class="w-full max-w-[170px]"
                 [ngModel]="selected"
                 (ngModelChange)="vm.setGroupDraftPlayer(i, $event)"
-              >
-                <option value="">Choisir un joueur</option>
+               label="Joueur {{ i + 1 }}">
+                <wa-option value="v">Choisir un joueur</wa-option>
                 @for (player of vm.availableForGroupSlot(i); track player) {
-                  <option [ngValue]="player">{{ player }}</option>
+                  <wa-option [value]="player | selectValue">{{ player }}</wa-option>
                 }
-              </select>
-            </label>
+              </wa-select>
+            </div>
             @if (current.mode === 'team' && vm.groupDraft.length > 1) {
-              <button
-                class="text-button remove-player-button p-1 [border:0] bg-transparent text-danger text-[12px] font-[750] cursor-pointer whitespace-nowrap [&:hover]:underline"
+              <wa-button
+                class="text-button remove-player-button"
                 type="button"
                 [attr.aria-label]="'Retirer la sélection du joueur ' + (i + 1)"
+                [attr.title]="'Retirer la sélection du joueur ' + (i + 1)"
                 (click)="vm.removeGroupSlot(i)"
-              >
-                Retirer
-              </button>
+               size="s" variant="danger" appearance="plain">
+                <wa-icon name="trash-can" [label]="'Retirer la sélection du joueur ' + (i + 1)"></wa-icon>
+              </wa-button>
             }
           </div>
         }
         @if (current.mode === 'team') {
-          <button
-            class="text-button p-1 [border:0] bg-transparent text-brand text-[12px] font-[750] cursor-pointer [&:hover]:underline"
+          <wa-button
+            class="text-button"
             type="button"
             (click)="vm.addGroupSlot()"
-          >
-            ＋ Autre joueur
-          </button>
+           size="s" variant="brand" appearance="plain">
+            <wa-icon name="plus"></wa-icon> Autre joueur
+          </wa-button>
         }
-        <button
-          class="button button-outline inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+        <wa-button
+          class="button button-outline"
           type="button"
           (click)="vm.createGroup()"
-        >
-          ＋ Créer {{ current.mode === 'double' ? 'la paire' : 'l’équipe' }}
-        </button>
+         size="s" variant="neutral" appearance="outlined">
+          <wa-icon name="plus"></wa-icon> Créer {{ current.mode === 'double' ? 'la paire' : 'l’équipe' }}
+        </wa-button>
       </div>
     }
     <div class="add-player-row flex gap-2.5 mt-3.5 max-[640px]:flex-wrap">
-      <input
-        class="flex-1 min-w-0 py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-[12px] w-full min-h-[39px] text-ink-800 font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)] max-[640px]:min-w-[130px]"
+      <wa-input class="flex-1 min-w-0 wa-label-hidden"
         type="text"
         [(ngModel)]="vm.participantName"
         name="participantName"
         placeholder="Nom du joueur à ajouter"
-        aria-label="Nom du joueur à ajouter"
-        (keydown.enter)="vm.addParticipant()"
-      />
-      <button
-        class="button button-outline inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+        label="Nom du joueur à ajouter"
+        (keydown.enter)="vm.addParticipant()" ngDefaultControl></wa-input>
+      <wa-button
+        class="button button-outline"
         type="button"
         (click)="vm.addParticipant()"
-      >
-        ＋ Ajouter
-      </button>
+       size="s" variant="neutral" appearance="outlined">
+        <wa-icon name="plus"></wa-icon> Ajouter
+      </wa-button>
     </div>
   }
   @if (current.status === 'setup' && current.mode === 'double' && current.format !== 'salad') {
@@ -254,20 +230,20 @@
       class="add-player-row draw-actions flex gap-2.5 mt-3.5 items-center justify-between text-ink-300 text-[11px] max-[640px]:flex-wrap"
     >
       <span>Pas convaincu par le tirage ?</span>
-      <button
-        class="button button-outline inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+      <wa-button
+        class="button button-outline"
         type="button"
         (click)="vm.redrawDoubles()"
-      >
-        ↻ Relancer le tirage
-      </button>
+       size="s" variant="neutral" appearance="outlined">
+        <wa-icon name="shuffle"></wa-icon> Relancer le tirage
+      </wa-button>
     </div>
   }
   @if (current.status === 'setup') {
     <div
       class="draw-summary flex items-center gap-2.5 mt-4 py-3 px-3.5 bg-accent-pale rounded-[9px] text-ink-500 text-[11px]"
     >
-      <span class="draw-icon text-[18px] text-brand">⤨</span>
+      <span class="draw-icon text-[18px] text-brand"><wa-icon name="shuffle"></wa-icon></span>
       <span>
         {{
           current.format === 'salad'

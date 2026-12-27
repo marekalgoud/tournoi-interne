@@ -120,10 +120,10 @@ describe('Match display order', () => {
       ['C', 'D'],
       ['A', 'C'],
     ]);
-    (cards()[0].querySelector('button') as HTMLButtonElement).click();
+    cards()[0].querySelector('wa-button')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
     expect(cards()[0].querySelector('.court-chip')?.textContent).toContain('Terrain 1');
-    expect((cards()[1].querySelector('button') as HTMLButtonElement).disabled).toBe(false);
-    expect((cards()[2].querySelector('button') as HTMLButtonElement).disabled).toBe(true);
+    expect(cards()[1].querySelector('wa-button')!.disabled).toBe(false);
+    expect(cards()[2].querySelector('wa-button')!.disabled).toBe(true);
   });
 });

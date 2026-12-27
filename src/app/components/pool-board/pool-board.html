@@ -16,16 +16,16 @@
     </div>
     <div class="pool-summary flex flex-wrap gap-1.5">
       @for (pool of vm.poolSummaries; track pool.number) {
-        <span
-          class="pool-summary-chip inline-flex items-center gap-1.5 py-1.5 px-2 rounded-[20px] bg-warning-soft text-warning text-[9px] whitespace-nowrap [&.pool-count-valid]:text-success [&.pool-count-valid]:bg-success-soft"
-          [class.pool-count-valid]="pool.count >= vm.minPoolSize && pool.count <= vm.maxPoolSize"
-          [class.pool-count-invalid]="pool.count < vm.minPoolSize || pool.count > vm.maxPoolSize"
+        <wa-badge
+          class="pool-summary-chip"
+          pill
+          [variant]="pool.count >= vm.minPoolSize && pool.count <= vm.maxPoolSize ? 'success' : 'warning'"
         >
           Poule {{ pool.number }}
           <strong class="font-extrabold"
             >{{ pool.count }}/{{ vm.minPoolSize }}–{{ vm.maxPoolSize }}</strong
           >
-        </span>
+        </wa-badge>
       }
     </div>
   </div>
@@ -76,7 +76,7 @@
                     (pointerup)="endPoolDrag($event)"
                     (pointercancel)="endPoolDrag($event, true)"
                     (lostpointercapture)="endPoolDrag($event, true)"
-                    >⠿</span
+                    ><wa-icon name="grip"></wa-icon></span
                   >
                 }
                 <span
@@ -86,8 +86,8 @@
                 @if (current.poolCount > 1) {
                   <div class="pool-move-actions flex gap-1">
                     @if (pool.number > 1) {
-                      <button
-                        class="w-[34px] h-[36px] [border:1px_solid_var(--color-line-strong)] rounded-[7px] bg-surface text-brand font-extrabold cursor-pointer [&:focus-visible]:[outline:2px_solid_var(--color-brand)] [&:focus-visible]:[outline-offset:2px]"
+                      <wa-button
+                        class=""
                         type="button"
                         [attr.aria-label]="
                           'Déplacer ' + entry.name + ' vers la poule ' + (pool.number - 1)
@@ -95,13 +95,13 @@
                         [attr.data-entry-id]="entry.id"
                         data-pool-move="-1"
                         (click)="movePoolBy(entry.id, -1, $event)"
-                      >
-                        ←
-                      </button>
+                       size="s" variant="neutral" appearance="outlined">
+                        <wa-icon name="arrow-left" [label]="'Déplacer ' + entry.name + ' vers la poule ' + (pool.number - 1)"></wa-icon>
+                      </wa-button>
                     }
                     @if (pool.number < current.poolCount) {
-                      <button
-                        class="w-[34px] h-[36px] [border:1px_solid_var(--color-line-strong)] rounded-[7px] bg-surface text-brand font-extrabold cursor-pointer [&:focus-visible]:[outline:2px_solid_var(--color-brand)] [&:focus-visible]:[outline-offset:2px]"
+                      <wa-button
+                        class=""
                         type="button"
                         [attr.aria-label]="
                           'Déplacer ' + entry.name + ' vers la poule ' + (pool.number + 1)
@@ -109,9 +109,9 @@
                         [attr.data-entry-id]="entry.id"
                         data-pool-move="1"
                         (click)="movePoolBy(entry.id, 1, $event)"
-                      >
-                        →
-                      </button>
+                       size="s" variant="neutral" appearance="outlined">
+                        <wa-icon name="arrow-right" [label]="'Déplacer ' + entry.name + ' vers la poule ' + (pool.number + 1)"></wa-icon>
+                      </wa-button>
                     }
                   </div>
                 }

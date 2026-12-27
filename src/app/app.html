@@ -10,7 +10,7 @@
       >
         <img
           class="w-[93px] h-[auto] block min-[381px]:max-[640px]:w-[78px] max-[380px]:w-[69px]"
-          src="/images/logo-badachaz.webp"
+          src="/images/logo-badachaz.png"
           alt="Bad’ A Chaz’"
         />
         <span class="brand-divider w-[1px] h-[34px] bg-line-strong max-[640px]:h-[29px]"></span>
@@ -31,15 +31,6 @@
             ></span>
             Sauvegardé sur cet appareil</span
           >
-          <button
-            class="icon-button w-[38px] h-[38px] [border:1px_solid_var(--color-line-strong)] rounded-[11px] bg-surface text-ink-700 text-[19px] inline-flex items-center justify-center cursor-pointer [&:hover]:bg-page [&:hover]:[border-color:var(--color-ocean-200)] max-[640px]:w-[34px] max-[640px]:h-[34px]"
-            type="button"
-            title="Exporter le tournoi"
-            aria-label="Exporter le tournoi"
-            (click)="vm.exportTournament()"
-          >
-            ↧
-          </button>
         } @else {
           <span
             class="offline-label flex items-center gap-2 text-ink-500 text-[12px] font-semibold"
@@ -52,7 +43,7 @@
           title="Importer une sauvegarde"
           aria-label="Importer une sauvegarde"
         >
-          <span aria-hidden="true">↥</span>
+          <span aria-hidden="true"><wa-icon name="arrow-up-from-bracket"></wa-icon></span>
           <input
             class="absolute inset-0 w-full h-full [opacity:0] cursor-pointer"
             type="file"
@@ -88,14 +79,14 @@
         role="alert"
       >
         <span>{{ vm.message() }}</span>
-        <button
-          class="[border:0] bg-transparent text-[inherit] text-[17px] cursor-pointer"
+        <wa-button
+          class=""
           type="button"
           aria-label="Fermer"
           (click)="vm.message.set('')"
-        >
-          ×
-        </button>
+         size="s" variant="neutral" appearance="plain">
+          <wa-icon name="xmark" label="Fermer"></wa-icon>
+        </wa-button>
       </div>
     }
     <router-outlet />

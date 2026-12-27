@@ -16,12 +16,11 @@
       }
     </span>
     @if (match.status === 'playing') {
-      <span
-        class="court-chip inline-flex items-center gap-2 py-1.5 px-2.5 rounded-[20px] bg-success-soft text-success text-[10px] font-[750]"
+      <wa-badge class="court-chip" variant="success" pill
         ><span
           class="status-dot w-[6px] h-[6px] inline-block rounded-[50%] bg-success-bright [box-shadow:none]"
         ></span>
-        Terrain {{ match.court }}</span
+        Terrain {{ match.court }}</wa-badge
       >
     } @else {
       <span class="waiting-label text-ink-200 text-[10px] font-[650]">À jouer</span>
@@ -65,67 +64,67 @@
           <span class="set-caption mr-auto text-[10px] text-ink-300 font-[650]">{{
             current.scoring === 'time' ? 'Score' : 'Set ' + (setIndex + 1)
           }}</span>
-          <input
-            class="w-[58px] h-[35px] text-center [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface-soft text-ink-800 text-[14px] font-[750] [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+          <wa-input class="w-[58px] wa-label-hidden score-input"
+            size="s"
+            without-spin-buttons
             type="number"
             min="0"
             step="1"
             inputmode="numeric"
             [value]="set.a ?? ''"
-            [attr.aria-label]="'Score ' + vm.matchSideName(match, 'a') + ', set ' + (setIndex + 1)"
-            (input)="vm.updateScoreFromInput($event, match.id, setIndex, 'a')"
-          />
+            [label]="'Score ' + vm.matchSideName(match, 'a') + ', set ' + (setIndex + 1)"
+            (input)="vm.updateScoreFromInput($event, match.id, setIndex, 'a')"></wa-input>
           <span class="score-separator text-ink-200">–</span>
-          <input
-            class="w-[58px] h-[35px] text-center [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface-soft text-ink-800 text-[14px] font-[750] [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+          <wa-input class="w-[58px] wa-label-hidden score-input"
+            size="s"
+            without-spin-buttons
             type="number"
             min="0"
             step="1"
             inputmode="numeric"
             [value]="set.b ?? ''"
-            [attr.aria-label]="'Score ' + vm.matchSideName(match, 'b') + ', set ' + (setIndex + 1)"
-            (input)="vm.updateScoreFromInput($event, match.id, setIndex, 'b')"
-          />
+            [label]="'Score ' + vm.matchSideName(match, 'b') + ', set ' + (setIndex + 1)"
+            (input)="vm.updateScoreFromInput($event, match.id, setIndex, 'b')"></wa-input>
         </div>
       }
       @if (current.scoring === 'sets' && match.sets.length < 3 && !vm.matchWinner(match)) {
-        <button
-          class="text-button add-set-button p-1 [border:0] bg-transparent text-brand text-[10px] font-[750] cursor-pointer block mt-1 mr-0 mb-2 ml-auto [&:hover]:underline"
+        <wa-button
+          class="text-button add-set-button block mt-1 ml-auto"
           type="button"
           (click)="vm.addSet(match.id)"
-        >
-          ＋ Ajouter un set
-        </button>
+         size="s" variant="brand" appearance="plain">
+          <wa-icon name="plus"></wa-icon> Ajouter un set
+        </wa-button>
       }
       @if (vm.canShowDecidingPoint(match)) {
         <div
           class="deciding-point flex items-center flex-wrap gap-1.5 my-2.5 mx-0 p-2.5 rounded-[8px] bg-warning-soft text-warning text-[10px]"
         >
           <span class="w-full">Égalité — à qui le point décisif ?</span>
-          <button
-            class="[border:1px_solid_var(--color-warning-line)] rounded-[6px] bg-surface py-1.5 px-2 text-warning-strong text-[10px] font-bold"
+          <wa-button
+            class=""
             type="button"
             (click)="vm.awardDecidingPoint(match.id, 'a')"
-          >
+           size="s" variant="neutral" appearance="outlined">
             {{ vm.getEntry(match.a)?.name }}
-          </button>
-          <button
-            class="[border:1px_solid_var(--color-warning-line)] rounded-[6px] bg-surface py-1.5 px-2 text-warning-strong text-[10px] font-bold"
+          </wa-button>
+          <wa-button
+            class=""
             type="button"
             (click)="vm.awardDecidingPoint(match.id, 'b')"
-          >
+           size="s" variant="neutral" appearance="outlined">
             {{ vm.getEntry(match.b)?.name }}
-          </button>
+          </wa-button>
         </div>
       }
-      <button
-        class="button button-primary finish-match-button inline-flex items-center justify-center gap-2.5 min-h-[36px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[11px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-on-brand bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] w-full mt-1.5 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+      <wa-button
+        class="button button-primary finish-match-button w-full mt-1.5"
         type="button"
         [disabled]="current.format === 'salad' ? match.sets[0].a === null || match.sets[0].b === null : !vm.matchWinner(match)"
         (click)="vm.finishMatch(match.id)"
-      >
+       size="s" variant="brand" appearance="filled">
         Valider le résultat
-      </button>
+      </wa-button>
     </div>
   } @else {
     <div
@@ -141,14 +140,14 @@
               : 'deux sets gagnants'
         }}.</span
       >
-      <button
-        class="button button-dark button-small inline-flex items-center justify-center gap-2.5 min-h-[36px] py-0 px-3.5 [border:1px_solid_transparent] rounded-[10px] text-[11px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-ink-800 text-surface [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-ink-900 [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:min-h-[33px]"
+      <wa-button
+        class="button button-dark button-small"
         type="button"
         [disabled]="!vm.availableMatch || vm.availableMatch.id !== match.id"
         (click)="vm.startMatch(match.id)"
-      >
-        Démarrer <span aria-hidden="true">→</span>
-      </button>
+       size="s" variant="neutral" appearance="filled">
+        Démarrer <span aria-hidden="true"><wa-icon name="arrow-right"></wa-icon></span>
+      </wa-button>
     </div>
   }
 </article>

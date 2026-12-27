@@ -34,13 +34,13 @@ Le résultat est généré dans `dist/tournoi-badminton/browser`. La PWA et le m
 - Classement recalculé immédiatement : victoires, puis différence de sets et de points. En ronde suisse, un exempt compte comme une victoire.
 - En salade, le classement est individuel : victoire 3 points, nul 1 point, défaite 0 point. Les joueurs à égalité restent ex æquo ; s'ils ne peuvent pas tous jouer, les repos sont répartis équitablement et ne rapportent aucun point. Il faut au moins quatre joueurs.
 - Plusieurs tournois conservés sur le même appareil, accessibles individuellement depuis l’accueil avec leur état et une suppression après confirmation.
-- Sauvegarde locale automatique et import/export d’un tournoi au format JSON. L’import ajoute le tournoi ou propose de remplacer sa version existante.
+- Sauvegarde locale automatique et import/export d’un tournoi au format JSON. Chaque tournoi peut être exporté depuis sa carte sur l’accueil. L’import ajoute le tournoi ou propose de remplacer sa version existante.
 - Retour à l’accueil par le logo sans perte de données ; les tournois sauvegardés y restent accessibles et un nouveau tournoi peut y être créé.
 - Cache de l’application via le service worker Angular pour une utilisation hors ligne après le premier chargement.
 
 Les données ne sont pas synchronisées entre appareils et peuvent être effacées par le navigateur. Exportez régulièrement une sauvegarde JSON.
 Les anciennes sauvegardes locales à tournoi unique sont automatiquement migrées vers la liste des tournois. Une sauvegarde JSON contient un seul tournoi ; exportez chaque tournoi que vous souhaitez conserver.
-Pour éviter les conflits de sauvegarde, utilisez un seul onglet à la fois. Si un autre onglet modifie les données, l’application avertit avant de les écraser : exportez les modifications non sauvegardées, puis rechargez la page.
+Pour éviter les conflits de sauvegarde, utilisez un seul onglet à la fois. Si un autre onglet modifie les données, l’application avertit avant de les écraser : revenez à l’accueil pour exporter les modifications non sauvegardées, puis rechargez la page.
 Quand l’ajout ou la suppression de participants change le nombre de poules, la répartition des poules est recalculée automatiquement.
 L’estimation suppose que les terrains peuvent être utilisés en parallèle et reste indicative, notamment lorsque les rencontres d’une même équipe ne peuvent pas se jouer simultanément.
 

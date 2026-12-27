@@ -30,16 +30,9 @@
     <div
       class="welcome-perks flex flex-wrap gap-2.5 text-success-muted text-[10px] font-bold max-[640px]:gap-1.5"
     >
-      <span
-        class="py-2 px-2.5 rounded-[20px] bg-success-soft max-[640px]:py-2 max-[640px]:px-2 max-[640px]:text-[9px]"
-        >✓ Sans compte</span
-      ><span
-        class="py-2 px-2.5 rounded-[20px] bg-success-soft max-[640px]:py-2 max-[640px]:px-2 max-[640px]:text-[9px]"
-        >✓ Fonctionne hors ligne</span
-      ><span
-        class="py-2 px-2.5 rounded-[20px] bg-success-soft max-[640px]:py-2 max-[640px]:px-2 max-[640px]:text-[9px]"
-        >✓ Sauvegarde locale</span
-      >
+      <wa-badge variant="success" pill><wa-icon slot="start" name="check"></wa-icon>Sans compte</wa-badge>
+      <wa-badge variant="success" pill><wa-icon slot="start" name="check"></wa-icon>Fonctionne hors ligne</wa-badge>
+      <wa-badge variant="success" pill><wa-icon slot="start" name="check"></wa-icon>Sauvegarde locale</wa-badge>
     </div>
   </div>
   <div
@@ -47,8 +40,8 @@
   >
     <div class="create-card-header flex items-center gap-3.5 mb-5 max-[640px]:mb-4">
       <span
-        class="card-icon w-[42px] h-[42px] grid place-items-center rounded-[12px] bg-accent-soft text-brand text-[23px]"
-        >＋</span
+        class="card-icon w-[42px] h-[42px] grid place-items-center rounded-[12px] bg-accent-soft text-brand text-[15px]"
+        ><wa-icon name="plus"></wa-icon></span
       >
       <div>
         <h2 class="mt-0 mx-0 mb-1 text-ink-900 text-[17px]">
@@ -87,140 +80,123 @@
     </div>
     @if (vm.creationStep() === 'details') {
       <div class="grid gap-3.5">
-        <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
-          Nom du tournoi
-          <input
-            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+        <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
+          <wa-input class="w-full"
             type="text"
             [(ngModel)]="vm.newName"
             name="tournamentName"
-            placeholder="Ex. Tournoi de rentrée"
-          />
-        </label>
-        <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
-          Type de tournoi
-          <select
-            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium"
+            placeholder="Ex. Tournoi de rentrée" ngDefaultControl label="Nom du tournoi"></wa-input>
+        </div>
+        <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
+          <wa-select class="w-full"
             [(ngModel)]="vm.newFormat"
             name="format"
-          >
-            <option value="pools">Poules</option>
-            <option value="swiss">Ronde suisse</option>
-            <option value="salad">Tournoi salade</option>
-            <option disabled>Poules avec tableau final · bientôt disponible</option>
-            <option disabled>Élimination directe · bientôt disponible</option>
-          </select>
-        </label>
+           label="Type de tournoi">
+            <wa-option value="vpools">Poules</wa-option>
+            <wa-option value="vswiss">Ronde suisse</wa-option>
+            <wa-option value="vsalad">Tournoi salade</wa-option>
+            <wa-option disabled>Poules avec tableau final · bientôt disponible</wa-option>
+            <wa-option disabled>Élimination directe · bientôt disponible</wa-option>
+          </wa-select>
+        </div>
         @if (vm.newFormat !== 'salad') {
-        <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
-          Discipline
-          <select
-            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium"
+        <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
+          <wa-select class="w-full"
             [(ngModel)]="vm.newMode"
             name="mode"
-          >
-            <option value="simple">Simple</option>
-            <option value="double">Double</option>
-            <option value="team">Par équipes</option>
-          </select>
-        </label>
+           label="Discipline">
+            <wa-option value="vsimple">Simple</wa-option>
+            <wa-option value="vdouble">Double</wa-option>
+            <wa-option value="vteam">Par équipes</wa-option>
+          </wa-select>
+        </div>
         @if (vm.newMode !== 'simple') {
-          <fieldset class="m-0 p-0 [border:0]">
-            <legend class="mb-2 text-ink-600 text-[10px] font-[750]">
-              Les {{ vm.newMode === 'double' ? 'paires' : 'équipes' }} existent-elles déjà ?
-            </legend>
-            <div class="flex flex-col gap-2 text-ink-700 text-[12px]">
-              <label class="flex items-center gap-2">
-                <input type="radio" name="draw" value="manual" [(ngModel)]="vm.newDraw" />
-                Oui, elles sont déjà constituées
-              </label>
-              <label class="flex items-center gap-2">
-                <input type="radio" name="draw" value="random" [(ngModel)]="vm.newDraw" />
-                Non, les tirer au sort
-              </label>
-            </div>
+          <div>
+            <wa-radio-group
+              label="Les {{ vm.newMode === 'double' ? 'paires' : 'équipes' }} existent-elles déjà ?"
+              name="draw"
+              [(ngModel)]="vm.newDraw"
+              ngDefaultControl
+            >
+              <wa-radio value="manual">Oui, elles sont déjà constituées</wa-radio>
+              <wa-radio value="random">Non, les tirer au sort</wa-radio>
+            </wa-radio-group>
             @if (vm.newDraw === 'random') {
               <p class="mt-2 mx-0 mb-0 text-ink-500 text-[10px] leading-[1.5]">
                 Le tirage cherche à équilibrer le niveau global des équipes. Sans niveau renseigné, un joueur compte provisoirement comme niveau 3.
               </p>
             }
-          </fieldset>
+          </div>
         }
         } @else {
           <p class="m-0 text-ink-500 text-[11px]">Double au temps : les paires sont tirées au sort à chaque ronde et le classement est individuel.</p>
         }
       </div>
-      <button
-        class="button button-primary inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer text-on-brand bg-brand w-full mt-4.5 [&:hover]:bg-brand-hover"
+      <wa-button
+        class="button button-primary w-full mt-4.5"
         type="button"
         (click)="vm.goToPlayers()"
-      >
-        Continuer vers les participants <span aria-hidden="true">→</span>
-      </button>
+       size="s" variant="brand" appearance="filled">
+        Continuer vers les participants <span aria-hidden="true"><wa-icon name="arrow-right"></wa-icon></span>
+      </wa-button>
     } @else if (vm.creationStep() === 'players') {
-      <label
-        class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]"
-        for="newPlayerName"
-        >Ajouter un joueur</label
-      >
-      <div class="add-player-row flex gap-2.5 mt-3.5 max-[640px]:flex-wrap">
-        <input
-          class="flex-1 min-w-0 py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-[12px] w-full min-h-[39px] text-ink-800 font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)] max-[640px]:min-w-[130px]"
+      <span class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">Ajouter un joueur</span>
+      <div class="add-player-row flex flex-col gap-2.5 mt-3.5">
+        <wa-input
           id="newPlayerName"
+          class="w-full wa-label-hidden"
           type="text"
           [(ngModel)]="vm.newPlayerName"
           name="newPlayerName"
           placeholder="Nom du joueur"
-          (keydown.enter)="vm.addDraftPlayer()"
-        />
-        <select
-          class="min-h-[39px] p-2.5 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px]"
-          [(ngModel)]="vm.newPlayerLevel"
-          name="newPlayerLevel"
-          aria-label="Niveau du joueur"
-        >
-          <option [ngValue]="null">Sans niveau</option>
-          @for (level of levels; track level) {
-            <option [ngValue]="level">Niveau {{ level }}</option>
-          }
-        </select>
-        <button
-          class="button button-outline inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
-          type="button"
-          (click)="vm.addDraftPlayer()"
-        >
-          ＋ Ajouter
-        </button>
+          label="Ajouter un joueur"
+          (keydown.enter)="vm.addDraftPlayer()" ngDefaultControl></wa-input>
+        <div class="flex gap-2.5 max-[480px]:flex-wrap">
+          <wa-select class="flex-1 min-w-0 wa-label-hidden max-[480px]:w-full max-[480px]:flex-none"
+            [(ngModel)]="vm.newPlayerLevel"
+            name="newPlayerLevel" wa-number
+            label="Niveau du joueur"
+          >
+            <wa-option [value]="null | selectValue">Sans niveau</wa-option>
+            @for (level of levels; track level) {
+              <wa-option [value]="level | selectValue">Niveau {{ level }}</wa-option>
+            }
+          </wa-select>
+          <wa-button
+            class="button button-outline max-[480px]:w-full"
+            type="button"
+            (click)="vm.addDraftPlayer()"
+           size="s" variant="neutral" appearance="outlined">
+            <wa-icon name="plus"></wa-icon> Ajouter
+          </wa-button>
+        </div>
       </div>
-      <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] mt-3.5">
-        Ajouter un groupe (un joueur par ligne)
-        <textarea
-          class="w-full min-h-[120px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [resize:vertical] leading-[1.55] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+      <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] mt-3.5">
+          <wa-textarea class="w-full"
           [(ngModel)]="vm.newPlayerGroup"
           name="playerGroup"
           rows="3"
           placeholder="Alice&#10;Camille&#10;Morgan&#10;Sacha"
-        ></textarea>
-      </label>
+         ngDefaultControl label="Ajouter un groupe (un joueur par ligne)"></wa-textarea>
+      </div>
       <div class="flex flex-wrap gap-2.5 mt-2">
-        <select
-          class="min-h-[39px] p-2.5 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px]"
+        <wa-select class="wa-label-hidden"
           [(ngModel)]="vm.newGroupLevel"
-          name="newGroupLevel"
-          aria-label="Niveau du groupe"
+          name="newGroupLevel" wa-number
+          label="Niveau du groupe"
         >
-          <option [ngValue]="null">Sans niveau</option>
+          <wa-option [value]="null | selectValue">Sans niveau</wa-option>
           @for (level of levels; track level) {
-            <option [ngValue]="level">Niveau {{ level }}</option>
+            <wa-option [value]="level | selectValue">Niveau {{ level }}</wa-option>
           }
-        </select>
-        <button
-          class="min-h-[42px] py-0 px-4 [border:1px_solid_var(--color-line-strong)] rounded-[10px] bg-surface text-ink-700 text-[12px] font-bold cursor-pointer"
+        </wa-select>
+        <wa-button
+          class=""
           type="button"
           (click)="vm.addDraftGroup()"
-        >
-          ＋ Ajouter le groupe
-        </button>
+         size="s" variant="neutral" appearance="outlined">
+          <wa-icon name="plus"></wa-icon> Ajouter le groupe
+        </wa-button>
       </div>
       <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] mt-3.5">
         Importer des joueurs (CSV)
@@ -269,64 +245,63 @@
           @for (group of vm.draftGroups; track $index; let i = $index) {
             <div class="flex items-center justify-between gap-2 py-2 px-0 text-ink-700 text-[11px]">
               <span><strong>{{ group.name }}</strong> · {{ group.members.join(' / ') }}</span>
-              <button
-                class="p-1 [border:0] bg-transparent text-danger text-[11px] font-bold cursor-pointer"
+              <wa-button
                 type="button"
                 [attr.aria-label]="'Retirer ' + group.name"
+                [attr.title]="'Retirer ' + group.name"
                 (click)="vm.removeDraftTeam(i)"
-              >Retirer</button>
+                size="s" variant="danger" appearance="plain">
+                <wa-icon name="trash-can" [label]="'Retirer ' + group.name"></wa-icon>
+              </wa-button>
             </div>
           }
           @if (vm.newMode === 'team') {
-            <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] mt-2">
-              Nom de l’équipe (facultatif)
-              <input
-                class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px]"
+            <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] mt-2">
+          <wa-input class="w-full"
                 type="text"
                 [(ngModel)]="vm.groupName"
-                name="groupName"
-              />
-            </label>
+                name="groupName" ngDefaultControl label="Nom de l’équipe (facultatif)"></wa-input>
+            </div>
           }
           <div class="flex flex-wrap gap-2 mt-2">
             @for (selected of vm.groupPlayers; track $index; let i = $index) {
               <div class="flex items-end gap-1.5">
-                <label class="flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
-                  Joueur {{ i + 1 }}
-                  <select
-                    class="max-w-[170px] min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px]"
+                <div class="flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
+          <wa-select class="w-full max-w-[170px]"
                     [(ngModel)]="vm.groupPlayers[i]"
                     [name]="'draftGroupPlayer' + i"
-                  >
-                    <option value="">Choisir un joueur</option>
+                   label="Joueur {{ i + 1 }}">
+                    <wa-option value="v">Choisir un joueur</wa-option>
                     @for (player of vm.availableGroupPlayers(i); track player) {
-                      <option [value]="player">{{ player }}</option>
+                      <wa-option [value]="player | selectValue">{{ player }}</wa-option>
                     }
-                  </select>
-                </label>
+                  </wa-select>
+                </div>
                 @if (vm.groupPlayers.length > (vm.newMode === 'double' ? 2 : 1)) {
-                  <button
-                    class="p-1 [border:0] bg-transparent text-danger text-[11px] font-bold cursor-pointer"
+                  <wa-button
                     type="button"
                     [attr.aria-label]="'Retirer le joueur ' + (i + 1)"
+                    [attr.title]="'Retirer le joueur ' + (i + 1)"
                     (click)="vm.removeGroupPlayerSlot(i)"
-                  >Retirer</button>
+                    size="s" variant="danger" appearance="plain">
+                    <wa-icon name="trash-can" [label]="'Retirer le joueur ' + (i + 1)"></wa-icon>
+                  </wa-button>
                 }
               </div>
             }
           </div>
           @if (vm.newMode === 'team' || vm.groupPlayers.length < 2) {
-            <button
-              class="p-1 [border:0] bg-transparent text-brand text-[11px] font-bold cursor-pointer mt-2"
+            <wa-button
+              class="mt-2"
               type="button"
               (click)="vm.addGroupPlayerSlot()"
-            >＋ Autre joueur</button>
+             size="s" variant="brand" appearance="plain"><wa-icon name="plus"></wa-icon> Autre joueur</wa-button>
           }
-          <button
-            class="inline-flex items-center justify-center min-h-[39px] py-0 px-3 [border:1px_solid_var(--color-line-strong)] rounded-[8px] bg-surface text-ink-700 text-[11px] font-bold cursor-pointer mt-2"
+          <wa-button
+            class="mt-2"
             type="button"
             (click)="vm.addDraftTeam()"
-          >＋ Ajouter {{ vm.newMode === 'double' ? 'la paire' : 'l’équipe' }}</button>
+           size="s" variant="neutral" appearance="outlined"><wa-icon name="plus"></wa-icon> Ajouter {{ vm.newMode === 'double' ? 'la paire' : 'l’équipe' }}</wa-button>
           @if (vm.newMode === 'double') {
             <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] mt-3.5">
               Importer des paires (CSV)
@@ -346,77 +321,67 @@
         </section>
       }
       <div class="flex flex-wrap gap-2.5 mt-4.5">
-        <button
-          class="inline-flex items-center justify-center min-h-[42px] py-0 px-4 [border:1px_solid_var(--color-line-strong)] rounded-[10px] bg-surface text-ink-700 text-[12px] font-bold cursor-pointer"
+        <wa-button
+          class=""
           type="button"
           (click)="vm.creationStep.set('details'); vm.message.set('')"
-        >← Modifier le tournoi</button>
-        <button
-          class="button button-primary create-button inline-flex items-center justify-center gap-2.5 min-h-[45px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer text-on-brand bg-brand flex-1 [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+         size="s" variant="neutral" appearance="outlined"><wa-icon name="arrow-left"></wa-icon> Modifier le tournoi</wa-button>
+        <wa-button
+          class="button button-primary create-button flex-1"
           type="button"
           [disabled]="vm.importingPlayers()"
           (click)="vm.goToTournamentConfiguration()"
-        >Configurer le tournoi <span aria-hidden="true">→</span></button>
+         size="s" variant="brand" appearance="filled">Configurer le tournoi <span aria-hidden="true"><wa-icon name="arrow-right"></wa-icon></span></wa-button>
       </div>
     } @else {
       <div class="form-grid grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-3.5">
-        <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]"
-          >Nombre de terrains
-          <input
-            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+        <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]"
+          >
+          <wa-input class="w-full"
             type="number"
             min="1"
             max="30"
             [(ngModel)]="vm.newCourts"
-            name="courtCount"
-          />
-        </label>
+            name="courtCount" label="Nombre de terrains"></wa-input>
+        </div>
         @if (vm.newFormat !== 'salad') {
-        <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
-          Format des matchs
-          <select
-            class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+        <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
+          <wa-select class="w-full"
             [(ngModel)]="vm.newScoring"
             name="scoring"
-          >
-            <option value="one-set">Un set · 8 min</option>
-            <option value="sets">Deux sets gagnants · 20 min</option>
-            <option value="time">Au temps</option>
-          </select>
-        </label>
+           label="Format des matchs">
+            <wa-option value="vone-set">Un set · 8 min</wa-option>
+            <wa-option value="vsets">Deux sets gagnants · 20 min</wa-option>
+            <wa-option value="vtime">Au temps</wa-option>
+          </wa-select>
+        </div>
         } @else {
           <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">Format des matchs <span class="text-ink-800 text-[12px]">Au temps</span></div>
         }
         @if (vm.newFormat === 'salad' || vm.newScoring === 'time') {
-          <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
-            Durée par rencontre (minutes)
-            <input
-              class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+          <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
+          <wa-input class="w-full"
               type="number"
               min="1"
               max="180"
               [(ngModel)]="vm.newTimedMinutes"
-              name="timedMinutes"
-            />
-          </label>
+              name="timedMinutes" label="Durée par rencontre (minutes)"></wa-input>
+          </div>
         }
         @if (vm.newFormat !== 'pools') {
-          <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
-            Rondes prévues pour l’estimation
-            <input
-              class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+          <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
+          <wa-input class="w-full"
               type="number"
               min="1"
               max="30"
               [ngModel]="vm.plannedRoundsInput"
               (ngModelChange)="vm.updatePlannedRounds($event)"
               (blur)="vm.finishEditingPlannedRounds()"
-              name="plannedRounds"
-            />
+              name="plannedRounds" label="Rondes prévues pour l’estimation"></wa-input>
             <small class="text-ink-300 text-[9px] font-medium leading-[1.45]"
               >Suggestion : {{ vm.suggestedSwissRounds }} ronde(s). Le tournoi reste libre.</small
             >
-          </label>
+          </div>
         }
       </div>
       @if (vm.newFormat === 'pools') {
@@ -432,33 +397,30 @@
           class="form-grid team-config grid [grid-template-columns:repeat(2,_minmax(0,_1fr))] gap-3.5 mt-3.5"
         >
           @if (vm.newDraw === 'random') {
-            <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]"
-              >Joueurs par équipe
-              <input
-                class="w-full min-h-[39px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+            <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]"
+              >
+          <wa-input class="w-full"
                 type="number"
                 min="2"
                 max="12"
                 [(ngModel)]="vm.teamSize"
-                name="teamSize"
-              />
-            </label>
+                name="teamSize" label="Joueurs par équipe"></wa-input>
+            </div>
           }
-          <label
+          <div
             class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] [&.field-wide]:[grid-column:1/-1]"
             [class.field-wide]="vm.newDraw === 'manual'"
-            >Rencontres par équipe
-            <textarea
-              class="w-full min-h-[120px] py-2.5 px-3 [border:1px_solid_var(--color-input-border)] rounded-[8px] bg-surface text-ink-800 text-[12px] font-medium [outline:none] [resize:vertical] leading-[1.55] [&:focus]:[border-color:var(--color-brand)] [&:focus]:[box-shadow:0_0_0_3px_var(--color-brand-focus)]"
+            >
+          <wa-textarea class="w-full"
               [(ngModel)]="vm.teamEventsText"
               name="teamEvents"
               rows="3"
               placeholder="Simple 1&#10;Double 1"
-            ></textarea>
+             ngDefaultControl label="Rencontres par équipe"></wa-textarea>
             <small class="text-ink-300 text-[9px] font-medium leading-[1.45]"
               >Un type par ligne. Tous les matchs sont joués.</small
             >
-          </label>
+          </div>
         </div>
       }
       @if (vm.draftEstimatedMatchCount !== null && vm.draftEstimatedDurationMinutes !== null) {
@@ -469,7 +431,7 @@
             class="duration-estimate-title flex items-center gap-2 mb-1.5 text-ink-600 text-[10px] font-[750]"
           >
             <span class="[&:first-child]:text-brand [&:first-child]:text-[14px]" aria-hidden="true"
-              >◷</span
+              ><wa-icon name="clock"></wa-icon></span
             >
             <span class="[&:first-child]:text-brand [&:first-child]:text-[14px]"
               >Durée prévisionnelle</span
@@ -499,26 +461,26 @@
       <div
         class="creation-actions flex items-center gap-2.5 mt-4.5 max-[640px]:items-stretch max-[640px]:flex-col"
       >
-        <button
-          class="button button-outline inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] bg-surface [border-color:var(--color-line-strong)] text-ink-700 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:[border-color:var(--color-ocean-200)] [&:hover:not(:disabled)]:bg-surface-soft [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed"
+        <wa-button
+          class="button button-outline"
           type="button"
           (click)="vm.creationStep.set('players'); vm.message.set('')"
-        >
-          ← Modifier les participants
-        </button>
-        <button
-          class="button button-primary create-button inline-flex items-center justify-center gap-2.5 min-h-[42px] py-0 px-4 [border:1px_solid_transparent] rounded-[10px] text-[12px] font-[750] cursor-pointer [transition:background_0.15s,_border-color_0.15s,_transform_0.15s] text-on-brand bg-brand [box-shadow:0_3px_9px_var(--color-brand-shadow)] w-[auto] flex-1 mt-0 [&:hover:not(:disabled)]:[transform:translateY(-1px)] [&:hover:not(:disabled)]:bg-brand-hover [&:disabled]:opacity-45 [&:disabled]:cursor-not-allowed max-[640px]:w-full"
+         size="s" variant="neutral" appearance="outlined">
+          <wa-icon name="arrow-left"></wa-icon> Modifier les participants
+        </wa-button>
+        <wa-button
+          class="button button-primary create-button flex-1 mt-0 max-[640px]:w-full"
           type="button"
           (click)="vm.createTournament()"
-        >
-          Préparer le tournoi <span aria-hidden="true">→</span>
-        </button>
+         size="s" variant="brand" appearance="filled">
+          Préparer le tournoi <span aria-hidden="true"><wa-icon name="arrow-right"></wa-icon></span>
+        </wa-button>
       </div>
     }
     <p
       class="privacy-note flex items-center justify-center gap-2 mt-3 mx-0 mb-0 text-ink-300 text-[9px]"
     >
-      <span class="text-[12px] text-brand" aria-hidden="true">▣</span> Vos données restent dans
+      <span class="text-[12px] text-brand" aria-hidden="true"><wa-icon name="floppy-disk"></wa-icon></span> Vos données restent dans
       ce navigateur. Pensez à exporter une sauvegarde.
     </p>
   </div>

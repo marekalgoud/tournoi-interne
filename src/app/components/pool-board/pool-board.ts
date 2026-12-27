@@ -1,7 +1,7 @@
-import { Component, OnDestroy, inject, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnDestroy, inject, signal } from '@angular/core';
 import { TournamentStore } from '../../tournament.store';
 
-@Component({ selector: 'app-pool-board', templateUrl: './pool-board.html' })
+@Component({ selector: 'app-pool-board', templateUrl: './pool-board.html', schemas: [CUSTOM_ELEMENTS_SCHEMA] })
 export class PoolBoardComponent implements OnDestroy {
   readonly vm = inject(TournamentStore);
   readonly poolDragEntryId = signal<string | null>(null);
@@ -28,7 +28,7 @@ export class PoolBoardComponent implements OnDestroy {
     this.poolMoveAnnouncement = `Déplacement de ${entry.name} vers la poule ${pool}.`;
     if (event.detail === 0) {
       requestAnimationFrame(() => {
-        const buttons = document.querySelectorAll<HTMLButtonElement>('[data-pool-move]');
+        const buttons = document.querySelectorAll<HTMLElement>('[data-pool-move]');
         const matching = Array.from(buttons).filter(
           (button) => button.dataset['entryId'] === entryId,
         );

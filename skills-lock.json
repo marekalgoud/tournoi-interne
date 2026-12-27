@@ -13,6 +13,16 @@
       "skillPath": "skills/unocss/SKILL.md",
       "source": "antfu/skills",
       "sourceType": "github"
+    },
+    "webawesome": {
+      "computedHash": "d9eeac24f0de47435b916a083e21620b559951be70d3e220e4b9cfc9cca9f653",
+      "source": "./node_modules/@awesome.me/webawesome/dist/skills/webawesome",
+      "sourceType": "local"
+    },
+    "webawesome-design": {
+      "computedHash": "273930ab5a948e3510be8888a422dc392dee196ad29e993f69bbe97a78db597f",
+      "source": "./node_modules/@awesome.me/webawesome/dist/skills/webawesome-design",
+      "sourceType": "local"
     }
   },
   "version": 2
