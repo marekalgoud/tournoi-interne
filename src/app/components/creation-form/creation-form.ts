@@ -4,6 +4,7 @@ import { TournamentCreationService } from '../../tournament-creation.service';
 import { PLAYER_LEVELS } from '../../tournament.model';
 import { PlayerLevelEditorComponent } from '../player-level-editor/player-level-editor';
 import { SelectValuePipe, WaNumberValueAccessor, WaSelectValueAccessor } from '../../webawesome-form-controls';
+import '@awesome.me/webawesome/dist/components/divider/divider.js';
 
 @Component({
   selector: 'app-creation-form',
@@ -15,6 +16,11 @@ export class CreationFormComponent {
   readonly hasTournaments = input(false);
   readonly vm = inject(TournamentCreationService);
   readonly levels = PLAYER_LEVELS;
+
+  goToPlayers(nameInput: HTMLElement): void {
+    this.vm.goToPlayers();
+    if (this.vm.nameError()) nameInput.focus();
+  }
 
   importPlayers(input: HTMLInputElement): void {
     const file = input.files?.[0];

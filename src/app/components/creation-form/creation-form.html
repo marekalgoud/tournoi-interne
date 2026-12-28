@@ -81,16 +81,24 @@
     @if (vm.creationStep() === 'details') {
       <div class="grid gap-3.5">
         <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
-          <wa-input class="w-full"
+          <wa-input #tournamentName class="w-full"
             type="text"
+            size="s"
             [(ngModel)]="vm.newName"
+            (ngModelChange)="vm.newName.trim() && vm.nameError.set('')"
             name="tournamentName"
-            placeholder="Ex. Tournoi de rentrée" ngDefaultControl label="Nom du tournoi"></wa-input>
+            required
+            placeholder="Ex. Tournoi de rentrée" ngDefaultControl label="Nom du tournoi">
+            @if (vm.nameError(); as error) {
+              <span slot="hint" class="text-danger" role="alert">{{ error }}</span>
+            }
+          </wa-input>
         </div>
         <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
           <wa-select class="w-full"
             [(ngModel)]="vm.newFormat"
             name="format"
+            size="s"
            label="Type de tournoi">
             <wa-option value="vpools">Poules</wa-option>
             <wa-option value="vswiss">Ronde suisse</wa-option>
@@ -104,6 +112,7 @@
           <wa-select class="w-full"
             [(ngModel)]="vm.newMode"
             name="mode"
+            size="s"
            label="Discipline">
             <wa-option value="vsimple">Simple</wa-option>
             <wa-option value="vdouble">Double</wa-option>
@@ -135,24 +144,25 @@
       <wa-button
         class="button button-primary w-full mt-4.5"
         type="button"
-        (click)="vm.goToPlayers()"
+        (click)="goToPlayers(tournamentName)"
        size="s" variant="brand" appearance="filled">
         Continuer vers les participants <span aria-hidden="true"><wa-icon name="arrow-right"></wa-icon></span>
       </wa-button>
     } @else if (vm.creationStep() === 'players') {
-      <span class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">Ajouter un joueur</span>
       <div class="add-player-row flex flex-col gap-2.5 mt-3.5">
         <wa-input
           id="newPlayerName"
-          class="w-full wa-label-hidden"
+          class="w-full"
           type="text"
+          size="s"
           [(ngModel)]="vm.newPlayerName"
           name="newPlayerName"
           placeholder="Nom du joueur"
           label="Ajouter un joueur"
           (keydown.enter)="vm.addDraftPlayer()" ngDefaultControl></wa-input>
         <div class="flex gap-2.5 max-[480px]:flex-wrap">
-          <wa-select class="flex-1 min-w-0 wa-label-hidden max-[480px]:w-full max-[480px]:flex-none"
+          <wa-select class="wa-label-hidden flex-1 min-w-0 max-[480px]:w-full max-[480px]:flex-none"
+            size="s"
             [(ngModel)]="vm.newPlayerLevel"
             name="newPlayerLevel" wa-number
             label="Niveau du joueur"
@@ -171,16 +181,18 @@
           </wa-button>
         </div>
       </div>
+      <wa-divider>ou</wa-divider>
       <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] mt-3.5">
           <wa-textarea class="w-full"
           [(ngModel)]="vm.newPlayerGroup"
           name="playerGroup"
-          rows="3"
+          rows="4"
           placeholder="Alice&#10;Camille&#10;Morgan&#10;Sacha"
          ngDefaultControl label="Ajouter un groupe (un joueur par ligne)"></wa-textarea>
       </div>
       <div class="flex flex-wrap gap-2.5 mt-2">
-        <wa-select class="wa-label-hidden"
+        <wa-select class="wa-label-hidden w-full"
+        size="s"
           [(ngModel)]="vm.newGroupLevel"
           name="newGroupLevel" wa-number
           label="Niveau du groupe"
@@ -191,18 +203,31 @@
           }
         </wa-select>
         <wa-button
-          class=""
+          class="w-full"
           type="button"
           (click)="vm.addDraftGroup()"
          size="s" variant="neutral" appearance="outlined">
           <wa-icon name="plus"></wa-icon> Ajouter le groupe
         </wa-button>
       </div>
-      <label class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] mt-3.5">
-        Importer des joueurs (CSV)
+      <wa-divider>ou</wa-divider>
+      <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] mt-3.5">
+        <span>Importer des joueurs (CSV)</span>
+        <wa-button
+          class="w-full"
+          type="button"
+          size="s"
+          variant="neutral"
+          appearance="outlined"
+          [disabled]="vm.importingPlayers()"
+          (click)="csvInput.click()"
+        >
+          <wa-icon slot="start" name="file-arrow-up" aria-hidden="true"></wa-icon>
+          Choisir un fichier CSV
+        </wa-button>
         <input
           #csvInput
-          class="w-full text-ink-800 text-[11px]"
+          hidden
           type="file"
           accept=".csv,text/csv"
           [disabled]="vm.importingPlayers()"
@@ -212,7 +237,7 @@
           Deux colonnes : nom et niveau facultatif (1 à 5), séparées par une virgule ou un
           point-virgule.
         </small>
-      </label>
+      </div>
       <p class="mt-3.5 mb-0 text-ink-600 text-[11px]" aria-live="polite">
         {{ vm.draftPlayerCount }} joueur{{ vm.draftPlayerCount === 1 ? '' : 's' }} inscrit{{
           vm.draftPlayerCount === 1 ? '' : 's'
@@ -258,6 +283,7 @@
           @if (vm.newMode === 'team') {
             <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750] mt-2">
           <wa-input class="w-full"
+                size="s"
                 type="text"
                 [(ngModel)]="vm.groupName"
                 name="groupName" ngDefaultControl label="Nom de l’équipe (facultatif)"></wa-input>
@@ -268,6 +294,7 @@
               <div class="flex items-end gap-1.5">
                 <div class="flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
           <wa-select class="w-full max-w-[170px]"
+                    size="xs"
                     [(ngModel)]="vm.groupPlayers[i]"
                     [name]="'draftGroupPlayer' + i"
                    label="Joueur {{ i + 1 }}">
@@ -339,6 +366,7 @@
           >
           <wa-input class="w-full"
             type="number"
+            size="s"
             min="1"
             max="30"
             [(ngModel)]="vm.newCourts"
@@ -347,6 +375,7 @@
         @if (vm.newFormat !== 'salad') {
         <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
           <wa-select class="w-full"
+            size="s"
             [(ngModel)]="vm.newScoring"
             name="scoring"
            label="Format des matchs">
@@ -362,6 +391,7 @@
           <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
           <wa-input class="w-full"
               type="number"
+              size="s"
               min="1"
               max="180"
               [(ngModel)]="vm.newTimedMinutes"
@@ -372,6 +402,7 @@
           <div class="field flex flex-col gap-1.5 text-ink-600 text-[10px] font-[750]">
           <wa-input class="w-full"
               type="number"
+              size="s"
               min="1"
               max="30"
               [ngModel]="vm.plannedRoundsInput"
@@ -401,6 +432,7 @@
               >
           <wa-input class="w-full"
                 type="number"
+                size="s"
                 min="2"
                 max="12"
                 [(ngModel)]="vm.teamSize"

@@ -98,11 +98,13 @@ describe('Draft player registration', () => {
     const creation = TestBed.inject(TournamentCreationService);
     creation.goToPlayers();
     expect(creation.creationStep()).toBe('details');
-    expect(creation.message()).toContain('nom');
+    expect(creation.nameError()).toContain('nom');
+    expect(creation.message()).toBe('');
     creation.newName = 'Tournoi';
     creation.newFormat = 'pools';
     creation.goToPlayers();
     expect(creation.creationStep()).toBe('players');
+    expect(creation.nameError()).toBe('');
     expect(creation.newFormat).toBe('pools');
   });
 

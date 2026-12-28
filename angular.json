@@ -33,7 +33,7 @@
                 "input": "src"
               },
               {
-                "glob": "{arrow-left,arrow-right,arrow-down,arrow-up-from-bracket,plus,check,clock,users,table-cells,trophy,chart-line,floppy-disk,shuffle,play,xmark,grip,circle-info,trash-can}.svg",
+                "glob": "{arrow-left,arrow-right,arrow-down,arrow-up-from-bracket,plus,check,clock,users,table-cells,trophy,chart-line,floppy-disk,shuffle,play,xmark,grip,circle-info,trash-can,file-arrow-up}.svg",
                 "input": "node_modules/@fortawesome/fontawesome-free/svgs/solid",
                 "output": "icons/solid"
               }

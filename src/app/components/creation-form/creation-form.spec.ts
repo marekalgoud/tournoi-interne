@@ -22,6 +22,39 @@ describe('CreationFormComponent - planned Swiss rounds', () => {
     vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
   });
 
+  it('shows the missing name below the field and focuses it until a valid name is entered', async () => {
+    const creation = TestBed.inject(TournamentCreationService);
+    const fixture = TestBed.createComponent(CreationFormComponent);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const name = element.querySelector<WaInput>('wa-input[name="tournamentName"]')!;
+    const focus = vi.spyOn(name, 'focus');
+    const next = [...element.querySelectorAll('wa-button')]
+      .find((button) => button.textContent?.includes('Continuer vers les participants'))!;
+
+    next.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await fixture.whenStable();
+    expect(creation.creationStep()).toBe('details');
+    expect(creation.message()).toBe('');
+    expect(name.querySelector('[slot="hint"][role="alert"]')?.textContent).toContain('Donnez un nom au tournoi.');
+    expect(focus).toHaveBeenCalledTimes(1);
+
+    name.value = '   ';
+    name.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(name.querySelector('[slot="hint"]')).not.toBeNull();
+    next.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(focus).toHaveBeenCalledTimes(2);
+
+    name.value = 'Tournoi';
+    name.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(name.querySelector('[slot="hint"]')).toBeNull();
+    next.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await fixture.whenStable();
+    expect(creation.creationStep()).toBe('players');
+  });
+
   it('starts with the name and format, and asks about existing pairs only in doubles', async () => {
     const creation = TestBed.inject(TournamentCreationService);
     const fixture = TestBed.createComponent(CreationFormComponent);
@@ -57,6 +90,42 @@ describe('CreationFormComponent - planned Swiss rounds', () => {
     expect(element.querySelector('#newPlayerName')).not.toBeNull();
     expect(element.textContent).toContain('Paires existantes');
     expect(element.textContent).toContain('Importer des paires (CSV)');
+  });
+
+  it('opens the CSV picker and imports players immediately with progress feedback', async () => {
+    const creation = TestBed.inject(TournamentCreationService);
+    creation.newName = 'Tournoi';
+    creation.goToPlayers();
+    const fixture = TestBed.createComponent(CreationFormComponent);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const input = element.querySelector<HTMLInputElement>('input[accept=".csv,text/csv"]')!;
+    const button = [...element.querySelectorAll('wa-button')]
+      .find((item) => item.textContent?.includes('Choisir un fichier CSV'))!;
+    const open = vi.spyOn(input, 'click').mockImplementation(() => {});
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(open).toHaveBeenCalledOnce();
+
+    let finish!: (contents: string) => void;
+    const file = new File([], 'joueurs.csv', { type: 'text/csv' });
+    Object.defineProperty(file, 'text', { value: () => new Promise<string>((resolve) => (finish = resolve)) });
+    Object.defineProperty(input, 'files', { configurable: true, value: [file] });
+    input.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(input.disabled).toBe(true);
+    expect(button.disabled).toBe(true);
+    expect(element.textContent).toContain('Import en cours.');
+
+    finish('nom;niveau\nAlice;4\nBob;');
+    await vi.waitFor(() => expect(creation.importingPlayers()).toBe(false));
+    await fixture.whenStable();
+    expect(creation.draftPlayerRows).toEqual([
+      { name: 'Alice', level: 4 },
+      { name: 'Bob', level: null },
+    ]);
+    expect(element.textContent).toContain('2 joueurs ajoutés');
+    expect(input.disabled).toBe(false);
+    expect(button.disabled).toBe(false);
   });
 
   it('lets the organizer restore a second player slot after changing from teams to doubles', async () => {

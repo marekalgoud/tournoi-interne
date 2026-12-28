@@ -32,6 +32,7 @@ export class TournamentCreationService {
   readonly maxPoolSize = MAX_POOL_SIZE;
 
   readonly creationStep = signal<CreationStep>('details');
+  readonly nameError = signal('');
   newName = '';
   newCourts = 4;
   newMode: TournamentMode = 'simple';
@@ -66,6 +67,7 @@ export class TournamentCreationService {
 
   private resetForm(): void {
     this.creationStep.set('details');
+    this.nameError.set('');
     this.newName = '';
     this.newCourts = 4;
     this.newMode = 'simple';
@@ -246,9 +248,10 @@ export class TournamentCreationService {
   goToPlayers(): void {
     this.message.set('');
     if (!this.newName.trim()) {
-      this.message.set('Donnez un nom au tournoi.');
+      this.nameError.set('Donnez un nom au tournoi.');
       return;
     }
+    this.nameError.set('');
     this.creationStep.set('players');
   }
 
